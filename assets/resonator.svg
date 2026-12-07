@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1d3a46"/><stop offset="1" stop-color="#070d12"/></radialGradient>
+<linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cf83"/><stop offset=".5" stop-color="#b9873a"/><stop offset="1" stop-color="#6b4716"/></linearGradient>
+<radialGradient id="gl"><stop offset="0" stop-color="#bff4ff"/><stop offset="1" stop-color="#2fc4e8"/></radialGradient>
+</defs>
+<circle cx="64" cy="64" r="60" fill="url(#bg)" stroke="url(#br)" stroke-width="6"/>
+<circle cx="64" cy="64" r="50" fill="none" stroke="#c9983a" stroke-width="1.5" stroke-dasharray="2 5"/>
+<g stroke="#c9983a" stroke-width="3" stroke-linecap="round">
+<path d="M64 8v9M64 111v9M8 64h9M111 64h9M24 24l6 6M98 98l6 6M104 24l-6 6M30 98l-6 6"/></g>
+<path d="M64 26 L97 83 H31 Z" fill="none" stroke="#5fd0ff" stroke-width="3" stroke-linejoin="round" opacity=".9"/>
+<path d="M64 102 L31 45 H97 Z" fill="none" stroke="#5fd0ff" stroke-width="2" stroke-linejoin="round" opacity=".45"/>
+<circle cx="64" cy="64" r="15" fill="#0b1a22" stroke="url(#br)" stroke-width="3"/>
+<circle cx="64" cy="64" r="8" fill="url(#gl)"/>
+<g fill="#0b1a22" stroke="url(#br)" stroke-width="3"><circle cx="64" cy="26" r="7"/><circle cx="97" cy="83" r="7"/><circle cx="31" cy="83" r="7"/></g>
+<g fill="url(#gl)"><circle cx="64" cy="26" r="3.2"/><circle cx="97" cy="83" r="3.2"/><circle cx="31" cy="83" r="3.2"/></g>
+</svg>

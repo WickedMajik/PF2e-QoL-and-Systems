@@ -1,0 +1,432 @@
+{
+  "PF2E_TWEAKS": {
+    "Settings": {
+      "SplitSlotEnabled": {
+        "Name": "Split Slot: enable",
+        "Hint": "Adds split slot support to prepared spell slots on character sheets (wizard feat Split Slot). Reload after changing."
+      },
+      "SplitSlotRequireFeat": {
+        "Name": "Split Slot: require the feat",
+        "Hint": "When on, only characters with the Split Slot feat can split a slot. Turn off to allow every character (for homebrew or house rules)."
+      },
+      "DigEnabled": {
+        "Name": "Dig: enable",
+        "Hint": "The archaeology dig window, finds and caches. Reload after changing."
+      },
+      "ResearchEnabled": {
+        "Name": "Research: enable",
+        "Hint": "The research subsystem window. Reload after changing."
+      },
+      "ResonatorEnabled": {
+        "Name": "Resonator: enable",
+        "Hint": "The Resonator device (Lens, Regulator and Core slots) and its set abilities. Reload after changing."
+      }
+    },
+    "SplitSlot": {
+      "Toggle": "Make this a split slot (two spells, choose when casting)",
+      "Untoggle": "Remove split from this slot",
+      "TagPrimary": "Split",
+      "TagSecond": "or",
+      "TagTooltip": "Split Slot: cast one of the two spells. The other dissipates.",
+      "Empty": "Drop a spell here or click the magnifier to pick one",
+      "Pick": "Pick the second spell",
+      "ClearSecond": "Remove the second spell",
+      "ResetChoice": "Reset the choice (both spells are available again)",
+      "Cast": "Cast",
+      "Dissipated": "Dissipated: the other spell of this split slot was chosen, so this one is not available until you prepare again.",
+      "DissipatedWarn": "{spell} has dissipated. The other spell of this split slot was chosen.",
+      "Moved": "The split slot moved to rank {rank}, slot {slot}. A character has only one split slot.",
+      "NoSpells": "There are no spells in this spellcasting entry that fit in this slot.",
+      "InvalidRank": "{spell} is too high rank for this slot.",
+      "InvalidSpell": "Only prepared spells that are not cantrips, focus spells or rituals can go into a split slot.",
+      "PickTitle": "Split Slot: second spell",
+      "PickLabel": "Spell",
+      "PickConfirm": "Prepare",
+      "RankLabel": "Rank {rank}"
+    },
+    "Dig": {
+      "Title": "Dig Site",
+      "OpenButton": "Dig",
+      "Level": "Level",
+      "DC": "DC",
+      "VsDC": "vs DC",
+      "PityLabel": "Fortune",
+      "PityFull": "Boost ready",
+      "PityTooltip": "Fills a little with every dig and stays full. While it is full, every dig is boosted: better odds at higher artifact and document tiers, and special finds (such as Resonator components) drop more often. Finds marked \"Boosted\" came from that.",
+      "WaitingForGM": "Waiting for the GM to start a dig.",
+      "WaitingResolve": "Waiting for the others and the GM to finish the dig...",
+      "Form": {
+        "Location": "Location",
+        "LocationHint": "Where are they digging?",
+        "Mods": "Location modifiers",
+        "ModsHint": "Multipliers on how likely each kind of find is here. 1 is normal, 2 is twice as likely, 0 removes it. Components multiply the chance of every special find."
+      },
+      "Focus": {
+        "none": "No focus",
+        "artifact": "Artifacts",
+        "document": "Documents",
+        "component": "Resonator components"
+      },
+      "FocusHint": "Focusing on a kind of find makes the DC higher, but favors that kind of find.",
+      "PickSkill": "Pick a skill",
+      "Roll": "Roll",
+      "Skip": "Skip",
+      "Skipped": "Spends the day elsewhere",
+      "Choosing": "Choosing...",
+      "Reset": "Let them roll again",
+      "Degree": {
+        "0": "Critical failure",
+        "1": "Failure",
+        "2": "Success",
+        "3": "Critical success"
+      },
+      "Start": "Start the dig",
+      "Resolve": "End the dig and see the finds",
+      "Cancel": "Cancel the dig",
+      "Review": {
+        "Title": "Finds (only you see this)",
+        "Waiting": "The GM is looking over what you dug up...",
+        "Accept": "Send to the party stash",
+        "Reroll": "Reroll the finds",
+        "Reveal": "Reveal to the players"
+      },
+      "Revealed": {
+        "Title": "What the party dug up",
+        "Close": "Close the dig",
+        "New": "Start a new dig",
+        "WaitingNew": "Waiting for the GM to start a new dig…",
+        "Digging": "Digging…",
+        "All": "Reveal all",
+        "Hint": "Click a card to open it ({n} left)",
+        "Stash": "Send to the party stash",
+        "OpenFirst": "Wait until every card is open",
+        "WaitingStash": "Everything is open. Waiting for the GM to send it to the party stash…",
+        "Delivered": "Sent to the party stash"
+      },
+      "Results": {
+        "None": "Nothing but dust this time.",
+        "Total": "Total value: {gp} gp",
+        "Leftover": "Loose coins: {gp} gp"
+      },
+      "Budget": {
+        "General": "Budget",
+        "Equipment": "Equipment hunt"
+      },
+      "Unit": "Success value",
+      "Points": "{n} research points",
+      "Kind": {
+        "artifact": "Artifact",
+        "document": "Document",
+        "equipment": "Equipment level",
+        "special": "Special find"
+      },
+      "Tier": {
+        "trinket": "Trinket",
+        "relic": "Relic",
+        "treasure": "Treasure",
+        "masterpiece": "Masterpiece",
+        "legendary": "Legendary find",
+        "fragment": "Fragment",
+        "scroll": "Scroll",
+        "codex": "Codex",
+        "archive": "Archive"
+      },
+      "Rarity": {
+        "uncommon": "Uncommon",
+        "rare": "Rare"
+      },
+      "Item": {
+        "ArtifactDescription": "An ancient find ({tier}) from a dig. Worth selling to a collector.",
+        "DocumentDescription": "An ancient document ({tier}) worth {points} research points. Use it to add the points to a research topic."
+      },
+      "Chat": {
+        "Title": "The dig turned up...",
+        "Stash": "Everything went into {party}.",
+        "Component": "(added to the Resonator component list)"
+      },
+      "Errors": {
+        "NoGM": "No GM is online to handle the dig.",
+        "NotGM": "Only the GM can do that.",
+        "DigRunning": "A dig is already running.",
+        "NoMembers": "There are no party members to dig.",
+        "NotRolling": "The dig is not in the rolling phase.",
+        "BadParticipant": "That roll was already made or does not exist.",
+        "NotAllowed": "You do not own that character.",
+        "BadValue": "That value is not allowed.",
+        "UnknownAction": "Unknown dig action.",
+        "NotReview": "There is nothing to accept.",
+        "NoPack": "The PF2e equipment compendium was not found.",
+        "NoParty": "There is no active party. Create a Party actor and make it the active party.",
+        "MissingItem": "Could not find {name} in the compendium.",
+        "Delivery": "Could not add the finds to the party stash. See the console.",
+        "NoSkill": "That character has no such skill.",
+        "NoDegree": "The roll gave no degree of success.",
+        "Cache": "The cache could not be opened. Nothing was lost; try again or ask the GM."
+      },
+      "Settings": {
+        "PityMax": {
+          "Name": "Dig: fortune bar size",
+          "Hint": "Number of digs to fill the bar. Set 0 to turn the bonus roll off. The GM can also change this in the Dig window."
+        },
+        "ArtifactWeight": {
+          "Name": "Dig: artifact weight",
+          "Hint": "How common artifacts are among normal finds."
+        },
+        "DocumentWeight": {
+          "Name": "Dig: document weight",
+          "Hint": "How common documents are among normal finds."
+        },
+        "MaxSpecial": {
+          "Name": "Dig: max special finds per dig",
+          "Hint": "Special finds (items with a chance %) are only rolled when somebody succeeded. This caps how many can drop at once."
+        },
+        "Sound": {
+          "Name": "Dig: chime for epic finds",
+          "Hint": "Play a soft chime when you open an epic or better card (just you). Off by default."
+        },
+        "FocusBonus": {
+          "Name": "Dig: DC increase for a focused dig",
+          "Hint": "A player who focuses on a kind of find rolls against a DC this much higher."
+        },
+        "ComponentWeight": {
+          "Name": "Dig: component weight",
+          "Hint": "How likely a find is a Resonator component (or another special find) compared with artifacts (60) and documents (40). Only successes can find one; critical successes triple it."
+        }
+      },
+      "ManageFinds": "Manage finds",
+      "Finds": {
+        "Title": "Dig finds",
+        "Intro": "Every item here can turn up in a dig. Special finds roll their own chance each dig (max {max} per dig, and only if somebody succeeded). Artifacts and documents are drawn from the budget like the generated ones, using the chosen tier.",
+        "Drop": "Drop an item here to add a copy to the Dig Finds folder",
+        "OpenPack": "Open compendium",
+        "OpenFolder": "Open Items folder",
+        "ResetAll": "Reset all found",
+        "Empty": "No items yet.",
+        "Chance": "Chance",
+        "Once": "One-time",
+        "Tier": "Tier",
+        "Points": "Points",
+        "Enabled": "In the pool",
+        "Found": "Already found",
+        "NotFound": "Not found yet",
+        "ResetFound": "Reset",
+        "Remove": "Remove from pool",
+        "RemoveConfirm": "Delete \"{name}\" from the Items folder?",
+        "AlreadyIn": "That item is already in the pool.",
+        "Added": "{name} added to the Dig Finds folder.",
+        "Mode": {
+          "special": "Special (chance %)",
+          "artifact": "Artifact (budget)",
+          "document": "Document (budget)"
+        },
+        "Group": {
+          "special": "Special finds",
+          "artifact": "Artifacts",
+          "document": "Documents"
+        }
+      },
+      "PityReset": "Empty the fortune bar",
+      "Boosted": "Boosted dig",
+      "Rank": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "epic": "Epic",
+        "legendary": "Legendary",
+        "special": "Special"
+      },
+      "Proficiency": {
+        "trained": "Trained",
+        "expert": "Expert",
+        "master": "Master",
+        "legendary": "Legendary",
+        "untrained": "Untrained"
+      },
+      "PityEdit": "GM: current value / digs needed to fill the bar",
+      "Help": {
+        "Title": "How a dig works",
+        "Normal": "Roll against the level DC. Critical failure finds nothing; failure one common find; success two finds; critical success two finds with better odds at higher tiers. Every tier has a fixed value.",
+        "Hard": "The DC is {bonus} higher, but the find is equipment instead.",
+        "FocusTitle": "Focus",
+        "PityTitle": "Fortune",
+        "Pity": "Fills with every dig. When it is full, every dig is boosted: better odds at higher tiers and more special finds.",
+        "SkillsTitle": "Skills",
+        "Skills": "Colours show proficiency. A higher bonus means better results, because the degree of success depends on the roll against the DC."
+      },
+      "Fund": {
+        "Total": "Dig fund so far",
+        "Equipment": "for equipment",
+        "Hint": "This roll adds this much value to the pool of finds.",
+        "HintHard": "An equipment hunt counts for more but only finds equipment."
+      },
+      "AllRolled": "Everyone has rolled.",
+      "AllRolledWaiting": "Everyone has rolled. Waiting for the GM to reveal the finds…",
+      "Cache": {
+        "Title": "Your caches",
+        "Hint": "Each roll earned caches. Open yours to choose what you find.",
+        "Open": "Open the cache",
+        "Opening": "Opening…",
+        "Gone": "This cache has already been opened.",
+        "WindowTitle": "Open a cache",
+        "PickCategory": "What kind of find?",
+        "PickBase": "Pick the base item",
+        "PickMod": "Pick a mod",
+        "PickMods": "Pick {n} mods",
+        "ConfirmTitle": "Unopened caches",
+        "ConfirmClose": "{n} cache(s) have not been opened yet. Starting a new dig will lose them. Continue?",
+        "Kind": {
+          "weapon": "Weapon cache",
+          "armor": "Armor cache"
+        },
+        "Tier": {
+          "common": "Common",
+          "uncommon": "Uncommon",
+          "rare": "Rare",
+          "legendary": "Legendary"
+        },
+        "Category": {
+          "simple": "Simple weapon",
+          "martial": "Martial weapon",
+          "advanced": "Advanced weapon",
+          "unarmored": "Unarmored",
+          "light": "Light armor",
+          "medium": "Medium armor",
+          "heavy": "Heavy armor"
+        },
+        "Preview": "Caches earned by the rolls. Players can open theirs after you reveal the finds."
+      },
+      "Yield": {
+        "0": "Nothing found",
+        "1": "1 find (common at most)",
+        "2": "2 finds",
+        "3": "2 finds, better odds",
+        "Hint": "Critical failure finds nothing, failure one common find, success two finds, critical success two finds with better odds at higher tiers."
+      },
+      "DcNote": "Focusing on a kind of find raises the DC by {bonus}."
+    },
+    "Research": {
+      "Title": "Research",
+      "OpenButton": "Research",
+      "Unlocked": "New information unlocked: {topic}",
+      "Hidden": "Hidden from players",
+      "Mode": {
+        "play": "Player view",
+        "edit": "Edit topics"
+      },
+      "AddTopic": "New topic",
+      "Researcher": "Researching as",
+      "EmptyGM": "No topics yet. Switch to \"Edit topics\" and add one.",
+      "EmptyPlayer": "Nothing to research yet. The GM will open topics when there is something to find.",
+      "Level": "Level",
+      "Checks": "Research checks",
+      "Findings": "Findings",
+      "NoChecks": "No ways to research this yet.",
+      "NoFindings": "Nothing discovered yet.",
+      "Locked": "Locked: needs {n} RP",
+      "DC": "DC",
+      "NoSkill": "This character does not have that skill",
+      "Exhausted": "Nothing more to learn here",
+      "Documents": "Documents",
+      "DocumentsHint": "Read a document from your character's inventory to put its research points into a topic. The document is used up. Documents in the party stash must be taken first.",
+      "Study": "Study",
+      "Points": "{n} research points",
+      "Degree": {
+        "0": "Critical failure",
+        "1": "Failure",
+        "2": "Success",
+        "3": "Critical success"
+      },
+      "Edit": {
+        "Skill": "Skill (or a Lore)",
+        "Remove": "Remove",
+        "RemoveCheck": "Remove this check",
+        "Revealed": "Revealed",
+        "MaxRp": "Max RP",
+        "AddOption": "Another skill",
+        "RevealedTopic": "Revealed to players",
+        "ShowDc": "Show DCs to players",
+        "ShowLocked": "Show locked findings (RP needed)",
+        "DocMax": "Max RP from documents",
+        "DocUsed": "{n} used so far",
+        "Total": "Total",
+        "Reset": "Reset points",
+        "ResetConfirm": "Set this topic's points back to 0 (checks and documents too)?",
+        "DeleteTopic": "Delete topic",
+        "DeleteConfirm": "Delete this topic and everything in it?",
+        "AddCheck": "Add check",
+        "ChecksHint": "Each check lists skills with a DC (best-suited skill first). Players only see revealed checks. A check gives no more RP once its max is reached.",
+        "AddThreshold": "Add finding",
+        "ThresholdsHint": "Information players learn when the topic reaches the RP. \"Force reveal\" shows it early.",
+        "AtRp": "At RP",
+        "ForceReveal": "Force reveal"
+      },
+      "Chat": {
+        "Researched": "researched",
+        "Gain": "+{n} RP",
+        "Lose": "False discovery: -1 RP",
+        "Nothing": "No progress.",
+        "Exhausted": "This avenue has nothing more to give.",
+        "Unlocked": "New information unlocked!",
+        "Studied": "studied",
+        "Wasted": "({n} over the limit)"
+      },
+      "Errors": {
+        "NoGM": "A GM must be online to do research.",
+        "NotGM": "Only the GM can do that.",
+        "NoTopic": "That topic is not available.",
+        "NoCheck": "That check is not available.",
+        "NotAllowed": "You cannot act for that character.",
+        "BadValue": "That value is not allowed.",
+        "BadSkill": "That skill is not part of this check.",
+        "DocCap": "The documents have given everything they can for this topic.",
+        "NotDocument": "That item is not a research document.",
+        "NoSkill": "No skill named {skill} on this character.",
+        "UnknownAction": "Unknown action."
+      }
+    },
+    "Resonator": {
+      "Title": "Resonator",
+      "Button": "Resonator",
+      "DeviceName": "Resonator",
+      "NoDevice": "This character has no Resonator.",
+      "Empty": "Empty",
+      "Slot": {
+        "lens": "Lens",
+        "regulator": "Regulator",
+        "core": "Core"
+      },
+      "Rank": "Tier",
+      "NothingInstalled": "Nothing is installed.",
+      "Unlocked": "Daily preparations: you can change the components. Lock them in when you are done.",
+      "Lock": "Lock in",
+      "Locked": "Locked until the next daily preparations.",
+      "UnlockButton": "Unlock (GM)",
+      "GmAdd": "GM: give a component",
+      "Add": "Add",
+      "Refused": "The Resonator can only be changed during the daily preparations.",
+      "Bay": "Component bay",
+      "BayEmpty": "No components yet. Dig some up!",
+      "BayHint": "Drag a component onto its socket, or click it and press Install.",
+      "NoLinks": "No set links",
+      "StatusOpen": "Daily preparations: open",
+      "StatusSealed": "Sealed until the next daily preparations",
+      "Role": {
+        "lens": "Offense",
+        "regulator": "Defense",
+        "core": "Utility"
+      },
+      "DetailHint": "Click a component to read what it does. Install it with the button or drag it into its socket.",
+      "SetNote": "With this installed, {n} {set} pieces unlock {ability}.",
+      "SetNone": "Install a second {set} piece to unlock a set ability.",
+      "SwapNote": "Replaces {name}, which goes back to the bay.",
+      "Install": "Install",
+      "Remove": "Remove",
+      "Pieces": "pieces",
+      "SetBonuses": "Set bonuses",
+      "NoSetsYet": "Install two matching components to reveal a set bonus.",
+      "NoGM": "No GM is online to change the Resonator.",
+      "StripCount": "{n}/3 installed",
+      "StripNone": "No Resonator yet"
+    }
+  }
+}

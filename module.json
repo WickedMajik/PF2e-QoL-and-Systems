@@ -1,0 +1,55 @@
+{
+  "id": "pf2e-tweaks",
+  "title": "PF2e WickedMajik - QoL and tweaks",
+  "description": "A growing collection of quality-of-life features and tweaks for the Pathfinder 2e system. Each feature can be switched on or off in the module settings. Current features: Split Slot (wizard feat), Dig (archaeology gacha), Research (PF2e research subsystem), Resonator (component device).",
+  "version": "0.12.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14.370"
+  },
+  "relationships": {
+    "recommends": [
+      {
+        "id": "lib-wrapper",
+        "type": "module",
+        "reason": "Lets this module cooperate with other modules that change the same PF2e functions (for example PF2e Dailies)."
+      }
+    ],
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "8.7.0"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/tweaks.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "packs": [
+    {
+      "name": "dig-finds",
+      "label": "Dig Finds",
+      "path": "packs/dig-finds",
+      "type": "Item",
+      "system": "pf2e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+import * as core from "./core.js";
+import { COMPONENTS } from "./data.js";
+import { renderDevice } from "./view.js";
+
+const { ApplicationV2 } = foundry.applications.api;
+const PREFIX = "pf2e-tweaks-resonator-";
+
+export class ResonatorApp extends ApplicationV2 {
+    static DEFAULT_OPTIONS = {
+        classes: ["pf2e-tweaks-dig", "wm-resonator"],
+        tag: "div",
+        window: { title: "PF2E_TWEAKS.Resonator.Title", icon: "fa-solid fa-microchip", resizable: true },
+        position: { width: 880, height: 640 },
+        actions: {
+            resLock: ResonatorApp.#onLock, resUnlock: ResonatorApp.#onUnlock, resAdd: ResonatorApp.#onAdd,
+            resSelect: ResonatorApp.#onSelect, resInstall: ResonatorApp.#onInstall, resRemove: ResonatorApp.#onRemove,
+        },
+    };
+
+    #actorId;
+    #selected = null;
+    #gm = { cid: COMPONENTS[0].id, rank: 1 };
+    #gmOpen = false;
+
+    constructor({ actorId, ...options }) {
+        super({ ...options, id: `${PREFIX}${actorId}` });
+        this.#actorId = actorId;
+    }
+
+    static open(actor) {
+        return (foundry.applications.instances.get(`${PREFIX}${actor.id}`) ?? new ResonatorApp({ actorId: actor.id })).render({ force: true });
+    }
+
+    static refreshFor(actor) {
+        foundry.applications.instances.get(`${PREFIX}${actor?.id}`)?.render();
+    }
+
+    /** The party's list changed: redraw every open Resonator */
+    static refreshAll() {
+        for (const [id, app] of foundry.applications.instances) if (id.startsWith(PREFIX)) app.render();
+    }
+
+    get #actor() { return game.actors.get(this.#actorId); }
+
+    async _renderHTML() {
+        const actor = this.#actor;
+        const device = core.findDevice(actor);
+        if (!device) return `<section class="wm-dev"><p class="wm-dev-hint">${core.t("NoDevice")}</p></section>`;
+        const unlocked = core.isUnlocked(device);
+        const slots = core.slotted(device);
+        const pool = core.getPool();
+        // forget a selection that no longer exists
+        if (this.#selected?.kind === "pool" && !pool.some((c) => c.id === this.#selected.id)) this.#selected = null;
+        if (this.#selected?.kind === "slot" && !slots[this.#selected.slot]) this.#selected = null;
+        return renderDevice({
+            actorName: actor.name, level: actor.level ?? 1,
+            canEdit: game.user.isGM || (actor.isOwner && unlocked), unlocked, isGM: game.user.isGM, isOwner: actor.isOwner,
+            pool, slots, selected: this.#selected, gm: this.#gm, t: core.t,
+        });
+    }
+
+    _replaceHTML(result, content) {
+        content.innerHTML = result;
+        const root = content.querySelector(".wm-dev");
+        if (!root) return;
+        const gm = root.querySelector(".wm-res-gm");
+        if (gm) {
+            gm.open = this.#gmOpen;
+            gm.addEventListener("toggle", () => { this.#gmOpen = gm.open; });
+        }
+        root.querySelectorAll("select[data-gm]").forEach((el) => el.addEventListener("change", () => {
+            this.#gm[el.dataset.gm] = el.dataset.gm === "rank" ? Number(el.value) : el.value;
+        }));
+
+        // Drag and drop: components from the list onto a matching socket; plugs out of a socket back to the list
+        const clear = () => root.querySelectorAll(".valid, .over").forEach((n) => n.classList.remove("valid", "over"));
+        root.addEventListener("dragstart", (ev) => {
+            const tile = ev.target.closest?.("[data-comp]");
+            const plug = ev.target.closest?.("[data-from]");
+            if (!tile && !plug) return;
+            const payload = tile ? { comp: tile.dataset.comp } : { from: plug.dataset.from };
+            ev.dataTransfer.setData("text/plain", JSON.stringify(payload));
+            ev.dataTransfer.effectAllowed = "move";
+            if (tile) {
+                const c = core.getPool().find((x) => x.id === payload.comp);
+                root.querySelector(`.wm-socket[data-slot="${c?.slot}"]`)?.classList.add("valid");
+            } else root.querySelector(".wm-dev-bay")?.classList.add("valid");
+        });
+        root.addEventListener("dragend", clear);
+        root.addEventListener("dragover", (ev) => {
+            const zone = ev.target.closest?.("[data-drop]");
+            if (zone?.classList.contains("valid")) { ev.preventDefault(); zone.classList.add("over"); }
+        });
+        root.addEventListener("dragleave", (ev) => ev.target.closest?.("[data-drop]")?.classList.remove("over"));
+        root.addEventListener("drop", async (ev) => {
+            const zone = ev.target.closest?.("[data-drop]");
+            clear();
+            if (!zone) return;
+            let payload;
+            try { payload = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch { return; }
+            ev.preventDefault();
+            if (payload.comp && zone.dataset.drop !== "bay") await this.#install(zone.dataset.drop, payload.comp);
+            else if (payload.from && zone.dataset.drop === "bay") await this.#remove(payload.from);
+        });
+    }
+
+    get #canEdit() {
+        const actor = this.#actor;
+        const device = core.findDevice(actor);
+        return !!device && (game.user.isGM || (actor.isOwner && core.isUnlocked(device)));
+    }
+
+    async #install(slot, componentId) {
+        if (!this.#canEdit) return ui.notifications.warn(core.t("Refused"));
+        this.#selected = null;
+        await core.request({ type: "install", actorId: this.#actorId, slot, componentId });
+        this.render();
+    }
+
+    async #remove(slot) {
+        if (!this.#canEdit) return ui.notifications.warn(core.t("Refused"));
+        this.#selected = null;
+        await core.request({ type: "eject", actorId: this.#actorId, slot });
+        this.render();
+    }
+
+    static #onSelect(event, target) {
+        const { kind, id } = target.dataset;
+        this.#selected = kind === "slot" ? { kind, slot: id } : { kind, id };
+        this.render();
+    }
+
+    static async #onInstall(event, target) {
+        const comp = core.getPool().find((c) => c.id === target.dataset.comp);
+        if (comp) await this.#install(comp.slot, comp.id);
+    }
+
+    static async #onRemove(event, target) { await this.#remove(target.dataset.slot); }
+    static async #onLock() { await core.setUnlocked(this.#actor, false); this.render(); }
+    static async #onUnlock() { await core.setUnlocked(this.#actor, true); this.render(); }
+    static async #onAdd() {
+        await core.request({ type: "give", ...this.#gm });
+    }
+}
