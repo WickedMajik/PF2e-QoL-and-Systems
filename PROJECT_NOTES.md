@@ -1,0 +1,59 @@
+# PF2e WickedMajik - QoL and tweaks: project notes
+
+Module id and folder: `pf2e-tweaks`. One big Foundry VTT module for the Pathfinder 2e system that gains features over time.
+Tested by the user on Foundry 14.370 with PF2e 8.7.x (also uses PF2e Dailies, PF2e HUD, libWrapper). Plain JavaScript, no build step.
+Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Systems` (branch `main`, private) is the source of truth.
+
+## How we work
+- The repo is the module. Claude clones it at the start of a session, makes changes, and commits and pushes to `main`. The user installs from the repo (or a zip made from it) and tests in their own world, reporting with screenshots. If something "still" misbehaves, first check they are on the new version (this has happened).
+- Release = bump `module.json` version, add a section at the top of `CHANGELOG.md`, update `README.md` only if the feature list changed (README lists features, never release notes), update this file if layout, rules or lessons changed, commit, push.
+- When the user wants a zip, build it from the repo with the top folder named `pf2e-tweaks` (exclude `.git`).
+- Keep logic in pure modules (no Foundry globals) and test them with node `assert`; render window HTML with Playwright for screenshots (icons from Font Awesome do not load offline).
+- The `tests/` folder lived only in the old zip and is not in the repo yet. Ask the user for it (or recreate tests) before relying on it.
+- The `dig-finds` compendium database (`packs/`) is created by Foundry when the world loads and is seeded by `seed.js`; it is git-ignored.
+- Ask before building when a design choice changes the result; otherwise decide, build, and list what was guessed.
+
+## Layout
+- `scripts/main.js`: FEATURES list (splitSlot, dig, research, resonator), each can be switched off in settings.
+- `scripts/config.js`: MODULE_ID and shared constants.
+- `scripts/features/split-slot.js` + `scripts/integrations/pf2e-hud.js`: Split Slot wizard feat on the character sheet, libWrapper with fallback, shown in PF2e HUD.
+- `scripts/features/dig/`: archaeology gacha shared window.
+  - `state.js` pure reducer (start/choose/roll/skip/reveal/open/accept...). The active GM applies player actions received over the module socket `module.pf2e-tweaks`; state lives in the world setting `digState`.
+  - `loot.js` pure draws: `drawRoll`, `resolveDig`, `dcFor`. `data.js` tiers and fixed gp values, `ROLL_RULES`.
+  - `core.js` settings, socket, rolls, accept (creates stash items, sends components to the Resonator list, chat card).
+  - `view.js`/`app.js` DigApp; `finds.js`, `finds-app.js`, `finds-html.js` Finds manager (compendium `dig-finds` plus Dig Finds folder); `seed.js` compendium seed (SEED_VERSION, 16-character ids, old seed ids retired automatically).
+  - Dig look (0.11.0, "expedition desk"): CSS block "Dig: expedition desk theme" at the end of `styles/tweaks.css`. `view.js` `sceneHtml(state)` draws an inline SVG excavation scene; trench depth = `digDepth(state)`. No image files.
+  - `cache*.js`, `mods.js`: old equipment cache code, switched off since 0.9.0 (can be deleted).
+- `scripts/features/research/`: PF2e remaster research subsystem, GM-only data in a Journal, three-column window.
+- `scripts/features/resonator/`:
+  - `data.js` pure content: SLOTS, TIERS (levels 1-7, 8-14, 15+), `rollTier`, SETS, COMPONENTS (24), TOGGLES. Adding a set means adding data here; a component has `tiers[3]` text, optional `rules(tier)`, `toggles`, `action(tier)`, `notes`.
+  - `build.js` turns installed components into rule elements, notes, action items, set bonuses and the device description.
+  - `core.js` components are plain data `{id, cid, set, slot, rank}`, not items. The party's unused ones are in world setting `resonatorPool`; installed ones are in the device item flag `flags.pf2e-tweaks.resonator.slots`. All changes go through `request()`: the active GM client applies them (install/eject/give) so players need no permissions. `sync(actor)` rewrites the device rules/description, sets the device icon `DEVICE_IMG` (`assets/resonator.svg`, only replaces the old default icons) and keeps action items (flag `resonatorAction`) in step. `cleanup()` removes old test content.
+  - `view.js` pure HTML builder, `app.js` ResonatorApp (drag and drop, selection), `index.js` settings, hooks, button strip at the top of the character sheet's Inventory tab.
+  - Resonator look (0.12.0, "ancient arcane tech"): CSS block at the end of `styles/tweaks.css` (stone panels with notched corners, bronze faceplate, round ports with runic rings, glowing circuit lines via `:has(.wm-socket.filled)`).
+- `assets/resonator.svg`: device icon.
+- `lang/en.json`: `PF2E_TWEAKS.*`. `styles/tweaks.css`: all styling (proficiency colours: untrained #424242, trained #171f69, expert #3c005e, master #664400, legendary #5e0000).
+
+## Feature rules (current)
+- Dig: each participant rolls once against the party-level DC (+2 if focused). Crit failure nothing, failure 1 common find, success 2 finds, crit success 2 finds with better odds. Finds are artifacts, documents, or Resonator components (regular pool kind, setting "component weight" 15 vs 60 artifacts / 40 documents, max special finds per dig caps them; only successes find components). Fixed gp per tier (artifacts 6/18/50/150/500, documents 5/12/30/80). Fortune bar fills each dig and never drops; when full the dig is boosted (better tiers). GM reveals cards, players click to open, then GM sends to the stash and a chat card is posted.
+- Research: GM adds topics with RP thresholds; players choose a topic for document points; players see only revealed topics.
+- Resonator: each player has a device (equipment item) with Lens/Regulator/Core. Two matching components unlock the set ability, three improve it. Slots change only during daily preparations (GM can unlock). Components found in digs go to the party list, installed by button or drag and drop. Set bonuses are shown only when active. Conditions like "in darkness" are toggles (RollOption) on the device.
+
+## Lessons learned (Foundry v14 / PF2e)
+- ApplicationV2 `actions` names must not collide with built-ins (`close` broke a dig).
+- Compendium seeds need 16-character `_id`s; pad numbers (R1 vs R10 collided). Create with `keepId: true`.
+- With Automatic Bonus Progression on, item bonuses from equipment are dropped: use `fromEquipment: false` on FlatModifier.
+- Rule elements apply only while the item is equipped/invested. Valid frequency `per`: turn, round, PT1M, PT10M, PT1H, PT24H, day.
+- Valid IWR types include `persistent-damage` and `physical`; sense selectors are `low-light-vision`, `darkvision`, `greater-darkvision`.
+- Players cannot edit others' documents: use the socket and let the active GM client write.
+- The PF2e sheet has a navigation icon and the tab content both with `data-tab="inventory"`; pick the content element.
+
+## Open items / ideas
+- Dig 0.11.0 and Resonator 0.12.0 looks are unverified in a real world (Foundry theme may override input/button styles; dig scene height is 118px).
+- Possible dig polish: sound effects, scene reacting to a boosted dig, crate icon that does not depend on Font Awesome.
+- Component tier is not shown on the dig card (rolled when delivered).
+- Text-only effects in the sets (Water Breathing, Figment and Illusory Disguise spells, counteract bonuses, etc.) could get more automation later.
+- Delete the dormant cache code; maybe let players choose a component type or set for a dig.
+- Mixed components that count toward several sets; more sets (the user writes them as JSON and sends them).
+- Unverified in a real world: the inventory-tab strip placement, innate rule predicates such as `item:trait:poison` for saves.
+- Add a GitHub release workflow so the module can be installed in Foundry by manifest URL (needs the repo to be public, or a zip install).

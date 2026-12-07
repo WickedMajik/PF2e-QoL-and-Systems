@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
+# Foundry creates the compendium database itself when the world loads
+packs/
