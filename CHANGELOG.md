@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.15.1 - Resonator: component bay fixed
+
+- Fixed: the component bay showed its rows as small circles with cut-off text, because the slot machine used the same CSS class name. The Resonator rows now have their own names.
+
 ## 0.15.0 - Sound, effects and a shared spin limit
 
 - The daily spin limit is now shared by the whole party (10 paid spins, setting). A setting switches back to a limit per character.

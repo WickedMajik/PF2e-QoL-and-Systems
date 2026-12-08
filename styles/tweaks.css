@@ -385,14 +385,14 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-bay-foot { padding: 6px 10px; border-top: 1px solid var(--trace); margin: 0; }
 .wm-bay-group h5 { margin: 8px 0 4px; color: var(--c); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border: none; }
 .wm-bay-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.wm-tile { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--trace); border-left: 3px solid var(--c); border-radius: 4px; background: #0b0f14; cursor: grab; transition: background .12s, box-shadow .12s; }
-.wm-tile:hover { background: #162130; }
-.wm-tile.sel { box-shadow: 0 0 0 1px var(--c), 0 0 10px -2px var(--c); background: #182436; }
-.wm-tile:active { cursor: grabbing; }
-.wm-tile-set { color: var(--c); font-size: 16px; width: 18px; text-align: center; }
-.wm-tile-name { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
-.wm-tile-name small { opacity: .6; font-size: 10px; }
-.wm-tile-slot { opacity: .6; }
+.wm-respart { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--trace); border-left: 3px solid var(--c); border-radius: 4px; background: #0b0f14; cursor: grab; transition: background .12s, box-shadow .12s; }
+.wm-respart:hover { background: #162130; }
+.wm-respart.sel { box-shadow: 0 0 0 1px var(--c), 0 0 10px -2px var(--c); background: #182436; }
+.wm-respart:active { cursor: grabbing; }
+.wm-respart-set { color: var(--c); font-size: 16px; width: 18px; text-align: center; }
+.wm-respart-name { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
+.wm-respart-name small { opacity: .6; font-size: 10px; }
+.wm-respart-slot { opacity: .6; }
 .wm-rank { font-family: var(--font-mono, monospace); font-size: 11px; padding: 0 6px; border: 1px solid var(--brass); border-radius: 3px; color: var(--brass); }
 .wm-dev-bay.valid { box-shadow: 0 0 0 2px var(--glow) inset; }
 .wm-dev-bay.over { background: #14263a; }
@@ -597,16 +597,16 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
     box-shadow: inset 0 0 18px #000a, inset 0 1px 0 #4fe3d622;
 }
 .wm-dev-bay > header, .wm-sets h4 { font-family: var(--wm-runefont); color: var(--brass); text-shadow: 0 0 8px #d2a35266; }
-.wm-tile {
+.wm-respart {
     clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
     border-radius: 0; border: 1px solid #3d6063; border-left: 3px solid var(--c); background: linear-gradient(90deg, #0d1517, #152124);
 }
-.wm-tile:hover { background: linear-gradient(90deg, #10242a, #19343a); }
-.wm-tile.sel { box-shadow: inset 0 0 14px -2px var(--c); }
-.wm-tile-set { filter: drop-shadow(0 0 5px var(--c)); }
-.wm-tile.worn { cursor: pointer; border-style: dashed; border-left-style: solid; background: #0b1113; }
-.wm-tile.worn .wm-tile-set, .wm-tile.worn .wm-tile-slot, .wm-tile.worn .wm-rank { opacity: .5; }
-.wm-tile-name .wm-tile-wearer { opacity: 1; color: var(--glow); }
+.wm-respart:hover { background: linear-gradient(90deg, #10242a, #19343a); }
+.wm-respart.sel { box-shadow: inset 0 0 14px -2px var(--c); }
+.wm-respart-set { filter: drop-shadow(0 0 5px var(--c)); }
+.wm-respart.worn { cursor: pointer; border-style: dashed; border-left-style: solid; background: #0b1113; }
+.wm-respart.worn .wm-respart-set, .wm-respart.worn .wm-respart-slot, .wm-respart.worn .wm-rank { opacity: .5; }
+.wm-respart-name .wm-respart-wearer { opacity: 1; color: var(--glow); }
 .wm-rank { border-radius: 0; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); background: #2a1d0a; padding: 0 8px; }
 
 /* the faceplate: a bronze, rune-etched slab */

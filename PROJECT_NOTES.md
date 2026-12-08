@@ -51,6 +51,8 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Players cannot edit others' documents: use the socket and let the active GM client write.
 - The PF2e sheet has a navigation icon and the tab content both with `data-tab="inventory"`; pick the content element.
 
+- All features share `styles/tweaks.css`, so give classes a feature prefix (`wm-respart`, not `wm-tile`): the slot machine's `.wm-tile` broke the Resonator bay in 0.13.0.
+
 ## Open items / ideas
 - Gilded Skull 0.14.0 tested fine by the user; 0.15.0 sound and effects untested in a real world; tune after play. Later idea from the user: day-long buff outcomes with a chance of a day-long debuff.
 - Dig 0.11.0 and Resonator 0.12.0 looks are unverified in a real world (Foundry theme may override input/button styles; dig scene height is 118px).

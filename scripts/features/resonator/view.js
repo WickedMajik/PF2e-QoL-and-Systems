@@ -61,11 +61,11 @@ function tile(v, set, { comp: c, wearer }) {
     const sel = (v.selected?.kind === kind && v.selected.id === c.id)
         || (!!wearer && v.selected?.kind === "slot" && v.slots[v.selected.slot]?.id === c.id);
     const attrs = wearer ? "" : ` draggable="true" data-comp="${esc(c.id)}"`;
-    const worn = wearer ? `<small class="wm-tile-wearer"><i class="fa-solid fa-user"></i> ${esc(t("EquippedBy", { name: wearer.actorName }))}</small>` : "";
-    return `<li class="wm-tile${wearer ? " worn" : ""}${sel ? " sel" : ""}"${attrs} style="${chipStyle(c)}" data-action="resSelect" data-kind="${kind}" data-id="${esc(c.id)}">
-        <i class="${set.icon} wm-tile-set"></i>
-        <span class="wm-tile-name">${esc(compName(c))}<small>${esc(set.name)} ${esc(cap(c.slot))}</small>${worn}</span>
-        <i class="${SLOT_ICON[c.slot]} wm-tile-slot" data-tooltip="${esc(t(`Slot.${c.slot}`))}"></i>
+    const worn = wearer ? `<small class="wm-respart-wearer"><i class="fa-solid fa-user"></i> ${esc(t("EquippedBy", { name: wearer.actorName }))}</small>` : "";
+    return `<li class="wm-respart${wearer ? " worn" : ""}${sel ? " sel" : ""}"${attrs} style="${chipStyle(c)}" data-action="resSelect" data-kind="${kind}" data-id="${esc(c.id)}">
+        <i class="${set.icon} wm-respart-set"></i>
+        <span class="wm-respart-name">${esc(compName(c))}<small>${esc(set.name)} ${esc(cap(c.slot))}</small>${worn}</span>
+        <i class="${SLOT_ICON[c.slot]} wm-respart-slot" data-tooltip="${esc(t(`Slot.${c.slot}`))}"></i>
         <span class="wm-rank">${ROMAN[c.rank]}</span></li>`;
 }
 
