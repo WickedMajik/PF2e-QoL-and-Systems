@@ -1,8 +1,10 @@
 import * as core from "./slot-core.js";
 import { renderSlotHtml } from "./slot-view.js";
-import { SPIN_MS } from "./slot-rules.js";
+import { SPIN_MS, resultKind } from "./slot-rules.js";
+import { startSpinSound } from "./slot-sound.js";
 
 const { ApplicationV2 } = foundry.applications.api;
+const FX_MS = 2600; // how long the celebration lasts
 
 /** The Gilded Skull window: everybody sees the same spin, each client plays it from the moment it hears of it */
 export class SlotApp extends ApplicationV2 {
@@ -21,6 +23,7 @@ export class SlotApp extends ApplicationV2 {
             slotExchange: SlotApp.#onExchange,
             slotPanel: SlotApp.#onPanel,
             slotNewDay: SlotApp.#onNewDay,
+            slotSound: SlotApp.#onSound,
             slotToggleItems: SlotApp.#onToggleItems,
             slotGive: SlotApp.#onGive,
             slotRemoveItem: SlotApp.#onRemoveItem,
@@ -44,6 +47,7 @@ export class SlotApp extends ApplicationV2 {
     #seen = core.getState().spin?.id ?? null; // a spin made before the window opened is not replayed
     #startedAt = 0;
     #timer = null;
+    #stopSound = () => {};
 
     async _renderHTML() {
         const state = core.getState();
@@ -51,6 +55,8 @@ export class SlotApp extends ApplicationV2 {
         if (spin && spin.id !== this.#seen) {
             this.#seen = spin.id;
             this.#startedAt = Date.now();
+            this.#stopSound();
+            this.#stopSound = startSpinSound({ result: resultKind(spin), boosted: spin.boosted }, core.volume());
             clearTimeout(this.#timer);
             this.#timer = setTimeout(() => this.render(), SPIN_MS + 50);
         }
@@ -62,7 +68,8 @@ export class SlotApp extends ApplicationV2 {
         }
         return renderSlotHtml({
             isGM: game.user.isGM, state, turning: !!spin && elapsed < SPIN_MS, elapsed, players,
-            selected: this.#selected, perDay: core.perDay(), luckyEvery: core.luckyEvery(), panel: this.#panel,
+            selected: this.#selected, perDay: core.perDay(), partySpins: core.partySpins(), soundOn: core.soundOn(),
+            fx: !!spin && elapsed >= SPIN_MS && elapsed < SPIN_MS + FX_MS, luckyEvery: core.luckyEvery(), panel: this.#panel,
             artifacts: this.#panel === "shop" ? core.artifacts() : [], items: game.user.isGM ? core.getItems() : [],
             showItems: this.#showItems, resultText: spin ? core.resultText(spin) : "", t: core.t,
         });
@@ -97,6 +104,7 @@ export class SlotApp extends ApplicationV2 {
 
     _onClose() {
         clearTimeout(this.#timer);
+        this.#stopSound();
         if (SlotApp.instance === this) SlotApp.instance = null;
     }
 
@@ -146,6 +154,11 @@ export class SlotApp extends ApplicationV2 {
         const amount = Number(this.element.querySelector("input[data-amount]")?.value);
         if (!Number.isInteger(amount) || amount < 1) return ui.notifications.warn(core.t("Errors.BadAmount"));
         if (await SlotApp.#confirm(core.t("Shop.ExchangeConfirm", { n: amount }))) await core.request({ action: "exchange", amount });
+    }
+
+    static async #onSound() {
+        await core.toggleSound();
+        if (!core.soundOn()) this.#stopSound();
     }
 
     static async #onNewDay() {

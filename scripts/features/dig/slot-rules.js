@@ -1,6 +1,6 @@
 /**
  * Slot machine ("The Gilded Skull") rules. Pure: no Foundry globals, randomness comes from `rng` in [0, 1).
- * Tokens are one pool shared by the party and 1 token is 1 gp. Spin limits and effects belong to each character.
+ * Tokens are one pool shared by the party and 1 token is 1 gp. The daily limit is shared by the party or per character; effects belong to each character.
  */
 
 export const SPIN_MS = 3000; // how long the eyes turn; nobody else can spin until then
@@ -90,7 +90,7 @@ export function reelsFor(key, rng = Math.random) {
 /* ---------- state ---------- */
 
 export const STATE_VERSION = 2;
-export const emptySlot = () => ({ version: STATE_VERSION, open: false, pool: 0, players: {}, spin: null });
+export const emptySlot = () => ({ version: STATE_VERSION, open: false, pool: 0, dayUsed: 0, players: {}, spin: null });
 
 /** Older saves (personal tokens worth about 7 gp each) start over */
 export const migrate = (saved) => (saved?.version === STATE_VERSION ? { ...emptySlot(), ...saved } : emptySlot());
@@ -101,15 +101,21 @@ export const playerOf = (state, id) => ({ spins: 0, used: 0, free: 0, gaze: fals
 export const isLucky = (player, every) => every > 0 && (player.spins + 1) % every === 0;
 export const spinsToLucky = (player, every) => (every > 0 ? every - (player.spins % every) : 0);
 
+/** Paid spins left today: the party's shared number when `partySpins` is set, otherwise the character's own */
+export function spinsLeft(state, id, { perDay = 3, partySpins = null } = {}) {
+    const left = partySpins === null ? perDay - playerOf(state, id).used : partySpins - (state.dayUsed ?? 0);
+    return Math.max(0, left);
+}
+
 /**
  * How the next spin would be paid.
  * @returns {{type: "lucky"|"free"|"paid", error?: "NoSpins"|"NoTokens"}}
  */
-export function nextSpin(state, id, { perDay = 3, luckyEvery = 10 } = {}) {
+export function nextSpin(state, id, { perDay = 3, partySpins = null, luckyEvery = 10 } = {}) {
     const player = playerOf(state, id);
     if (isLucky(player, luckyEvery)) return { type: "lucky" };
     if (player.free > 0) return { type: "free" };
-    if (player.used >= perDay) return { type: "paid", error: "NoSpins" };
+    if (spinsLeft(state, id, { perDay, partySpins }) < 1) return { type: "paid", error: "NoSpins" };
     if (state.pool < SPIN_COST) return { type: "paid", error: "NoTokens" };
     return { type: "paid" };
 }
@@ -122,21 +128,22 @@ export function nextSpin(state, id, { perDay = 3, luckyEvery = 10 } = {}) {
  * @param {{id: string, name: string, img: string}[]} o.items jackpot items the GM added
  * @returns {{state?: object, spin?: object, error?: string}}
  */
-export function spinSlot(state, { actorId, name = "", party = [], now = Date.now(), busyUntil = 0, perDay = 3, luckyEvery = 10, items = [], isGM = false, rng = Math.random }) {
+export function spinSlot(state, { actorId, name = "", party = [], now = Date.now(), busyUntil = 0, perDay = 3, partySpins = null, luckyEvery = 10, items = [], isGM = false, rng = Math.random }) {
     if (!state.open && !isGM) return { error: "Closed" };
     if (now < busyUntil) return { error: "Busy" };
-    const payment = nextSpin(state, actorId, { perDay, luckyEvery });
+    const payment = nextSpin(state, actorId, { perDay, partySpins, luckyEvery });
     if (payment.error) return { error: payment.error };
 
     const next = structuredClone(state);
     const before = playerOf(state, actorId);
     const player = { ...before };
     const boosted = payment.type === "lucky" || player.omen;
-    player.omen = false;
+    if (payment.type !== "lucky") player.omen = false; // a lucky spin is boosted anyway, so the Omen waits
     player.spins += 1;
     if (payment.type === "free") player.free -= 1;
     if (payment.type === "paid") {
         player.used += 1;
+        next.dayUsed = (next.dayUsed ?? 0) + 1;
         next.pool -= SPIN_COST;
     }
 
@@ -179,8 +186,22 @@ export function addTokens(state, amount) {
 /** Everybody gets their paid spins back. Free spins and effects stay. */
 export function newDay(state) {
     const next = structuredClone(state);
+    next.dayUsed = 0;
     for (const id of Object.keys(next.players)) next.players[id].used = 0;
     return next;
+}
+
+/** How loud a result should be: picks its sound and effects */
+export function resultKind(spin) {
+    const { prize, outcome } = spin;
+    if (outcome === "jackpot") return "jackpot";
+    if (outcomeByKey(outcome)?.lose) return "curse";
+    if (prize.tokens >= 40) return "big";
+    if (prize.tokens > SPIN_COST) return "win";
+    if (prize.tokens > 0) return "small";
+    if (outcome === "feast" || outcome === "gaze" || outcome === "omen") return "magic";
+    if (prize.free > 0) return "free";
+    return "nothing";
 }
 
 /* ---------- the shop ---------- */

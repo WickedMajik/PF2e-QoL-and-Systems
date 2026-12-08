@@ -23,7 +23,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
   - `core.js` settings, socket, rolls, accept (creates stash items, sends components to the Resonator list, chat card).
   - `view.js`/`app.js` DigApp; `finds.js`, `finds-app.js`, `finds-html.js` Finds manager (compendium `dig-finds` plus Dig Finds folder); `seed.js` compendium seed (SEED_VERSION, 16-character ids, old seed ids retired automatically).
   - Dig look (0.11.0, "expedition desk"): CSS block "Dig: expedition desk theme" at the end of `styles/tweaks.css`. `view.js` `sceneHtml(state)` draws an inline SVG excavation scene; trench depth = `digDepth(state)`. No image files.
-  - Gilded Skull: `slot-rules.js` pure outcome table (`OUTCOMES`), state (version 2: party `pool`, per-character `players`) and `isArtifact`; `slot-view.js` pure HTML/SVG (skull, legend, shop); `slot-core.js` (settings `slotState`, `slotItems`; the active GM applies spin/sell/sellAll/exchange requests, writes are queued); `slot-app.js`. Part of the dig feature switch. After changing chances or prizes run `node tests/slot.test.mjs` and check the payout line.
+  - Gilded Skull: `slot-rules.js` pure outcome table (`OUTCOMES`), state (version 2: party `pool`, per-character `players`) and `isArtifact`; `slot-view.js` pure HTML/SVG (skull, legend, shop); `slot-core.js` (settings `slotState`, `slotItems`; the active GM applies spin/sell/sellAll/exchange requests, writes are queued); `slot-app.js`; `slot-sound.js` synthesizes all sounds (WebAudio, also renders offline for previews, keep its stop times equal to `REEL_MS` in the view). Part of the dig feature switch. After changing chances or prizes run `node tests/slot.test.mjs` and check the payout line.
   - `cache*.js`, `mods.js`: old equipment cache code, switched off since 0.9.0 (can be deleted).
 - `scripts/features/research/`: PF2e remaster research subsystem, GM-only data in a Journal, three-column window.
 - `scripts/features/resonator/`:
@@ -40,7 +40,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Research: GM adds topics with RP thresholds; players choose a topic for document points; players see only revealed topics.
 - Resonator: each player has a device (equipment item) with Lens/Regulator/Core. Two matching components unlock the set ability, three improve it. Slots change only during daily preparations (GM can unlock). Components found in digs go to the party list, installed by button or drag and drop. Set bonuses are shown only when active. Conditions like "in darkness" are toggles (RollOption) on the device.
 
-- Skull (0.14.0): digs give artifacts (flag `dig.kind`); only artifacts can be sold, 1 gp = 1 token, one party pool, exchange to stash gold any time. Spin 10 tokens, 3 paid spins per character per day, GM New day button, 10th spin free and boosted, payout about 119%. Jackpot items go to the spinner. No fortune bar on digs.
+- Skull (0.14.0): digs give artifacts (flag `dig.kind`); only artifacts can be sold, 1 gp = 1 token, one party pool, exchange to stash gold any time. Spin 10 tokens, 10 paid spins a day shared by the party (setting; per character optional), GM New day button, 10th spin free and boosted, payout about 119%. Jackpot items go to the spinner. No fortune bar on digs.
 
 ## Lessons learned (Foundry v14 / PF2e)
 - ApplicationV2 `actions` names must not collide with built-ins (`close` broke a dig).
@@ -52,7 +52,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - The PF2e sheet has a navigation icon and the tab content both with `data-tab="inventory"`; pick the content element.
 
 ## Open items / ideas
-- Gilded Skull 0.14.0 is untested in a real world; tune after play. Later idea from the user: day-long buff outcomes with a chance of a day-long debuff.
+- Gilded Skull 0.14.0 tested fine by the user; 0.15.0 sound and effects untested in a real world; tune after play. Later idea from the user: day-long buff outcomes with a chance of a day-long debuff.
 - Dig 0.11.0 and Resonator 0.12.0 looks are unverified in a real world (Foundry theme may override input/button styles; dig scene height is 118px).
 - Possible dig polish: sound effects, scene reacting to a boosted dig, crate icon that does not depend on Font Awesome.
 - Component tier is not shown on the dig card (rolled when delivered).

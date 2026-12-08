@@ -728,3 +728,21 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-shop span { flex: 1; }
 .wm-exchange { display: flex; align-items: center; gap: 10px; }
 .pf2e-tweaks-slot .wm-exchange input { width: 90px; color: #f3dfb0; background: #1c1008; border: 1px solid #8a621c; }
+/* celebrations */
+.wm-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.wm-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 40%, #ffd24a88, transparent 65%); animation: wm-flash 1.1s ease-out both; }
+.wm-fx.jackpot .wm-flash { animation: wm-flash .5s ease-out 4 both; background: radial-gradient(circle at 50% 40%, #ff8a4acc, transparent 70%); }
+.wm-fx.curse .wm-flash { background: radial-gradient(circle at 50% 40%, transparent 20%, #1f7a1fcc 90%); animation-duration: 1.8s; }
+.wm-fx.magic .wm-flash, .wm-fx.free .wm-flash { background: radial-gradient(circle at 50% 40%, #a45cff77, transparent 65%); }
+.wm-p { position: absolute; top: -30px; opacity: 0; animation: wm-fall linear both; }
+.wm-p svg { display: block; width: 100%; height: 100%; }
+.wm-p.spark { top: auto; bottom: 20%; border-radius: 50%; background: #d6a8ff; box-shadow: 0 0 10px 3px #a45cff; animation-name: wm-rise; }
+.wm-p.curse { top: auto; bottom: 0; border-radius: 50%; background: #6fe06a55; box-shadow: 0 0 18px 10px #3fae3a55; animation-name: wm-rise; }
+.wm-slot.shake .wm-skull-wrap { animation: wm-shake .12s linear 8; }
+.wm-slot.lucky .wm-skull { animation: wm-lucky .6s ease-in-out infinite alternate; }
+@keyframes wm-flash { 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wm-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(620px) rotate(400deg); } }
+@keyframes wm-rise { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-380px) scale(1.6); } }
+@keyframes wm-shake { 25% { transform: translateX(-6px) rotate(-.6deg); } 75% { transform: translateX(6px) rotate(.6deg); } }
+@keyframes wm-lucky { from { filter: drop-shadow(0 0 8px #ffd24a); } to { filter: drop-shadow(0 0 26px #fff0a0) brightness(1.15); } }
+@media (prefers-reduced-motion: reduce) { .wm-fx { display: none; } .wm-slot.shake .wm-skull-wrap, .wm-slot.lucky .wm-skull { animation: none; } }

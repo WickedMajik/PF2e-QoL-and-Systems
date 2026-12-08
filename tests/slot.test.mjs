@@ -90,3 +90,22 @@ for (let day = 0; day < 40000; day++) {
 }
 console.log(`payout ${((back / paid) * 100).toFixed(1)}% of what is spent, party profit ${((back - paid) / 40000).toFixed(1)} tokens a day, ${(total / 40000).toFixed(1)} spins a day`);
 console.log("all slot tests passed");
+
+// shared party limit: counts everybody's paid spins; free and lucky spins do not count
+{
+    let s = { ...addTokens(emptySlot(), 1000), open: true };
+    const rules = { partySpins: 3 };
+    for (const id of ["a", "b", "a"]) s = spinSlot(s, { actorId: id, ...rules, rng: only("nothing") }).state;
+    assert.equal(s.dayUsed, 3);
+    assert.equal(spinSlot(s, { actorId: "c", ...rules }).error, "NoSpins");
+    assert.equal(nextSpin({ ...s, players: { c: { free: 1 } } }, "c", rules).type, "free");
+    assert.equal(nextSpin(newDay(s), "c", rules).error, undefined);
+}
+// an Omen is not wasted on a lucky spin, which is boosted anyway
+{
+    const s = { ...emptySlot(), open: true, players: { a: { spins: 9, omen: true } } };
+    const r = spinSlot(s, { actorId: "a", rng: only("coins2") });
+    assert.equal(r.spin.type, "lucky");
+    assert.ok(r.state.players.a.omen);
+}
+console.log("shared limit and omen tests passed");

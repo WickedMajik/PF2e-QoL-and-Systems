@@ -1,5 +1,5 @@
 /** Pure HTML and SVG of the Gilded Skull window. No Foundry globals: everything comes in `v`. */
-import { ANY, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, spinsToLucky } from "./slot-rules.js";
+import { ANY, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, resultKind, spinsLeft, spinsToLucky } from "./slot-rules.js";
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STEP = 96; // distance between symbols on a reel
@@ -72,6 +72,19 @@ function effectText(line, t) {
     return t(`Effect.${line.key}`);
 }
 
+/** Particles after a spin. Positions come from the index, so a redraw continues the same picture. */
+function effects(kind, since) {
+    const look = { small: ["coin", 7], win: ["coin", 18], big: ["coin", 34], jackpot: ["coin", 60], free: ["hourglass", 12], magic: ["spark", 28], curse: ["curse", 16] }[kind];
+    if (!look) return "";
+    const [type, count] = look;
+    const parts = Array.from({ length: count }, (_, i) => {
+        const left = (i * 61.8) % 100, delay = ((i * 137) % 900) - since, time = 1100 + ((i * 89) % 600), size = 12 + ((i * 7) % 14);
+        const art = type === "coin" || type === "hourglass" ? `<svg viewBox="-30 -30 60 60">${SYMBOL_SVG[type]}</svg>` : "";
+        return `<i class="wm-p ${type}" style="left:${left.toFixed(1)}%;width:${size}px;height:${size}px;animation-delay:${Math.round(delay)}ms;animation-duration:${time}ms">${art}</i>`;
+    }).join("");
+    return `<div class="wm-fx ${kind}" aria-hidden="true"><b class="wm-flash" style="animation-delay:${-Math.round(since)}ms"></b>${parts}</div>`;
+}
+
 function legend(t) {
     const rows = OUTCOMES.map((line) => `<li class="${line.lose ? "bad" : ""}" title="${esc(line.reels.map((s) => (s === ANY ? t("Any") : t(`Symbol.${s}`))).join(", "))}">
         <span class="wm-tiles">${line.reels.map(tile).join("")}</span><b>${esc(t(`Outcome.${line.key}`))}</b><span>${esc(effectText(line, t))}</span></li>`).join("");
@@ -99,6 +112,9 @@ function shop(v, pool) {
  * @param {{id: string, name: string, mine: boolean}[]} v.players
  * @param {string|null} v.selected character who spins
  * @param {number} v.perDay
+ * @param {number|null} v.partySpins shared daily limit, or null for a limit per character
+ * @param {boolean} v.soundOn
+ * @param {boolean} v.fx the last spin has just stopped
  * @param {number} v.luckyEvery
  * @param {null|"legend"|"shop"} v.panel
  * @param {{id: string, name: string, img: string, quantity: number, value: number}[]} v.artifacts
@@ -112,13 +128,16 @@ export function renderSlotHtml(v) {
     const spin = state.spin;
     // while the eyes turn, the numbers stay as they were, so nothing gives the result away
     const pool = turning ? spin.poolBefore : state.pool;
-    const shown = turning ? { ...state, pool, players: { ...state.players, [spin.actorId]: spin.before } } : state;
-    const rules = { perDay: v.perDay, luckyEvery: v.luckyEvery };
+    const shown = turning
+        ? { ...state, pool, dayUsed: (state.dayUsed ?? 0) - (spin.type === "paid" ? 1 : 0), players: { ...state.players, [spin.actorId]: spin.before } }
+        : state;
+    const shared = v.partySpins !== null && v.partySpins !== undefined;
+    const rules = { perDay: v.perDay, partySpins: shared ? v.partySpins : null, luckyEvery: v.luckyEvery };
 
     const chips = v.players.map((p) => {
         const data = playerOf(shown, p.id);
         const spinning = turning && p.id === spin.actorId;
-        const info = spinning ? t("Spinning") : [t("SpinsLeft", { n: Math.max(0, v.perDay - data.used) }), data.free ? t("Free", { n: data.free }) : ""].filter(Boolean).join(" · ");
+        const info = spinning ? t("Spinning") : [shared ? "" : t("SpinsLeft", { n: spinsLeft(shown, p.id, rules) }), data.free ? t("Free", { n: data.free }) : ""].filter(Boolean).join(" · ");
         const classes = `wm-chip${spinning ? " spinning" : ""}${p.id === v.selected ? " selected" : ""}`;
         const inner = `<b>${esc(p.name)}</b><span>${esc(info)}</span>`;
         return p.mine ? `<button type="button" class="${classes}" data-action="slotSelect" data-actor="${esc(p.id)}">${inner}</button>` : `<div class="${classes}">${inner}</div>`;
@@ -142,13 +161,14 @@ export function renderSlotHtml(v) {
         const pips = v.luckyEvery > 0 && v.luckyEvery <= 20
             ? `<div class="wm-slot-pips">${Array.from({ length: v.luckyEvery }, (_, i) => `<i class="${i < data.spins % v.luckyEvery ? "on" : ""}${i === v.luckyEvery - 1 ? " last" : ""}"></i>`).join("")}</div>` : "";
         const luck = v.luckyEvery > 0 ? `<small>${esc(left === 1 ? t("LuckyNow") : t("LuckyIn", { n: left }))}</small>${pips}` : "";
-        controls = `<div class="wm-slot-bar"><div><small>${esc(t("Pool"))}</small><span class="wm-tokens">⬢ ${pool}</span></div>
+        controls = `<div class="wm-slot-bar"><div><small>${esc(t("Pool"))}</small><span class="wm-tokens">⬢ ${pool}</span>${shared ? `<small>${esc(t("PartyLeft", { n: spinsLeft(shown, me.id, rules), max: v.partySpins }))}</small>` : ""}</div>
             <button type="button" class="wm-spin" data-action="slotSpin"${can ? "" : " disabled"}>${esc(label)}</button><div>${luck}</div></div>
             ${next.error && !turning ? `<p class="wm-slot-note">${esc(t(`Errors.${next.error}`))}</p>` : ""}${effects ? `<p class="wm-effects">${effects}</p>` : ""}`;
     }
 
     const menu = `<div class="wm-slot-menu"><button type="button" data-action="slotPanel" data-panel="legend">${esc(t("Legend"))}</button>
-        <button type="button" data-action="slotPanel" data-panel="shop">${esc(t("Sell"))}</button></div>`;
+        <button type="button" data-action="slotPanel" data-panel="shop">${esc(t("Sell"))}</button>
+        <button type="button" data-action="slotSound">${esc(t(v.soundOn ? "SoundOn" : "SoundOff"))}</button></div>`;
 
     let gm = "";
     if (v.isGM) {
@@ -168,7 +188,11 @@ export function renderSlotHtml(v) {
         <button type="button" data-action="slotPanel" data-panel="">${esc(t("Back"))}</button></header>
         <div class="wm-panel-body">${v.panel === "shop" ? shop(v, pool) : legend(t)}</div></div>` : "";
 
-    return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}"><div class="wm-chips">${chips}</div>
+    const kind = !turning && spin ? resultKind(spin) : "";
+    const burst = v.fx && kind ? effects(kind, Math.max(0, v.elapsed - 3000)) : "";
+    const shake = burst && (kind === "jackpot" || kind === "curse" || kind === "big") ? " shake" : "";
+
+    return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}${shake}"><div class="wm-chips">${chips}</div>
         <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed)}</div>
-        <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${overlay}</div>`;
+        <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${burst}${overlay}</div>`;
 }

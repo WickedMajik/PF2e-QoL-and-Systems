@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.15.0 - Sound, effects and a shared spin limit
+
+- The daily spin limit is now shared by the whole party (10 paid spins, setting). A setting switches back to a limit per character.
+- Sounds for the turning eyes, each kind of result and boosted spins, made by the module (no audio files). **Sound** button in the window, volume in settings, both per computer.
+- Effects: coin showers, sparks, a green curse haze, flashes, skull shake and a pulsing glow on boosted spins.
+- Fixed: a lucky spin used up a waiting Omen even though it was boosted already.
+
 ## 0.14.0 - Artifacts are back, the skull gets a shop and a bigger legend
 
 - Digs find artifacts again (to the party stash). They no longer drop tokens, and the dig has no fortune bar.

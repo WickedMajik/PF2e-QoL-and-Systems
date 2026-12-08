@@ -22,6 +22,17 @@ export function registerSettings() {
             scope: "world", config: true, type: Number, default: def, onChange: () => hooks.onChanged(),
         });
     }
+    for (const [key, loc, type, def, extra] of [
+        ["slotLimitShared", "LimitShared", Boolean, true, { scope: "world" }],
+        ["slotPartySpins", "PartySpins", Number, 10, { scope: "world" }],
+        ["slotSound", "Sound", Boolean, true, { scope: "client" }],
+        ["slotVolume", "Volume", Number, 0.6, { scope: "client", range: { min: 0, max: 1, step: 0.05 } }],
+    ]) {
+        game.settings.register(MODULE_ID, key, {
+            name: `PF2E_TWEAKS.Slot.Settings.${loc}.Name`, hint: `PF2E_TWEAKS.Slot.Settings.${loc}.Hint`,
+            config: true, type, default: def, ...extra, onChange: () => hooks.onChanged(),
+        });
+    }
     game.settings.register(MODULE_ID, "slotState", { scope: "world", config: false, type: Object, default: emptySlot(), onChange: () => hooks.onChanged() });
     game.settings.register(MODULE_ID, "slotItems", { scope: "world", config: false, type: Array, default: [], onChange: () => hooks.onChanged() });
 }
@@ -29,6 +40,11 @@ export function registerSettings() {
 export const getState = () => migrate(setting("slotState"));
 export const getItems = () => foundry.utils.deepClone(setting("slotItems") ?? []);
 export const perDay = () => Math.max(0, Math.round(setting("slotSpinsPerDay")));
+/** The shared limit, or null when every character has their own */
+export const partySpins = () => (setting("slotLimitShared") ? Math.max(0, Math.round(setting("slotPartySpins"))) : null);
+export const soundOn = () => !!setting("slotSound");
+export const volume = () => (soundOn() ? Number(setting("slotVolume")) || 0 : 0);
+export const toggleSound = () => game.settings.set(MODULE_ID, "slotSound", !soundOn());
 export const luckyEvery = () => Math.max(0, Math.round(setting("slotLuckyEvery")));
 
 export const partyActor = () => game.actors?.party ?? null;
@@ -122,7 +138,7 @@ async function spin(actorId, user) {
     const items = getItems();
     const result = spinSlot(getState(), {
         actorId, name: actor.name, party: partyMembers().map((a) => a.id), busyUntil, items,
-        isGM: user.isGM, perDay: perDay(), luckyEvery: luckyEvery(),
+        isGM: user.isGM, perDay: perDay(), partySpins: partySpins(), luckyEvery: luckyEvery(),
     });
     if (result.error) return refuse(user, result.error);
     const won = result.spin.prize.item && items.find((i) => i.id === result.spin.prize.item.id);

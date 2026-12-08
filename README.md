@@ -27,8 +27,9 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 ### The Gilded Skull
 - A shared slot machine window (a three-eyed gold beast skull), opened with the **Skull** button in the Actors sidebar. The GM opens it to the players.
 - **Sell artifacts** from the party stash for tokens (1 token = 1 gp), kept in one party pool, and exchange tokens back into gold at any time.
-- A spin costs 10 tokens, one spin at a time, with a daily limit per character (**New day** button for the GM). Every 10th spin is free and boosted.
+- A spin costs 10 tokens, one spin at a time, with a daily limit shared by the party or per character (**New day** button for the GM). Every 10th spin is free and boosted.
 - Nine symbols with winning lines for tokens, free spins, special effects, a curse and a jackpot, all listed under **Legend**.
+- Synthesized sounds and win, magic and curse effects; sound and volume are set per computer.
 - Jackpot items are chosen by the GM, who can also give or take tokens.
 
 ### Research
@@ -44,7 +45,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Arcane-technology look with its own icon.
 
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has spins per day and the lucky spin interval.
+Each feature (Split Slot, Dig, Research, Resonator) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
 
 ## Adding features
 

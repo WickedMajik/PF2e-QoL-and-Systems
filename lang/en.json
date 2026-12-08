@@ -537,14 +537,33 @@
       },
       "Settings": {
         "SpinsPerDay": {
-          "Name": "Slot: spins per day",
-          "Hint": "Paid spins each character may make before the GM presses New day. Free and lucky spins do not count."
+          "Name": "Slot: spins per day per character",
+          "Hint": "Used only when the shared party limit is off. Free and lucky spins do not count."
         },
         "LuckyEvery": {
           "Name": "Slot: lucky spin every",
           "Hint": "Each character's Nth spin is free and boosted: it never gives nothing or a curse. 0 turns it off."
+        },
+        "LimitShared": {
+          "Name": "Slot: one spin limit for the whole party",
+          "Hint": "On: the party shares the daily paid spins. Off: every character has their own."
+        },
+        "PartySpins": {
+          "Name": "Slot: party spins per day",
+          "Hint": "Paid spins the whole party may make before the GM presses New day. Free and lucky spins do not count."
+        },
+        "Sound": {
+          "Name": "Slot: sound",
+          "Hint": "Play the Gilded Skull's sounds on this computer."
+        },
+        "Volume": {
+          "Name": "Slot: volume",
+          "Hint": "How loud the Gilded Skull is on this computer."
         }
-      }
+      },
+      "PartyLeft": "Party spins today: {n} / {max}",
+      "SoundOn": "Sound: on",
+      "SoundOff": "Sound: off"
     }
   }
 }
