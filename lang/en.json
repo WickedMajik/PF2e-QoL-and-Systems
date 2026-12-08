@@ -431,8 +431,8 @@
       "Gaze": "Gaze: next win doubled",
       "Omen": "Omen: next spin boosted",
       "Spinning": "spinning…",
-      "LuckyIn": "Lucky spin in {n}",
-      "LuckyNow": "Next spin is lucky!",
+      "LuckyIn": "Party lucky spin in {n}",
+      "LuckyNow": "Lucky spin ready!",
       "Idle": "Feed the skull.",
       "Turning": "The eyes are turning…",
       "Closed": "The skull is asleep for the players.",
@@ -541,8 +541,8 @@
           "Hint": "Used only when the shared party limit is off. Free and lucky spins do not count."
         },
         "LuckyEvery": {
-          "Name": "Slot: lucky spin every",
-          "Hint": "Each character's Nth spin is free and boosted: it never gives nothing or a curse. 0 turns it off."
+          "Name": "Slot: party lucky spin every",
+          "Hint": "Every spin by anyone fills the party's gauge. The Nth spin is free and boosted: it never gives nothing or a curse. 0 turns it off."
         },
         "LimitShared": {
           "Name": "Slot: one spin limit for the whole party",

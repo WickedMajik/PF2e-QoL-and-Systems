@@ -2,7 +2,7 @@
   "id": "pf2e-tweaks",
   "title": "PF2e WickedMajik - QoL and tweaks",
   "description": "A growing collection of quality-of-life features and tweaks for the Pathfinder 2e system. Each feature can be switched on or off in the module settings. Current features: Split Slot (wizard feat), Dig (archaeology gacha), The Gilded Skull (token slot machine), Research (PF2e research subsystem), Resonator (component device).",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14.370"

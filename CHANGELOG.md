@@ -2,6 +2,12 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.16.0 - One lucky gauge for the party
+
+- The lucky spin gauge now belongs to the whole party: every spin by anyone fills it, and whoever spins when it is full gets the free boosted spin.
+- The gauge is longer: every 15th spin (setting) instead of each character's 10th. On average the skull now pays back about 110% with 10 daily party spins.
+- The gauge starts empty after updating.
+
 ## 0.15.1 - Resonator: component bay fixed
 
 - Fixed: the component bay showed its rows as small circles with cut-off text, because the slot machine used the same CSS class name. The Resonator rows now have their own names.

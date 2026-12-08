@@ -16,7 +16,7 @@ const setting = (key) => game.settings.get(MODULE_ID, key);
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 export function registerSettings() {
-    for (const [key, def, loc] of [["slotSpinsPerDay", 3, "SpinsPerDay"], ["slotLuckyEvery", 10, "LuckyEvery"]]) {
+    for (const [key, def, loc] of [["slotSpinsPerDay", 3, "SpinsPerDay"], ["slotLuckyEvery", 15, "LuckyEvery"]]) {
         game.settings.register(MODULE_ID, key, {
             name: `PF2E_TWEAKS.Slot.Settings.${loc}.Name`, hint: `PF2E_TWEAKS.Slot.Settings.${loc}.Hint`,
             scope: "world", config: true, type: Number, default: def, onChange: () => hooks.onChanged(),

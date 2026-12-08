@@ -129,7 +129,7 @@ export function renderSlotHtml(v) {
     // while the eyes turn, the numbers stay as they were, so nothing gives the result away
     const pool = turning ? spin.poolBefore : state.pool;
     const shown = turning
-        ? { ...state, pool, dayUsed: (state.dayUsed ?? 0) - (spin.type === "paid" ? 1 : 0), players: { ...state.players, [spin.actorId]: spin.before } }
+        ? { ...state, pool, gauge: (state.gauge ?? 0) - 1, dayUsed: (state.dayUsed ?? 0) - (spin.type === "paid" ? 1 : 0), players: { ...state.players, [spin.actorId]: spin.before } }
         : state;
     const shared = v.partySpins !== null && v.partySpins !== undefined;
     const rules = { perDay: v.perDay, partySpins: shared ? v.partySpins : null, luckyEvery: v.luckyEvery };
@@ -157,9 +157,10 @@ export function renderSlotHtml(v) {
         const label = next.type === "lucky" ? t("LuckySpin") : next.type === "free" ? t("FreeSpin") : t("Spin", { cost: SPIN_COST });
         const can = !turning && !next.error && (state.open || v.isGM);
         const effects = [data.gaze ? t("Gaze") : "", data.omen ? t("Omen") : ""].filter(Boolean).map((e) => `<em>${esc(e)}</em>`).join("");
-        const left = spinsToLucky(data, v.luckyEvery);
+        const left = spinsToLucky(shown, v.luckyEvery);
+        const filled = v.luckyEvery > 0 ? (shown.gauge ?? 0) % v.luckyEvery : 0;
         const pips = v.luckyEvery > 0 && v.luckyEvery <= 20
-            ? `<div class="wm-slot-pips">${Array.from({ length: v.luckyEvery }, (_, i) => `<i class="${i < data.spins % v.luckyEvery ? "on" : ""}${i === v.luckyEvery - 1 ? " last" : ""}"></i>`).join("")}</div>` : "";
+            ? `<div class="wm-slot-pips">${Array.from({ length: v.luckyEvery }, (_, i) => `<i class="${i < filled ? "on" : ""}${i === v.luckyEvery - 1 ? " last" : ""}"></i>`).join("")}</div>` : "";
         const luck = v.luckyEvery > 0 ? `<small>${esc(left === 1 ? t("LuckyNow") : t("LuckyIn", { n: left }))}</small>${pips}` : "";
         controls = `<div class="wm-slot-bar"><div><small>${esc(t("Pool"))}</small><span class="wm-tokens">⬢ ${pool}</span>${shared ? `<small>${esc(t("PartyLeft", { n: spinsLeft(shown, me.id, rules), max: v.partySpins }))}</small>` : ""}</div>
             <button type="button" class="wm-spin" data-action="slotSpin"${can ? "" : " disabled"}>${esc(label)}</button><div>${luck}</div></div>

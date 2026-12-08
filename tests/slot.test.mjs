@@ -52,8 +52,8 @@ const omen = spin(base, "omen").state;
 const after = spinSlot(omen, { actorId: "a", rng });
 assert.deepEqual([after.spin.boosted, after.state.players.a.omen], [true, false]);
 
-// 10th spin: free, boosted, even with no tokens and no spins left
-const tenth = { ...emptySlot(), open: true, players: { a: { spins: 9, used: 3 } } };
+// the party gauge full: free, boosted, even with no tokens and no spins left
+const tenth = { ...emptySlot(), open: true, gauge: 14, players: { a: { used: 3 } } };
 assert.equal(nextSpin(tenth, "a").type, "lucky");
 const lucky = spinSlot(tenth, { actorId: "a", rng });
 assert.ok(lucky.spin.boosted && lucky.spin.outcome !== "nothing" && lucky.state.players.a.used === 3);
@@ -103,9 +103,21 @@ console.log("all slot tests passed");
 }
 // an Omen is not wasted on a lucky spin, which is boosted anyway
 {
-    const s = { ...emptySlot(), open: true, players: { a: { spins: 9, omen: true } } };
+    const s = { ...emptySlot(), open: true, gauge: 14, players: { a: { omen: true } } };
     const r = spinSlot(s, { actorId: "a", rng: only("coins2") });
     assert.equal(r.spin.type, "lucky");
     assert.ok(r.state.players.a.omen);
 }
 console.log("shared limit and omen tests passed");
+
+// the gauge is shared: different characters fill it, whoever spins next gets the lucky spin
+{
+    let s = { ...addTokens(emptySlot(), 1000), open: true };
+    for (let i = 0; i < 14; i++) s = spinSlot(s, { actorId: "abcd"[i % 4], partySpins: 99, rng: only("nothing") }).state;
+    assert.equal(s.gauge, 14);
+    for (const id of "abcd") assert.equal(nextSpin(s, id, { partySpins: 99 }).type, "lucky");
+    const r = spinSlot(s, { actorId: "c", partySpins: 99, rng });
+    assert.equal(r.spin.type, "lucky");
+    assert.equal(nextSpin(r.state, "a", { partySpins: 99 }).type, "paid");
+}
+console.log("party gauge test passed");

@@ -40,7 +40,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Research: GM adds topics with RP thresholds; players choose a topic for document points; players see only revealed topics.
 - Resonator: each player has a device (equipment item) with Lens/Regulator/Core. Two matching components unlock the set ability, three improve it. Slots change only during daily preparations (GM can unlock). Components found in digs go to the party list, installed by button or drag and drop. Set bonuses are shown only when active. Conditions like "in darkness" are toggles (RollOption) on the device.
 
-- Skull (0.14.0): digs give artifacts (flag `dig.kind`); only artifacts can be sold, 1 gp = 1 token, one party pool, exchange to stash gold any time. Spin 10 tokens, 10 paid spins a day shared by the party (setting; per character optional), GM New day button, 10th spin free and boosted, payout about 119%. Jackpot items go to the spinner. No fortune bar on digs.
+- Skull (0.14.0): digs give artifacts (flag `dig.kind`); only artifacts can be sold, 1 gp = 1 token, one party pool, exchange to stash gold any time. Spin 10 tokens, 10 paid spins a day shared by the party (setting; per character optional), GM New day button, party lucky gauge (`gauge` in slot state), 15th spin free and boosted (setting), payout about 110%. Jackpot items go to the spinner. No fortune bar on digs.
 
 ## Lessons learned (Foundry v14 / PF2e)
 - ApplicationV2 `actions` names must not collide with built-ins (`close` broke a dig).
