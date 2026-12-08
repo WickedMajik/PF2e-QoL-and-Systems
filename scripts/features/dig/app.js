@@ -25,7 +25,6 @@ export class DigApp extends ApplicationV2 {
             digReset: DigApp.#onReset,
             digRevealAll: DigApp.#onRevealAll,
             digReveal: DigApp.#onReveal,
-            digPityReset: DigApp.#onPityReset,
             digResolve: DigApp.#onResolve,
             digReroll: DigApp.#onResolve,
             digAccept: DigApp.#onAccept,
@@ -48,8 +47,6 @@ export class DigApp extends ApplicationV2 {
                 stage: !this.#stageSeen.has(state.digId),
                 t: core.t,
                 actors: core.viewActors(state),
-                pity: core.getPity(),
-                tokenMode: core.tokenMode(),
                 defaults: { level: core.defaultLevel(), baseDc: levelDC(core.defaultLevel()), location: "" },
             },
         };
@@ -72,7 +69,6 @@ export class DigApp extends ApplicationV2 {
         this.#clearTimers();
         this.#popFresh(root);
         this.#setupCards(root);
-        for (const input of root.querySelectorAll("input[data-pity]")) input.addEventListener("change", () => this.#onPity(root));
         for (const select of root.querySelectorAll("select[data-field]")) select.addEventListener("change", (event) => this.#onField(event));
         // Level changes the suggested DC in the start form
         const level = root.querySelector("input[name=level]");
@@ -237,22 +233,12 @@ export class DigApp extends ApplicationV2 {
         await core.send({ type: "reset", actorId: target.dataset.actor });
     }
 
-    async #onPity(root) {
-        const read = (k) => Number(root.querySelector(`input[data-pity="${k}"]`)?.value);
-        await core.setPity({ value: read("value"), max: read("max") });
-    }
-
     static async #onRevealAll() {
         await core.send({ type: "openAll" });
     }
 
     static async #onReveal() {
         if (game.user.isGM) await core.reveal();
-    }
-
-    static async #onPityReset() {
-        await core.resetPity();
-        DigApp.refresh();
     }
 
     static async #onResolve() {

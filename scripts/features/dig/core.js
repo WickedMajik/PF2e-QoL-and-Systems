@@ -11,7 +11,6 @@ import * as finds from "./finds.js";
 import * as cacheGen from "./cache-gen.js";
 import { rollTier } from "../resonator/data.js";
 import * as resonatorCore from "../resonator/core.js";
-import * as slot from "./slot-core.js";
 
 export const SOCKET = `module.${MODULE_ID}`;
 const EQUIPMENT_PACK = "pf2e.equipment-srd";
@@ -28,7 +27,6 @@ export const hooks = { onStateChanged: () => {} };
 
 const NUMBER_SETTINGS = [
     ["digFocusBonus", 2, "FocusBonus"],
-    ["digPityMax", 6, "PityMax"],
     ["digArtifactWeight", 60, "ArtifactWeight"],
     ["digDocumentWeight", 40, "DocumentWeight"],
     ["digComponentWeight", 15, "ComponentWeight"],
@@ -41,19 +39,13 @@ export function registerSettings() {
             name: `PF2E_TWEAKS.Dig.Settings.${loc}.Name`,
             hint: `PF2E_TWEAKS.Dig.Settings.${loc}.Hint`,
             scope: "world", config: true, type: Number, default: def,
-            onChange: key === "digPityMax" ? () => hooks.onStateChanged(getState()) : undefined,
         });
     }
-    game.settings.register(MODULE_ID, "digTokens", {
-        name: "PF2E_TWEAKS.Dig.Settings.Tokens.Name", hint: "PF2E_TWEAKS.Dig.Settings.Tokens.Hint",
-        scope: "world", config: true, type: Boolean, default: true, onChange: () => hooks.onStateChanged(getState()),
-    });
     game.settings.register(MODULE_ID, "digSound", {
         name: "PF2E_TWEAKS.Dig.Settings.Sound.Name", hint: "PF2E_TWEAKS.Dig.Settings.Sound.Hint",
         scope: "client", config: true, type: Boolean, default: false,
     });
     game.settings.register(MODULE_ID, "digDisabledMods", { scope: "world", config: false, type: Array, default: [] });
-    game.settings.register(MODULE_ID, "digPity", { scope: "world", config: false, type: Number, default: 0, onChange: () => hooks.onStateChanged(getState()) });
     game.settings.register(MODULE_ID, "digState", {
         scope: "world", config: false, type: Object, default: emptyState(),
         onChange: (value) => hooks.onStateChanged(value),
@@ -64,13 +56,6 @@ const setting = (key) => game.settings.get(MODULE_ID, key);
 
 export function getState() {
     return { ...emptyState(), ...(game.settings.get(MODULE_ID, "digState") ?? {}) };
-}
-
-export const tokenMode = () => !!setting("digTokens");
-
-export function getPity() {
-    const max = Math.max(0, Math.round(setting("digPityMax")));
-    return { value: Math.min(max, Math.max(0, Math.round(setting("digPity")))), max };
 }
 
 function lootConfig() {
@@ -174,10 +159,8 @@ async function buildCacheItem(before, after, action) {
 
 export async function startDig({ level, baseDc, location, mods }) {
     const members = partyMembers().map((m) => ({ id: m.id, name: m.name, img: m.img }));
-    const pity = getPity();
     return send({
-        type: "start", members, level, baseDc, focusBonus: setting("digFocusBonus"), tokens: tokenMode(),
-        pityFull: pity.max > 0 && pity.value >= pity.max,
+        type: "start", members, level, baseDc, focusBonus: setting("digFocusBonus"),
         location: { name: location, mods },
     });
 }
@@ -213,7 +196,7 @@ export async function resolve() {
 /*  Delivering the finds                        */
 /* -------------------------------------------- */
 
-const flagFor = (digId) => ({ [MODULE_ID]: { dig: { digId } } });
+const flagFor = (digId, kind) => ({ [MODULE_ID]: { dig: { digId, kind } } });
 
 function artifactSource(item, digId) {
     const tier = ARTIFACT_TIERS.find((x) => x.key === item.tier);
@@ -226,7 +209,7 @@ function artifactSource(item, digId) {
             description: { value: `<p>${t("Item.ArtifactDescription", { tier: t(`Tier.${item.tier}`) })}</p>` },
             traits: { rarity: tier && tier.cost >= 12 ? "rare" : tier && tier.cost >= 4 ? "uncommon" : "common", value: [] },
         },
-        flags: flagFor(digId),
+        flags: flagFor(digId, "artifact"),
     };
 }
 
@@ -241,7 +224,7 @@ function documentSource(item, digId) {
             description: { value: `<p>${t("Item.DocumentDescription", { tier: t(`Tier.${item.tier}`), points: item.points })}</p>` },
             traits: { rarity: "common", value: [] },
         },
-        flags: { [MODULE_ID]: { dig: { digId }, document: { points: item.points, topic: null } } },
+        flags: { [MODULE_ID]: { dig: { digId, kind: "document" }, document: { points: item.points, topic: null } } },
     };
 }
 
@@ -254,7 +237,7 @@ async function equipmentSource(item, digId) {
     delete source.sort;
     delete source.ownership;
     source.system.quantity = item.qty ?? 1;
-    source.flags = { ...(source.flags ?? {}), [MODULE_ID]: { ...(source.flags?.[MODULE_ID] ?? {}), dig: { digId } } };
+    source.flags = { ...(source.flags ?? {}), [MODULE_ID]: { ...(source.flags?.[MODULE_ID] ?? {}), dig: { digId, kind: item.kind } } };
     return source;
 }
 
@@ -289,13 +272,12 @@ async function sourceFor(item, digId) {
     return item.kind === "artifact" ? artifactSource(item, digId) : documentSource(item, digId);
 }
 
-async function chatCard(created, results, party, components = [], grants = []) {
+async function chatCard(created, results, party, components = []) {
     const rows = created.map((doc) => {
         const qty = doc.system.quantity > 1 ? ` ×${doc.system.quantity}` : "";
         return `<li>@UUID[${doc.uuid}]{${doc.name}}${qty}</li>`;
     });
     for (const c of components) rows.push(`<li><i class="fa-solid fa-microchip"></i> ${resonatorCore.componentName(c)} <em>${t("Chat.Component")}</em></li>`);
-    for (const g of grants) rows.push(`<li><i class="fa-solid fa-skull"></i> ${t("Chat.Tokens", { name: foundry.utils.escapeHTML(g.name), n: g.tokens })}</li>`);
     const leftover = results.leftoverGp > 0 ? `<p>${t("Results.Leftover", { gp: results.leftoverGp })}</p>` : "";
     const content = `<div class="pf2e-tweaks-dig-card"><h3>${t("Chat.Title")}</h3><ul>${rows.join("")}</ul>${leftover}<p><em>${t("Chat.Stash", { party: party.name })}</em></p></div>`;
     const enriched = content;
@@ -308,7 +290,7 @@ export async function reveal() {
     await send({ type: "reveal" });
 }
 
-/** GM, after the players opened the cards: items go to the party stash, the fortune bar fills, the chat card is posted */
+/** GM, after the players opened the cards: items go to the party stash and the chat card is posted */
 export async function accept() {
     if (!game.user.isActiveGM) return;
     const state = getState();
@@ -321,14 +303,7 @@ export async function accept() {
     const results = state.results;
     const sources = [];
     const components = [];
-    const grants = {};
     for (const item of results.items) {
-        if (item.kind === "token") { // tokens are not items: they go to the roller's slot machine wallet
-            grants[item.owner] ??= { id: item.owner, name: item.ownerName, tokens: 0, finds: 0 };
-            grants[item.owner].tokens += item.tokens;
-            grants[item.owner].finds += 1;
-            continue;
-        }
         const source = await sourceFor(item, state.digId);
         const comp = source?.flags?.[MODULE_ID]?.resonatorComponent;
         if (comp) { // Resonator components are not items: they go to the party's component list
@@ -344,35 +319,16 @@ export async function accept() {
         created = sources.length ? await party.createEmbeddedDocuments("Item", sources) : [];
         addedComponents = components.length ? await resonatorCore.addToPool(components) : [];
         if (results.leftoverGp >= 0.01) await party.inventory.addCurrency(goldToCoins(results.leftoverGp));
-        const tokens = Object.fromEntries(Object.values(grants).map((g) => [g.id, g.tokens]));
-        if (Object.keys(tokens).length) await slot.grantTokens(tokens);
     } catch (error) {
         console.error("PF2e WickedMajik | Dig delivery failed", error);
         ui.notifications.error(t("Errors.Delivery"));
         return;
     }
-    await chatCard(created, results, party, addedComponents, Object.values(grants));
+    await chatCard(created, results, party, addedComponents);
     await finds.markFound(results.items.filter((i) => i.kind === "special" && i.once).map((i) => i.uuid));
 
-    if (!state.tokens) {
-        const pity = getPity();
-        await game.settings.set(MODULE_ID, "digPity", Math.min(pity.max, pity.value + 1)); // the bar stays full once it is full
-    }
-
-    const result = reduce(state, { type: "accept", delivered: { count: created.length + addedComponents.length + Object.values(grants).reduce((s, g) => s + g.finds, 0), party: party.name } }, { isGM: true, canControl: () => true });
+    const result = reduce(state, { type: "accept", delivered: { count: created.length + addedComponents.length, party: party.name } }, { isGM: true, canControl: () => true });
     if (result.state) await game.settings.set(MODULE_ID, "digState", result.state);
-}
-
-/** GM: set the fortune bar (current value and/or how many digs fill it) */
-export async function setPity({ value, max }) {
-    if (!game.user.isGM) return;
-    if (Number.isFinite(max)) await game.settings.set(MODULE_ID, "digPityMax", Math.max(0, Math.round(max)));
-    if (Number.isFinite(value)) await game.settings.set(MODULE_ID, "digPity", Math.max(0, Math.round(value)));
-}
-
-/** GM: empty the fortune bar */
-export async function resetPity() {
-    if (game.user.isGM) await game.settings.set(MODULE_ID, "digPity", 0);
 }
 
 export { levelDC, LOCATION_KEYS, DOCUMENT_TIERS, coinsToGold };

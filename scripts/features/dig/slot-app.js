@@ -1,5 +1,4 @@
 import * as core from "./slot-core.js";
-import { partyMembers } from "./core.js";
 import { renderSlotHtml } from "./slot-view.js";
 import { SPIN_MS } from "./slot-rules.js";
 
@@ -17,6 +16,11 @@ export class SlotApp extends ApplicationV2 {
             slotSelect: SlotApp.#onSelect,
             slotSpin: SlotApp.#onSpin,
             slotToggleOpen: SlotApp.#onToggleOpen,
+            slotSell: SlotApp.#onSell,
+            slotSellAll: SlotApp.#onSellAll,
+            slotExchange: SlotApp.#onExchange,
+            slotPanel: SlotApp.#onPanel,
+            slotNewDay: SlotApp.#onNewDay,
             slotToggleItems: SlotApp.#onToggleItems,
             slotGive: SlotApp.#onGive,
             slotRemoveItem: SlotApp.#onRemoveItem,
@@ -36,6 +40,7 @@ export class SlotApp extends ApplicationV2 {
 
     #selected = null;
     #showItems = false;
+    #panel = null; // "legend" or "shop"
     #seen = core.getState().spin?.id ?? null; // a spin made before the window opened is not replayed
     #startedAt = 0;
     #timer = null;
@@ -50,20 +55,25 @@ export class SlotApp extends ApplicationV2 {
             this.#timer = setTimeout(() => this.render(), SPIN_MS + 50);
         }
         const elapsed = Date.now() - this.#startedAt;
-        const players = partyMembers().map((a) => ({ id: a.id, name: a.name, mine: a.isOwner, ...core.wallet(a.id) }));
+        const players = core.partyMembers().map((a) => ({ id: a.id, name: a.name, mine: a.isOwner }));
         const mine = players.filter((p) => p.mine);
         if (!mine.some((p) => p.id === this.#selected)) {
             this.#selected = (mine.find((p) => p.id === game.user.character?.id) ?? mine[0])?.id ?? null;
         }
         return renderSlotHtml({
-            isGM: game.user.isGM, open: state.open, spin, turning: !!spin && elapsed < SPIN_MS, elapsed, players,
-            selected: this.#selected, luckyEvery: core.luckyEvery(), items: game.user.isGM ? core.getItems() : [],
+            isGM: game.user.isGM, state, turning: !!spin && elapsed < SPIN_MS, elapsed, players,
+            selected: this.#selected, perDay: core.perDay(), luckyEvery: core.luckyEvery(), panel: this.#panel,
+            artifacts: this.#panel === "shop" ? core.artifacts() : [], items: game.user.isGM ? core.getItems() : [],
             showItems: this.#showItems, resultText: spin ? core.resultText(spin) : "", t: core.t,
         });
     }
 
     _replaceHTML(result, content) {
+        // a redraw (somebody else spinning) must not throw the open legend or shop back to the top
+        const scroll = content.querySelector(".wm-panel-body")?.scrollTop ?? 0;
         content.innerHTML = result;
+        const body = content.querySelector(".wm-panel-body");
+        if (body) body.scrollTop = scroll;
     }
 
     _onFirstRender() {
@@ -98,7 +108,7 @@ export class SlotApp extends ApplicationV2 {
     static async #onSpin(event, target) {
         if (!this.#selected) return;
         target.disabled = true;
-        await core.requestSpin(this.#selected);
+        await core.request({ action: "spin", actorId: this.#selected });
         setTimeout(() => this.rendered && this.render(), 1500); // brings the button back if the spin was refused
     }
 
@@ -111,9 +121,40 @@ export class SlotApp extends ApplicationV2 {
         this.render();
     }
 
+    static #onPanel(event, target) {
+        this.#panel = target.dataset.panel || null;
+        this.render();
+    }
+
+    static async #confirm(content) {
+        return foundry.applications.api.DialogV2.confirm({ window: { title: core.t("Title") }, content: `<p>${foundry.utils.escapeHTML(content)}</p>` });
+    }
+
+    static async #onSell(event, target) {
+        const artifact = core.artifacts().find((a) => a.id === target.dataset.id);
+        if (artifact && await SlotApp.#confirm(core.t("Shop.Confirm", { name: artifact.name, n: artifact.value }))) {
+            await core.request({ action: "sell", itemId: artifact.id });
+        }
+    }
+
+    static async #onSellAll() {
+        const total = core.artifacts().reduce((s, a) => s + a.value * a.quantity, 0);
+        if (total && await SlotApp.#confirm(core.t("Shop.ConfirmAll", { n: total }))) await core.request({ action: "sellAll" });
+    }
+
+    static async #onExchange() {
+        const amount = Number(this.element.querySelector("input[data-amount]")?.value);
+        if (!Number.isInteger(amount) || amount < 1) return ui.notifications.warn(core.t("Errors.BadAmount"));
+        if (await SlotApp.#confirm(core.t("Shop.ExchangeConfirm", { n: amount }))) await core.request({ action: "exchange", amount });
+    }
+
+    static async #onNewDay() {
+        await core.startNewDay();
+    }
+
     static async #onGive() {
         const amount = Math.round(Number(this.element.querySelector("input[data-give]")?.value));
-        if (game.user.isGM && this.#selected && Number.isFinite(amount) && amount) await core.grantTokens({ [this.#selected]: amount });
+        if (game.user.isGM && Number.isFinite(amount) && amount) await core.grantTokens(amount);
     }
 
     static async #onRemoveItem(event, target) {

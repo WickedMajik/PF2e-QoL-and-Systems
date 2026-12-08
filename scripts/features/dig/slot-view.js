@@ -1,5 +1,5 @@
 /** Pure HTML and SVG of the Gilded Skull window. No Foundry globals: everything comes in `v`. */
-import { spinsToLucky } from "./slot-rules.js";
+import { ANY, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, spinsToLucky } from "./slot-rules.js";
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STEP = 96; // distance between symbols on a reel
@@ -9,14 +9,19 @@ export const REEL_MS = [1700, 2300, 2900];
 const SYMBOL_SVG = {
     coin: '<circle r="25" fill="url(#wmsk-g)" stroke="#fff1b0" stroke-width="2"/><circle r="17" fill="none" stroke="#7a5310" stroke-width="2"/><path d="M0-11L8 0 0 11-8 0Z" fill="#7a5310"/>',
     gem: '<path d="M-24-8L-11-23H11L24-8 0 26Z" fill="#e0464f" stroke="#ffc0b8" stroke-width="2"/><path d="M-24-8H24M-11-23L-6-8 0 26 6-8 11-23" fill="none" stroke="#ffc0b8" stroke-width="1.3"/>',
-    token: '<path d="M0-27L23-13V13L0 27-23 13V-13Z" fill="#2c8c86" stroke="#9ff5e8" stroke-width="2.5"/><path d="M0-15V15M-11-6L0-15 11-6M-9 8H9" fill="none" stroke="#d6fff7" stroke-width="3" stroke-linecap="round"/>',
     bone: '<path d="M-15-17a7 7 0 1 0-6 10L7 15a7 7 0 1 0 10 6 7 7 0 1 0 6-10L-5-11a7 7 0 1 0-10-6Z" fill="#b9ad92" stroke="#efe6cf" stroke-width="1.5"/>',
+    fang: '<path d="M-17-24C-2-27 14-25 18-20 17-2 9 16-6 27-1 10-4-8-17-24Z" fill="#fff3c4" stroke="#8a621c" stroke-width="2" stroke-linejoin="round"/><path d="M-12-21C-4-15 8-15 15-19" fill="none" stroke="#c99c36" stroke-width="3"/>',
+    crown: '<path d="M-25 18L-27-17-12-2 0-24 12-2 27-17 25 18Z" fill="url(#wmsk-g)" stroke="#fff1b0" stroke-width="2" stroke-linejoin="round"/><circle cy="7" r="5" fill="#e0464f"/><circle cx="-14" cy="9" r="3" fill="#2c8c86"/><circle cx="14" cy="9" r="3" fill="#2c8c86"/>',
+    hourglass: '<path d="M-14-22C-14-6-4-4-4 0S-14 6-14 22H14C14 6 4 4 4 0S14-6 14-22Z" fill="#bfe8f5" stroke="#eafaff" stroke-width="2"/><path d="M-8-9H8L0-1ZM-11 20C-8 10 8 10 11 20Z" fill="#d9a625"/><path d="M-19-24H19M-19 24H19" stroke="#b8851a" stroke-width="6" stroke-linecap="round"/>',
+    eye: '<path d="M-27 0Q0-25 27 0Q0 25-27 0Z" fill="#f4ecd8" stroke="#b66bff" stroke-width="3"/><circle r="11" fill="#7b2fc9"/><ellipse rx="3" ry="9" fill="#12041f"/>',
+    flame: '<path d="M2-27C6-12 22-6 20 9 19 21 9 27 0 27S-20 20-20 8C-20-3-11-6-11-15-5-11-4-6-4-3 3-9 4-17 2-27Z" fill="#ff7a1f" stroke="#ffd27a" stroke-width="2"/><path d="M1 0C8 7 11 12 9 17 7 23-7 23-9 16-10 10-2 8 1 0Z" fill="#ffe27a"/>',
+    skull: '<path d="M0-26C15-26 25-16 25-3 25 6 20 11 14 13V23H-14V13C-20 11-25 6-25-3-25-16-15-26 0-26Z" fill="#8fd18a" stroke="#d8ffd0" stroke-width="2"/><circle cx="-10" cy="-2" r="7" fill="#0f2410"/><circle cx="10" cy="-2" r="7" fill="#0f2410"/><path d="M-6 23V16M0 23V16M6 23V16M2-26L-3-16 4-11 0-6" fill="none" stroke="#0f2410" stroke-width="2.5"/>',
 };
 const symbol = (key, x, y) => `<g transform="translate(${x},${y})">${SYMBOL_SVG[key]}</g>`;
 
 /** One eye: a strip of symbols that slides down and stops on `final` */
 function eye(i, x, final, turning, elapsed) {
-    const y = 272, keys = Object.keys(SYMBOL_SVG);
+    const y = 272, keys = SYMBOLS;
     const count = turning ? REEL[i] : 1;
     const strip = Array.from({ length: count + 1 }, (_, n) => symbol(n === 0 ? final : keys[(n + i) % keys.length], x, y - n * STEP)).join("");
     const style = turning ? ` style="--from:${count * STEP}px;animation-duration:${REEL_MS[i]}ms;animation-delay:${-Math.round(elapsed)}ms"` : "";
@@ -53,49 +58,97 @@ ${eye(0, 168, reels[0], turning, elapsed)}${eye(1, 300, reels[1], turning, elaps
 </svg>`;
 }
 
+/** A symbol as a small tile for the legend */
+function tile(key) {
+    if (key === ANY) return '<span class="wm-tile any">?</span>';
+    return `<span class="wm-tile"><svg viewBox="-30 -30 60 60">${SYMBOL_SVG[key]}</svg></span>`;
+}
+
+function effectText(line, t) {
+    if (line.key === "jackpot") return t("Effect.jackpot", { n: line.gain });
+    if (line.gain) return t("Effect.gain", { n: line.gain });
+    if (line.free) return t("Effect.free", { n: line.free });
+    if (line.lose) return t("Effect.curse", { n: line.lose });
+    return t(`Effect.${line.key}`);
+}
+
+function legend(t) {
+    const rows = OUTCOMES.map((line) => `<li class="${line.lose ? "bad" : ""}" title="${esc(line.reels.map((s) => (s === ANY ? t("Any") : t(`Symbol.${s}`))).join(", "))}">
+        <span class="wm-tiles">${line.reels.map(tile).join("")}</span><b>${esc(t(`Outcome.${line.key}`))}</b><span>${esc(effectText(line, t))}</span></li>`).join("");
+    return `<p>${esc(t("LegendHint", { cost: SPIN_COST }))}</p><ul class="wm-legend">${rows}</ul>`;
+}
+
+function shop(v, pool) {
+    const { t } = v;
+    const total = v.artifacts.reduce((s, a) => s + a.value * a.quantity, 0);
+    const rows = v.artifacts.map((a) => `<li><img src="${esc(a.img)}" alt=""><span>${esc(a.name)}${a.quantity > 1 ? ` ×${a.quantity}` : ""}</span>
+        <button type="button" data-action="slotSell" data-id="${esc(a.id)}">${esc(t("Shop.SellOne", { n: a.value }))}</button></li>`).join("");
+    const list = rows ? `<ul class="wm-shop">${rows}</ul><button type="button" data-action="slotSellAll">${esc(t("Shop.SellAll", { n: total }))}</button>` : `<p>${esc(t("Shop.Empty"))}</p>`;
+    return `<p>${esc(t("Shop.Intro"))}</p>${list}
+        <h4>${esc(t("Shop.Exchange"))}</h4><p>${esc(t("Shop.ExchangeHint"))}</p>
+        <div class="wm-exchange"><span class="wm-tokens">⬢ ${pool}</span><input type="number" min="1" max="${pool}" step="1" value="${pool || ""}" data-amount>
+        <button type="button" data-action="slotExchange"${pool > 0 ? "" : " disabled"}>${esc(t("Shop.ExchangeButton"))}</button></div>`;
+}
+
 /**
  * @param {object} v
  * @param {boolean} v.isGM
- * @param {boolean} v.open the machine is open to players
- * @param {object|null} v.spin the latest spin
- * @param {boolean} v.turning its eyes are still turning on this client
+ * @param {object} v.state slot state
+ * @param {boolean} v.turning the latest spin's eyes are still turning on this client
  * @param {number} v.elapsed ms since they started
- * @param {{id: string, name: string, tokens: number, spins: number, mine: boolean}[]} v.players
- * @param {string|null} v.selected actor whose tokens the button spends
+ * @param {{id: string, name: string, mine: boolean}[]} v.players
+ * @param {string|null} v.selected character who spins
+ * @param {number} v.perDay
  * @param {number} v.luckyEvery
+ * @param {null|"legend"|"shop"} v.panel
+ * @param {{id: string, name: string, img: string, quantity: number, value: number}[]} v.artifacts
  * @param {{id: string, name: string, img: string, once: boolean}[]} v.items jackpot items (GM only)
  * @param {boolean} v.showItems
  * @param {string} v.resultText
  * @param {(key: string, data?: object) => string} v.t localize under PF2E_TWEAKS.Slot
  */
 export function renderSlotHtml(v) {
-    const { t, spin, turning } = v;
-    // while the eyes turn, the spinner's numbers stay as they were, so nothing gives the result away
-    const players = v.players.map((p) => (turning && p.id === spin.actorId ? { ...p, ...spin.before } : p));
-    const me = players.find((p) => p.id === v.selected) ?? null;
+    const { t, state, turning } = v;
+    const spin = state.spin;
+    // while the eyes turn, the numbers stay as they were, so nothing gives the result away
+    const pool = turning ? spin.poolBefore : state.pool;
+    const shown = turning ? { ...state, pool, players: { ...state.players, [spin.actorId]: spin.before } } : state;
+    const rules = { perDay: v.perDay, luckyEvery: v.luckyEvery };
 
-    const chips = players.map((p) => {
-        const status = turning && p.id === spin.actorId ? "spinning" : p.tokens < 1 ? "none" : p.mine ? "ready" : "watching";
-        const classes = `wm-chip ${status}${p.id === v.selected ? " selected" : ""}`;
-        const inner = `<b>${esc(p.name)}</b><span>⬢ ${p.tokens} · ${esc(t(`Status.${status}`))}</span>`;
+    const chips = v.players.map((p) => {
+        const data = playerOf(shown, p.id);
+        const spinning = turning && p.id === spin.actorId;
+        const info = spinning ? t("Spinning") : [t("SpinsLeft", { n: Math.max(0, v.perDay - data.used) }), data.free ? t("Free", { n: data.free }) : ""].filter(Boolean).join(" · ");
+        const classes = `wm-chip${spinning ? " spinning" : ""}${p.id === v.selected ? " selected" : ""}`;
+        const inner = `<b>${esc(p.name)}</b><span>${esc(info)}</span>`;
         return p.mine ? `<button type="button" class="${classes}" data-action="slotSelect" data-actor="${esc(p.id)}">${inner}</button>` : `<div class="${classes}">${inner}</div>`;
     }).join("");
 
-    const reels = spin?.reels ?? ["coin", "token", "gem"];
-    const win = !turning && spin && spin.outcome !== "nothing" ? ` win${spin.outcome === "jackpot" ? " jackpot" : ""}` : "";
-    const lucky = turning && spin.lucky ? " lucky" : "";
+    const reels = spin?.reels ?? ["coin", "gem", "crown"];
+    const bad = !turning && spin?.outcome === "curse";
+    const win = !turning && spin && !["nothing", "curse"].includes(spin.outcome) ? ` win${spin.outcome === "jackpot" ? " jackpot" : ""}` : "";
+    const lucky = turning && spin.boosted ? " lucky" : "";
     const message = turning ? t("Turning") : spin ? v.resultText : t("Idle");
 
+    const me = v.players.find((p) => p.id === v.selected);
     let controls = "";
     if (me) {
-        const left = spinsToLucky(me, v.luckyEvery);
+        const data = playerOf(shown, me.id);
+        const next = nextSpin(shown, me.id, rules);
+        const label = next.type === "lucky" ? t("LuckySpin") : next.type === "free" ? t("FreeSpin") : t("Spin", { cost: SPIN_COST });
+        const can = !turning && !next.error && (state.open || v.isGM);
+        const effects = [data.gaze ? t("Gaze") : "", data.omen ? t("Omen") : ""].filter(Boolean).map((e) => `<em>${esc(e)}</em>`).join("");
+        const left = spinsToLucky(data, v.luckyEvery);
         const pips = v.luckyEvery > 0 && v.luckyEvery <= 20
-            ? `<div class="wm-slot-pips">${Array.from({ length: v.luckyEvery }, (_, i) => `<i class="${i < me.spins % v.luckyEvery ? "on" : ""}${i === v.luckyEvery - 1 ? " last" : ""}"></i>`).join("")}</div>` : "";
+            ? `<div class="wm-slot-pips">${Array.from({ length: v.luckyEvery }, (_, i) => `<i class="${i < data.spins % v.luckyEvery ? "on" : ""}${i === v.luckyEvery - 1 ? " last" : ""}"></i>`).join("")}</div>` : "";
         const luck = v.luckyEvery > 0 ? `<small>${esc(left === 1 ? t("LuckyNow") : t("LuckyIn", { n: left }))}</small>${pips}` : "";
-        const can = !turning && me.tokens > 0 && (v.open || v.isGM);
-        controls = `<div class="wm-slot-bar"><div><small>${esc(t("YourTokens"))}</small><span class="wm-tokens">⬢ ${me.tokens}</span></div>
-            <button type="button" class="wm-spin" data-action="slotSpin"${can ? "" : " disabled"}>${esc(t("Spin"))}</button><div>${luck}</div></div>`;
+        controls = `<div class="wm-slot-bar"><div><small>${esc(t("Pool"))}</small><span class="wm-tokens">⬢ ${pool}</span></div>
+            <button type="button" class="wm-spin" data-action="slotSpin"${can ? "" : " disabled"}>${esc(label)}</button><div>${luck}</div></div>
+            ${next.error && !turning ? `<p class="wm-slot-note">${esc(t(`Errors.${next.error}`))}</p>` : ""}${effects ? `<p class="wm-effects">${effects}</p>` : ""}`;
     }
+
+    const menu = `<div class="wm-slot-menu"><button type="button" data-action="slotPanel" data-panel="legend">${esc(t("Legend"))}</button>
+        <button type="button" data-action="slotPanel" data-panel="shop">${esc(t("Sell"))}</button></div>`;
 
     let gm = "";
     if (v.isGM) {
@@ -104,13 +157,18 @@ export function renderSlotHtml(v) {
             <button type="button" data-action="slotRemoveItem" data-id="${esc(i.id)}">${esc(t("Remove"))}</button></li>`).join("");
         const panel = v.showItems ? `<div class="wm-slot-items"><div class="wm-slot-drop">${esc(t("Drop"))}</div>${rows ? `<ul>${rows}</ul>` : `<p>${esc(t("NoItems"))}</p>`}</div>` : "";
         gm = `<div class="wm-slot-gm">
-            <button type="button" data-action="slotToggleOpen">${esc(t(v.open ? "Close" : "Open"))}</button>
+            <button type="button" data-action="slotToggleOpen">${esc(t(state.open ? "Close" : "Open"))}</button>
+            <button type="button" data-action="slotNewDay">${esc(t("NewDay"))}</button>
             <button type="button" data-action="slotToggleItems">${esc(t("Items"))} (${v.items.length})</button>
-            <span data-tooltip="${esc(t("GiveHint"))}"><input type="number" step="1" value="10" data-give><button type="button" data-action="slotGive"${me ? "" : " disabled"}>${esc(t("Give"))}</button></span>
-        </div>${v.open ? "" : `<p class="wm-slot-note">${esc(t("Closed"))}</p>`}${panel}`;
+            <span data-tooltip="${esc(t("GiveHint"))}"><input type="number" step="1" value="100" data-give><button type="button" data-action="slotGive">${esc(t("Give"))}</button></span>
+        </div>${state.open ? "" : `<p class="wm-slot-note">${esc(t("Closed"))}</p>`}${panel}`;
     }
 
-    return `<div class="wm-slot${win}${lucky}"><div class="wm-chips">${chips}</div>
+    const overlay = v.panel ? `<div class="wm-panel"><header><h3>${esc(t(v.panel === "shop" ? "Sell" : "Legend"))}</h3>
+        <button type="button" data-action="slotPanel" data-panel="">${esc(t("Back"))}</button></header>
+        <div class="wm-panel-body">${v.panel === "shop" ? shop(v, pool) : legend(t)}</div></div>` : "";
+
+    return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}"><div class="wm-chips">${chips}</div>
         <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed)}</div>
-        <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${gm}</div>`;
+        <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${overlay}</div>`;
 }

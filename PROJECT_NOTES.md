@@ -9,7 +9,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Release = bump `module.json` version, add a section at the top of `CHANGELOG.md`, update `README.md` only if the feature list changed (README lists features, never release notes), update this file if layout, rules or lessons changed, commit, push.
 - When the user wants a zip, build it from the repo with the top folder named `pf2e-tweaks` (exclude `.git`).
 - Keep logic in pure modules (no Foundry globals) and test them with node `assert`; render window HTML with Playwright for screenshots (icons from Font Awesome do not load offline).
-- `tests/` was restarted in 0.13.0 (slot rules and dig view only; older tests are lost). Run each with `node tests/<file>`.
+- `tests/` was restarted in 0.13.0 (slot rules only; older tests are lost). Run each with `node tests/<file>`.
 - The `dig-finds` compendium database (`packs/`) is created by Foundry when the world loads and is seeded by `seed.js`; it is git-ignored.
 - Ask before building when a design choice changes the result; otherwise decide, build, and list what was guessed.
 
@@ -23,7 +23,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
   - `core.js` settings, socket, rolls, accept (creates stash items, sends components to the Resonator list, chat card).
   - `view.js`/`app.js` DigApp; `finds.js`, `finds-app.js`, `finds-html.js` Finds manager (compendium `dig-finds` plus Dig Finds folder); `seed.js` compendium seed (SEED_VERSION, 16-character ids, old seed ids retired automatically).
   - Dig look (0.11.0, "expedition desk"): CSS block "Dig: expedition desk theme" at the end of `styles/tweaks.css`. `view.js` `sceneHtml(state)` draws an inline SVG excavation scene; trench depth = `digDepth(state)`. No image files.
-  - Gilded Skull (0.13.0): `slot-rules.js` pure odds and wallets, `slot-view.js` pure HTML/SVG, `slot-core.js` (settings `slotState`, `slotItems`; the active GM rolls and pays, writes are queued), `slot-app.js`. Part of the dig feature switch. CSS block at the end of `styles/tweaks.css`.
+  - Gilded Skull: `slot-rules.js` pure outcome table (`OUTCOMES`), state (version 2: party `pool`, per-character `players`) and `isArtifact`; `slot-view.js` pure HTML/SVG (skull, legend, shop); `slot-core.js` (settings `slotState`, `slotItems`; the active GM applies spin/sell/sellAll/exchange requests, writes are queued); `slot-app.js`. Part of the dig feature switch. After changing chances or prizes run `node tests/slot.test.mjs` and check the payout line.
   - `cache*.js`, `mods.js`: old equipment cache code, switched off since 0.9.0 (can be deleted).
 - `scripts/features/research/`: PF2e remaster research subsystem, GM-only data in a Journal, three-column window.
 - `scripts/features/resonator/`:
@@ -36,11 +36,11 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - `lang/en.json`: `PF2E_TWEAKS.*`. `styles/tweaks.css`: all styling (proficiency colours: untrained #424242, trained #171f69, expert #3c005e, master #664400, legendary #5e0000).
 
 ## Feature rules (current)
-- Dig: each participant rolls once against the party-level DC (+2 if focused). Crit failure nothing, failure 1 common find, success 2 finds, crit success 2 finds with better odds. Finds are artifacts, documents, or Resonator components (regular pool kind, setting "component weight" 15 vs 60 artifacts / 40 documents, max special finds per dig caps them; only successes find components). Fixed gp per tier (artifacts 6/18/50/150/500, documents 5/12/30/80). Fortune bar fills each dig and never drops; when full the dig is boosted (better tiers). GM reveals cards, players click to open, then GM sends to the stash and a chat card is posted.
+- Dig: each participant rolls once against the party-level DC (+2 if focused). Crit failure nothing, failure 1 common find, success 2 finds, crit success 2 finds with better odds. Finds are artifacts, documents, or Resonator components (regular pool kind, setting "component weight" 15 vs 60 artifacts / 40 documents, max special finds per dig caps them; only successes find components). Fixed gp per tier (artifacts 6/18/50/150/500, documents 5/12/30/80). No fortune bar since 0.13.0 (luck lives in the skull). GM reveals cards, players click to open, then GM sends to the stash and a chat card is posted.
 - Research: GM adds topics with RP thresholds; players choose a topic for document points; players see only revealed topics.
 - Resonator: each player has a device (equipment item) with Lens/Regulator/Core. Two matching components unlock the set ability, three improve it. Slots change only during daily preparations (GM can unlock). Components found in digs go to the party list, installed by button or drag and drop. Set bonuses are shown only when active. Conditions like "in darkness" are toggles (RollOption) on the device.
 
-- Skull tokens (setting `digTokens`, default on): artifact finds become tokens owned by the roller; no fortune bar or boost on the dig. Slot: 1 token a spin, one spin at a time, GM opens it for players, per-character lucky spin every 10th, average 5-10 gp per token (default 7), jackpot items only from the GM's list (gold when empty), components never from the slot.
+- Skull (0.14.0): digs give artifacts (flag `dig.kind`); only artifacts can be sold, 1 gp = 1 token, one party pool, exchange to stash gold any time. Spin 10 tokens, 3 paid spins per character per day, GM New day button, 10th spin free and boosted, payout about 119%. Jackpot items go to the spinner. No fortune bar on digs.
 
 ## Lessons learned (Foundry v14 / PF2e)
 - ApplicationV2 `actions` names must not collide with built-ins (`close` broke a dig).
@@ -52,7 +52,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - The PF2e sheet has a navigation icon and the tab content both with `data-tab="inventory"`; pick the content element.
 
 ## Open items / ideas
-- Gilded Skull 0.13.0 is untested in a real world. Balance (token amounts, gp per token, odds) to be tuned after play. Possible: "spin 10", sounds.
+- Gilded Skull 0.14.0 is untested in a real world; tune after play. Later idea from the user: day-long buff outcomes with a chance of a day-long debuff.
 - Dig 0.11.0 and Resonator 0.12.0 looks are unverified in a real world (Foundry theme may override input/button styles; dig scene height is 118px).
 - Possible dig polish: sound effects, scene reacting to a boosted dig, crate icon that does not depend on Font Awesome.
 - Component tier is not shown on the dig card (rolled when delivered).

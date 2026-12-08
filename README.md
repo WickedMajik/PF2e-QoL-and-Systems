@@ -18,17 +18,17 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 ### Dig (archaeology gacha)
 - A shared window for a "spend a day digging" downtime activity. The GM opens it from the **Dig** button in the Actors sidebar and sets the location, level and DC.
 - Every player rolls a skill (optionally focused on artifacts, documents or components) or skips. The result decides how many finds they get and how good they are.
-- The fortune bar fills with each dig; when full, digs are boosted with better odds.
 - The GM reveals the finds, players open the cards booster-pack style, then the GM sends everything to the party stash with a chat card.
 - Finds are artifacts, documents (which carry research points) and Resonator components.
 - **Dig Finds** compendium and folder: add your own items to the pool, as chance-based special finds or as tiered artifacts and documents. Managed from the GM's "Manage finds" window.
 - Expedition-desk look with an animated dig site scene.
-- **Skull tokens** (on by default): artifact finds are paid as personal tokens, and the fortune bar is replaced by the slot machine's lucky spin. With the setting off, digs give artifacts and use the fortune bar.
 - Macro: `game.modules.get("pf2e-tweaks").api.dig.open()`
 
 ### The Gilded Skull
-- A shared slot machine window (a three-eyed gold beast skull) where characters spend skull tokens from digs. The GM opens it with the **Skull** button in the Actors sidebar.
-- One spin at a time; prizes are nothing, gold, more tokens or a rare jackpot, and go to the spinning character. Average gold per token and the lucky spin interval are settings.
+- A shared slot machine window (a three-eyed gold beast skull), opened with the **Skull** button in the Actors sidebar. The GM opens it to the players.
+- **Sell artifacts** from the party stash for tokens (1 token = 1 gp), kept in one party pool, and exchange tokens back into gold at any time.
+- A spin costs 10 tokens, one spin at a time, with a daily limit per character (**New day** button for the GM). Every 10th spin is free and boosted.
+- Nine symbols with winning lines for tokens, free spins, special effects, a curse and a jackpot, all listed under **Legend**.
 - Jackpot items are chosen by the GM, who can also give or take tokens.
 
 ### Research
@@ -44,7 +44,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Arcane-technology look with its own icon.
 
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds).
+Each feature (Split Slot, Dig, Research, Resonator) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has spins per day and the lucky spin interval.
 
 ## Adding features
 

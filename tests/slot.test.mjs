@@ -1,88 +1,92 @@
 import assert from "node:assert/strict";
-import { ODDS, addTokens, emptySlot, goldPrizes, reelsFor, spinSlot, spinsToLucky, walletOf } from "../scripts/features/dig/slot-rules.js";
-import { resolveDig, stackItems } from "../scripts/features/dig/loot.js";
-import { emptyState, reduce } from "../scripts/features/dig/state.js";
+import { ANY, NOTHING_CHANCE, OUTCOMES, SPIN_COST, addTokens, emptySlot, isArtifact, matchReels, migrate, newDay, nextSpin, playerOf, reelsFor, spinSlot, table } from "../scripts/features/dig/slot-rules.js";
 
 let seed = 7;
 const rng = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
 
-for (const odds of Object.values(ODDS)) assert.ok(Math.abs(Object.values(odds).reduce((a, b) => a + b, 0) - 1) < 1e-9);
-assert.equal(ODDS.lucky.nothing, 0);
+assert.ok(NOTHING_CHANCE > 25 && NOTHING_CHANCE < 40);
+assert.ok(table(true).every((o) => o.key !== "nothing" && o.key !== "curse"));
 
-// reels always match the outcome
-for (let i = 0; i < 3000; i++) {
-    for (const outcome of Object.keys(ODDS.normal)) {
-        const reels = reelsFor(outcome, rng);
-        const count = (s) => reels.filter((r) => r === s).length;
-        if (outcome === "nothing") assert.equal(new Set(reels).size, 3);
-        else if (outcome === "jackpot") assert.equal(count("gem"), 3);
-        else assert.equal(count(outcome.startsWith("gold") ? "coin" : "token"), Number(outcome.at(-1)));
-    }
-}
+// the eyes always show exactly the outcome, in any order
+for (let i = 0; i < 2000; i++) for (const key of [...OUTCOMES.map((o) => o.key), "nothing"]) assert.equal(matchReels(reelsFor(key, rng)), key, key);
+assert.equal(matchReels(["gem", "coin", "coin"]), "map");
+assert.equal(matchReels(["coin", "fang", "coin"]), "coins2");
+assert.ok(OUTCOMES.some((o) => o.reels.includes(ANY)));
 
-// refusals
-const closed = addTokens(emptySlot(), { a: 2 });
-assert.equal(spinSlot(closed, { actorId: "a" }).error, "Closed");
-assert.ok(spinSlot(closed, { actorId: "a", isGM: true }).state);
-const open = { ...closed, open: true };
-assert.equal(spinSlot(open, { actorId: "b" }).error, "NoTokens");
-assert.equal(spinSlot(open, { actorId: "a", now: 5, busyUntil: 10 }).error, "Busy");
-assert.equal(walletOf(addTokens(open, { a: -50 }), "a").tokens, 0);
-assert.equal(open.wallets.a.tokens, 2, "input not modified");
+const base = { ...addTokens(emptySlot(), 100), open: true };
+const only = (key) => { // an rng value that lands on this outcome of a normal spin
+    let before = 0;
+    for (const o of table(false)) { if (o.key === key) break; before += o.chance; }
+    let first = true;
+    return () => (first ? ((first = false), (before + 0.01) / 100) : rng());
+};
+const spin = (state, key, extra = {}) => spinSlot(state, { actorId: "a", party: ["a", "b"], rng: only(key), ...extra });
 
-// every 10th spin of a character is lucky
-let s = { ...addTokens(emptySlot(), { a: 100 }), open: true };
-for (let i = 1; i <= 30; i++) {
-    const r = spinSlot(s, { actorId: "a", rng });
-    assert.equal(r.spin.lucky, i % 10 === 0);
-    if (r.spin.lucky) assert.notEqual(r.spin.outcome, "nothing");
-    s = r.state;
-}
-assert.equal(spinsToLucky({ spins: 9 }, 10), 1);
-assert.equal(spinsToLucky({ spins: 10 }, 10), 10);
+assert.equal(spinSlot({ ...base, open: false }, { actorId: "a" }).error, "Closed");
+assert.equal(spinSlot({ ...base, pool: 9 }, { actorId: "a" }).error, "NoTokens");
+assert.equal(spinSlot(base, { actorId: "a", now: 1, busyUntil: 2 }).error, "Busy");
+assert.equal(spin(base, "coins3").state.pool, 100 - SPIN_COST + 20);
+assert.equal(base.pool, 100, "input not modified");
+assert.equal(spin(base, "curse").state.pool, 80);
+assert.equal(spin({ ...base, pool: 12 }, "curse").state.pool, 0);
 
-// an item jackpot gives the item and no gold; an empty list gives gold
-const jack = () => 0.999999;
-assert.equal(spinSlot(open, { actorId: "a", rng: jack }).spin.prize.gold, goldPrizes(7).jackpot);
-const withItem = spinSlot(open, { actorId: "a", rng: jack, items: [{ id: "i", name: "Idol", img: "" }] }).spin.prize;
-assert.deepEqual([withItem.gold, withItem.item.id], [0, "i"]);
+// daily limit, new day, free spins
+let s = base;
+for (let i = 0; i < 3; i++) s = spin(s, "nothing").state;
+assert.equal(spin(s, "nothing").error, "NoSpins");
+assert.equal(playerOf(s, "b").used, 0);
+assert.equal(newDay(s).players.a.used, 0);
+const feast = spin(base, "feast").state;
+assert.deepEqual([feast.players.a.free, feast.players.b.free], [1, 1]);
+const free = spin(feast, "nothing");
+assert.deepEqual([free.spin.type, free.state.pool, free.state.players.a.used], ["free", feast.pool, 1]);
+assert.equal(spin(base, "loop").state.players.a.free, 2);
 
-// simulation: average gold per token matches the setting
-for (const [target, every] of [[5, 10], [7, 10], [10, 10], [7, 0]]) {
-    const wallets = 40000;
-    let gold = 0, spins = 0;
-    for (let w = 0; w < wallets; w++) {
-        let state = { ...addTokens(emptySlot(), { a: 25 }), open: true };
-        state.wallets.a.spins = w % 10;
-        while (state.wallets.a.tokens > 0) {
-            const r = spinSlot(state, { actorId: "a", perToken: target, luckyEvery: every, rng: Math.random });
-            gold += r.spin.prize.gold; spins++; state = r.state;
+// gaze doubles the next token win only; omen boosts the next spin
+const gaze = spin(base, "gaze").state;
+const lost = spin(gaze, "nothing").state;
+assert.equal(lost.players.a.gaze, true);
+const doubled = spin(lost, "coins3");
+assert.deepEqual([doubled.spin.prize.tokens, doubled.state.players.a.gaze], [40, false]);
+const omen = spin(base, "omen").state;
+const after = spinSlot(omen, { actorId: "a", rng });
+assert.deepEqual([after.spin.boosted, after.state.players.a.omen], [true, false]);
+
+// 10th spin: free, boosted, even with no tokens and no spins left
+const tenth = { ...emptySlot(), open: true, players: { a: { spins: 9, used: 3 } } };
+assert.equal(nextSpin(tenth, "a").type, "lucky");
+const lucky = spinSlot(tenth, { actorId: "a", rng });
+assert.ok(lucky.spin.boosted && lucky.spin.outcome !== "nothing" && lucky.state.players.a.used === 3);
+
+// jackpot item replaces tokens
+const item = spin(base, "jackpot", { items: [{ id: "i", name: "Idol", img: "" }] }).spin.prize;
+assert.deepEqual([item.tokens, item.item.id], [0, "i"]);
+
+assert.equal(migrate({ open: true, wallets: { a: { tokens: 50 } } }).pool, 0);
+const flags = (dig, extra = {}) => ({ type: "treasure", flags: { "pf2e-tweaks": { dig, ...extra } } });
+assert.ok(isArtifact(flags({ digId: "1", kind: "artifact" })));
+assert.ok(isArtifact(flags({ digId: "1" })));
+assert.ok(!isArtifact(flags({ digId: "1", kind: "special" })));
+assert.ok(!isArtifact(flags({ digId: "1" }, { document: { points: 1 } })));
+assert.ok(!isArtifact({ type: "treasure", flags: {} }));
+
+// payout: four characters, three paid spins a day, free and lucky spins taken
+const party = ["a", "b", "c", "d"];
+let paid = 0, back = 0, total = 0;
+let state = { ...emptySlot(), open: true };
+for (let day = 0; day < 40000; day++) {
+    state = newDay(state);
+    state.pool = 100000;
+    for (const id of party) {
+        while (!nextSpin(state, id).error) {
+            const type = nextSpin(state, id).type;
+            const r = spinSlot(state, { actorId: id, party, rng: Math.random });
+            if (type === "paid") paid += SPIN_COST;
+            back += r.spin.prize.tokens - r.spin.prize.lost;
+            total++;
+            state = r.state;
         }
     }
-    const average = gold / (wallets * 25);
-    console.log(`target ${target} gp, lucky every ${every}: ${average.toFixed(2)} gp per token, ${(spins / (wallets * 25)).toFixed(2)} spins per token, prizes`, goldPrizes(target, every));
-    assert.ok(Math.abs(average - target) / target < 0.03, `average ${average}`);
 }
-
-// digs: tokens belong to the roller, no artifacts, no boost
-const members = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
-let dig = reduce(emptyState(), { type: "start", members, tokens: true, pityFull: true }, { isGM: true }).state;
-assert.equal(dig.boosted, false);
-for (const id of ["a", "b"]) Object.assign(dig.participants[id], { status: "rolled", degree: 2, focus: "none" });
-let rolls = 0, tokens = 0;
-for (let i = 0; i < 20000; i++) {
-    for (const item of resolveDig(dig, { weights: { artifact: 60, document: 40 } }, [], Math.random).items) {
-        assert.notEqual(item.kind, "artifact");
-        if (item.kind === "token") { assert.ok(["a", "b"].includes(item.owner)); tokens += item.tokens; }
-    }
-    rolls += 2;
-}
-console.log(`successful roll: ${(tokens / rolls).toFixed(1)} tokens on average`);
-let crit = 0;
-for (const id of ["a", "b"]) dig.participants[id].degree = 3;
-for (let i = 0; i < 20000; i++) for (const item of resolveDig(dig, { weights: { artifact: 60, document: 40 } }, [], Math.random).items) crit += item.tokens ?? 0;
-console.log(`critical success: ${(crit / 40000).toFixed(1)} tokens on average`);
-const old = resolveDig({ ...dig, tokens: false }, { weights: { artifact: 1, document: 0 } }, [], rng).items;
-assert.ok(old.length && old.every((i) => i.kind === "artifact"), "old artifact digs still work");
-assert.equal(stackItems([{ kind: "token" }, { kind: "token" }]).length, 2);
+console.log(`payout ${((back / paid) * 100).toFixed(1)}% of what is spent, party profit ${((back - paid) / 40000).toFixed(1)} tokens a day, ${(total / 40000).toFixed(1)} spins a day`);
 console.log("all slot tests passed");

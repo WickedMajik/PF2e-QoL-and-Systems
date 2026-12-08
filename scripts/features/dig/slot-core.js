@@ -1,10 +1,10 @@
 /**
  * The Gilded Skull: everything that touches Foundry. Like the dig, the active GM client is the only one that writes:
- * it rolls the spin, pays the prize and stores the wallets. Players only ask over the module socket.
+ * it rolls spins, buys artifacts, pays gold and stores the pool. Players only ask over the module socket.
  */
 import { MODULE_ID, t as rootT } from "../../config.js";
-import { goldToCoins } from "./loot.js";
-import { SPIN_MS, addTokens, emptySlot, spinSlot, walletOf } from "./slot-rules.js";
+import { coinsToGold } from "./loot.js";
+import { SPIN_MS, addTokens, emptySlot, isArtifact, migrate, newDay, outcomeByKey, spinSlot } from "./slot-rules.js";
 
 const SOCKET = `module.${MODULE_ID}`;
 export const t = (key, data) => rootT(`Slot.${key}`, data);
@@ -13,9 +13,10 @@ export const t = (key, data) => rootT(`Slot.${key}`, data);
 export const hooks = { onChanged: () => {} };
 
 const setting = (key) => game.settings.get(MODULE_ID, key);
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 export function registerSettings() {
-    for (const [key, def, loc] of [["slotGoldPerToken", 7, "GoldPerToken"], ["slotLuckyEvery", 10, "LuckyEvery"]]) {
+    for (const [key, def, loc] of [["slotSpinsPerDay", 3, "SpinsPerDay"], ["slotLuckyEvery", 10, "LuckyEvery"]]) {
         game.settings.register(MODULE_ID, key, {
             name: `PF2E_TWEAKS.Slot.Settings.${loc}.Name`, hint: `PF2E_TWEAKS.Slot.Settings.${loc}.Hint`,
             scope: "world", config: true, type: Number, default: def, onChange: () => hooks.onChanged(),
@@ -25,10 +26,29 @@ export function registerSettings() {
     game.settings.register(MODULE_ID, "slotItems", { scope: "world", config: false, type: Array, default: [], onChange: () => hooks.onChanged() });
 }
 
-export const getState = () => ({ ...emptySlot(), ...(setting("slotState") ?? {}) });
+export const getState = () => migrate(setting("slotState"));
 export const getItems = () => foundry.utils.deepClone(setting("slotItems") ?? []);
+export const perDay = () => Math.max(0, Math.round(setting("slotSpinsPerDay")));
 export const luckyEvery = () => Math.max(0, Math.round(setting("slotLuckyEvery")));
-export const wallet = (actorId) => walletOf(getState(), actorId);
+
+export const partyActor = () => game.actors?.party ?? null;
+export function partyMembers() {
+    const members = partyActor()?.members?.filter((m) => m.type === "character") ?? [];
+    return members.length ? members : game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
+}
+
+const unitGold = (item) => {
+    const price = item.system?.price;
+    return price?.value ? coinsToGold(price.value) / (price.per || 1) : 0;
+};
+
+/** Artifacts in the party stash with what the skull pays for one of them (1 gp = 1 token) */
+export function artifacts() {
+    return Array.from(partyActor()?.items ?? [])
+        .filter((item) => isArtifact({ type: item.type, flags: item.flags }, MODULE_ID))
+        .map((item) => ({ id: item.id, name: item.name, img: item.img, quantity: item.system.quantity ?? 1, value: Math.floor(unitGold(item)) }))
+        .filter((a) => a.quantity > 0 && a.value > 0);
+}
 
 /* ---------- writes run one after another, so two quick requests cannot overwrite each other ---------- */
 
@@ -41,12 +61,15 @@ function serial(task) {
 
 const save = (state) => game.settings.set(MODULE_ID, "slotState", state);
 
-/** GM client: add tokens, {actorId: amount} */
-export const grantTokens = (grants) => serial(() => save(addTokens(getState(), grants)));
-
 export const setOpen = (open) => (game.user.isGM ? serial(() => save({ ...getState(), open: !!open })) : null);
+export const grantTokens = (amount) => (game.user.isGM ? serial(() => save(addTokens(getState(), amount))) : null);
+export async function startNewDay() {
+    if (!game.user.isGM) return;
+    await serial(() => save(newDay(getState())));
+    ui.notifications.info(t("NewDayDone"));
+}
 
-/* ---------- spinning ---------- */
+/* ---------- requests ---------- */
 
 let busyUntil = 0;
 
@@ -54,18 +77,20 @@ export function registerSocket() {
     game.socket.on(SOCKET, (message) => {
         if (message?.type === "slot" && game.user.isActiveGM) {
             const user = game.users.get(message.userId);
-            if (user) spin(message.actorId, user);
+            if (user) handle(message.request, user);
         } else if (message?.type === "slotError" && message.userId === game.user.id) { // a refused request
             ui.notifications.warn(t(`Errors.${message.error}`));
         }
     });
 }
 
-/** Anyone: spin one token of this character */
-export async function requestSpin(actorId) {
-    if (game.user.isActiveGM) return spin(actorId, game.user);
+/**
+ * Anyone: {action: "spin", actorId} | {action: "sell", itemId} | {action: "sellAll"} | {action: "exchange", amount}
+ */
+export async function request(req) {
+    if (game.user.isActiveGM) return handle(req, game.user);
     if (!game.users.activeGM) return ui.notifications.warn(t("Errors.NoGM"));
-    game.socket.emit(SOCKET, { type: "slot", userId: game.user.id, actorId });
+    game.socket.emit(SOCKET, { type: "slot", userId: game.user.id, request: req });
 }
 
 function refuse(user, error) {
@@ -73,48 +98,95 @@ function refuse(user, error) {
     else game.socket.emit(SOCKET, { type: "slotError", userId: user.id, error });
 }
 
-function spin(actorId, user) {
+function handle(req, user) {
     return serial(async () => {
-        const actor = game.actors.get(actorId);
-        if (!actor || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return refuse(user, "NotAllowed");
-        const items = getItems();
-        const result = spinSlot(getState(), {
-            actorId, name: actor.name, busyUntil, items, isGM: user.isGM,
-            perToken: Number(setting("slotGoldPerToken")) || 0, luckyEvery: luckyEvery(),
-        });
-        if (result.error) return refuse(user, result.error);
-        const { prize } = result.spin;
-        const won = prize.item && items.find((i) => i.id === prize.item.id);
         try {
-            if (prize.gold > 0) await actor.inventory.addCurrency(goldToCoins(prize.gold));
-            if (won) await actor.createEmbeddedDocuments("Item", [foundry.utils.deepClone(won.source)]);
+            if (req?.action === "spin") return await spin(req.actorId, user);
+            // the shop is for the party: the GM, or a player with a character in it while the skull is open
+            if (!user.isGM && !partyMembers().some((a) => a.testUserPermission(user, "OWNER"))) return refuse(user, "NotAllowed");
+            if (!user.isGM && !getState().open) return refuse(user, "Closed");
+            if (!partyActor()) return refuse(user, "NoParty");
+            if (req?.action === "sell") return await sell([req.itemId], false, user);
+            if (req?.action === "sellAll") return await sell(artifacts().map((a) => a.id), true, user);
+            if (req?.action === "exchange") return await exchange(req.amount, user);
         } catch (error) {
-            console.error("PF2e WickedMajik | Gilded Skull prize failed", error);
-            return ui.notifications.error(t("Errors.Delivery"));
+            console.error("PF2e WickedMajik | Gilded Skull request failed", error);
+            refuse(user, "Delivery");
         }
-        busyUntil = Date.now() + SPIN_MS;
-        await save(result.state);
-        if (won?.once) await game.settings.set(MODULE_ID, "slotItems", items.filter((i) => i.id !== won.id));
-        announce(result.spin);
     });
 }
 
-/** Only jackpots and lucky spins go to chat, after the eyes have stopped */
-function announce(spin) {
-    if (spin.outcome !== "jackpot" && !spin.lucky) return;
+async function spin(actorId, user) {
+    const actor = game.actors.get(actorId);
+    if (!actor || !partyMembers().some((a) => a.id === actorId) || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return refuse(user, "NotAllowed");
+    const items = getItems();
+    const result = spinSlot(getState(), {
+        actorId, name: actor.name, party: partyMembers().map((a) => a.id), busyUntil, items,
+        isGM: user.isGM, perDay: perDay(), luckyEvery: luckyEvery(),
+    });
+    if (result.error) return refuse(user, result.error);
+    const won = result.spin.prize.item && items.find((i) => i.id === result.spin.prize.item.id);
+    if (won) await actor.createEmbeddedDocuments("Item", [foundry.utils.deepClone(won.source)]);
+    busyUntil = Date.now() + SPIN_MS;
+    await save(result.state);
+    if (won?.once) await game.settings.set(MODULE_ID, "slotItems", items.filter((i) => i.id !== won.id));
+    announce(result.spin);
+}
+
+/** Sell one of each listed artifact, or whole stacks when `all` */
+async function sell(ids, all, user) {
+    const stock = artifacts().filter((a) => ids.includes(a.id));
+    if (!stock.length) return refuse(user, "Gone");
+    const party = partyActor();
+    let tokens = 0;
+    const sold = [];
+    const remove = [];
+    const update = [];
+    for (const a of stock) {
+        const count = all ? a.quantity : 1;
+        tokens += a.value * count;
+        sold.push(count > 1 ? `${a.name} ×${count}` : a.name);
+        if (count >= a.quantity) remove.push(a.id);
+        else update.push({ _id: a.id, "system.quantity": a.quantity - count });
+    }
+    if (update.length) await party.updateEmbeddedDocuments("Item", update);
+    if (remove.length) await party.deleteEmbeddedDocuments("Item", remove);
+    await save(addTokens(getState(), tokens));
+    chat(`<p>${t("Chat.Sold", { who: esc(user.name), what: esc(sold.join(", ")), n: tokens })}</p>`);
+}
+
+/** Tokens back into gold, into the party stash */
+async function exchange(amount, user) {
+    const state = getState();
+    if (!Number.isInteger(amount) || amount < 1 || amount > state.pool) return refuse(user, "BadAmount");
+    await partyActor().inventory.addCurrency({ gp: amount });
+    await save(addTokens(state, -amount));
+    chat(`<p>${t("Chat.Exchanged", { who: esc(user.name), n: amount })}</p>`);
+}
+
+function chat(html) {
+    return ChatMessage.create({ content: `<div class="pf2e-tweaks-dig-card"><h3>${t("Title")}</h3>${html}</div>`, speaker: { alias: t("Title") } });
+}
+
+/** Jackpots, lucky spins and Shared Feasts go to chat, after the eyes have stopped */
+function announce(result) {
+    if (!["jackpot", "feast"].includes(result.outcome) && result.type !== "lucky") return;
     setTimeout(() => {
-        const esc = foundry.utils.escapeHTML;
-        const lucky = spin.lucky ? `<p><em>${t("Chat.Lucky")}</em></p>` : "";
-        ChatMessage.create({ content: `<div class="pf2e-tweaks-dig-card"><h3>${t("Title")}</h3>${lucky}<p>${resultText(spin, esc)}</p></div>`, speaker: { alias: t("Title") } });
+        const lucky = result.type === "lucky" ? `<p><em>${t("Chat.Lucky")}</em></p>` : "";
+        chat(`${lucky}<p>${resultText(result, esc)}</p>`);
     }, SPIN_MS);
 }
 
-export function resultText(spin, esc = (s) => s) {
-    const { prize, outcome } = spin;
-    const name = esc(spin.name);
-    if (outcome === "jackpot") return prize.item ? t("Result.jackpot", { name, item: esc(prize.item.name) }) : t("Result.jackpotGold", { name, gp: prize.gold });
-    if (prize.gold > 0) return t("Result.gold", { name, gp: prize.gold });
-    if (prize.tokens > 0) return t("Result.tokens", { name, n: prize.tokens });
+export function resultText(result, clean = (s) => s) {
+    const { prize, outcome } = result;
+    const name = clean(result.name);
+    const title = t(`Outcome.${outcome}`);
+    if (prize.item) return t("Result.item", { name, item: clean(prize.item.name) });
+    if (outcome === "jackpot") return t("Result.jackpot", { name, n: prize.tokens });
+    if (prize.tokens > 0) return t(prize.doubled ? "Result.doubled" : "Result.gain", { name, title, n: prize.tokens });
+    if (prize.free > 0) return t("Result.free", { name, title, n: prize.free });
+    if (outcomeByKey(outcome)?.lose) return t("Result.curse", { name, n: prize.lost });
+    if (["gaze", "feast", "omen"].includes(outcome)) return t(`Result.${outcome}`, { name });
     return t("Result.nothing", { name });
 }
 

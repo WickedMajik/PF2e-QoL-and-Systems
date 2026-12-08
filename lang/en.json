@@ -50,9 +50,6 @@
       "Level": "Level",
       "DC": "DC",
       "VsDC": "vs DC",
-      "PityLabel": "Fortune",
-      "PityFull": "Boost ready",
-      "PityTooltip": "Fills a little with every dig and stays full. While it is full, every dig is boosted: better odds at higher artifact and document tiers, and special finds (such as Resonator components) drop more often. Finds marked \"Boosted\" came from that.",
       "WaitingForGM": "Waiting for the GM to start a dig.",
       "WaitingResolve": "Waiting for the others and the GM to finish the dig...",
       "Form": {
@@ -65,8 +62,7 @@
         "none": "No focus",
         "artifact": "Artifacts",
         "document": "Documents",
-        "component": "Resonator components",
-        "tokens": "Skull tokens"
+        "component": "Resonator components"
       },
       "FocusHint": "Focusing on a kind of find makes the DC higher, but favors that kind of find.",
       "PickSkill": "Pick a skill",
@@ -119,8 +115,7 @@
         "artifact": "Artifact",
         "document": "Document",
         "equipment": "Equipment level",
-        "special": "Special find",
-        "token": "Skull tokens"
+        "special": "Special find"
       },
       "Tier": {
         "trinket": "Trinket",
@@ -144,8 +139,7 @@
       "Chat": {
         "Title": "The dig turned up...",
         "Stash": "Everything went into {party}.",
-        "Component": "(added to the Resonator component list)",
-        "Tokens": "{name}: +{n} skull tokens"
+        "Component": "(added to the Resonator component list)"
       },
       "Errors": {
         "NoGM": "No GM is online to handle the dig.",
@@ -167,10 +161,6 @@
         "Cache": "The cache could not be opened. Nothing was lost; try again or ask the GM."
       },
       "Settings": {
-        "PityMax": {
-          "Name": "Dig: fortune bar size",
-          "Hint": "Number of digs to fill the bar. Set 0 to turn the bonus roll off. The GM can also change this in the Dig window."
-        },
         "ArtifactWeight": {
           "Name": "Dig: artifact weight",
           "Hint": "How common artifacts are among normal finds."
@@ -194,10 +184,6 @@
         "ComponentWeight": {
           "Name": "Dig: component weight",
           "Hint": "How likely a find is a Resonator component (or another special find) compared with artifacts (60) and documents (40). Only successes can find one; critical successes triple it."
-        },
-        "Tokens": {
-          "Name": "Dig: skull tokens instead of artifacts",
-          "Hint": "Artifact finds become tokens for the Gilded Skull slot machine, and the luck bar moves there. Turn off for the old artifact digs."
         }
       },
       "ManageFinds": "Manage finds",
@@ -232,7 +218,6 @@
           "document": "Documents"
         }
       },
-      "PityReset": "Empty the fortune bar",
       "Boosted": "Boosted dig",
       "Rank": {
         "common": "Common",
@@ -249,18 +234,13 @@
         "legendary": "Legendary",
         "untrained": "Untrained"
       },
-      "PityEdit": "GM: current value / digs needed to fill the bar",
       "Help": {
         "Title": "How a dig works",
         "Normal": "Roll against the level DC. Critical failure finds nothing; failure one common find; success two finds; critical success two finds with better odds at higher tiers. Every tier has a fixed value.",
         "Hard": "The DC is {bonus} higher, but the find is equipment instead.",
         "FocusTitle": "Focus",
-        "PityTitle": "Fortune",
-        "Pity": "Fills with every dig. When it is full, every dig is boosted: better odds at higher tiers and more special finds.",
         "SkillsTitle": "Skills",
-        "Skills": "Colours show proficiency. A higher bonus means better results, because the degree of success depends on the roll against the DC.",
-        "TokensTitle": "Skull tokens",
-        "Tokens": "Tokens belong to whoever rolled them. Spend them at the Gilded Skull when the GM opens it."
+        "Skills": "Colours show proficiency. A higher bonus means better results, because the degree of success depends on the roll against the DC."
       },
       "Fund": {
         "Total": "Dig fund so far",
@@ -311,8 +291,7 @@
         "3": "2 finds, better odds",
         "Hint": "Critical failure finds nothing, failure one common find, success two finds, critical success two finds with better odds at higher tiers."
       },
-      "DcNote": "Focusing on a kind of find raises the DC by {bonus}.",
-      "TokenCount": "{n} tokens"
+      "DcNote": "Focusing on a kind of find raises the DC by {bonus}."
     },
     "Research": {
       "Title": "Research",
@@ -443,56 +422,127 @@
     "Slot": {
       "Title": "The Gilded Skull",
       "OpenButton": "Skull",
-      "YourTokens": "Tokens",
-      "Spin": "Spin · 1",
-      "Status": {
-        "spinning": "spinning…",
-        "watching": "watching",
-        "ready": "ready",
-        "none": "no tokens"
-      },
+      "Pool": "Party tokens",
+      "Spin": "Spin · {cost}",
+      "FreeSpin": "Free spin",
+      "LuckySpin": "Lucky spin · free",
+      "SpinsLeft": "{n} spins left",
+      "Free": "{n} free",
+      "Gaze": "Gaze: next win doubled",
+      "Omen": "Omen: next spin boosted",
+      "Spinning": "spinning…",
       "LuckyIn": "Lucky spin in {n}",
-      "LuckyNow": "Lucky spin!",
-      "Idle": "Feed the skull a token.",
+      "LuckyNow": "Next spin is lucky!",
+      "Idle": "Feed the skull.",
       "Turning": "The eyes are turning…",
       "Closed": "The skull is asleep for the players.",
+      "Legend": "Legend",
+      "Sell": "Sell artifacts",
+      "Back": "Close",
+      "LegendHint": "Order in the eyes does not matter. ? is any other symbol. A spin costs {cost} tokens.",
+      "Any": "any other symbol",
+      "Symbol": {
+        "coin": "Coin",
+        "bone": "Bone",
+        "fang": "Fang",
+        "gem": "Gem",
+        "crown": "Crown",
+        "hourglass": "Hourglass",
+        "eye": "Eye",
+        "flame": "Flame",
+        "skull": "Cracked skull"
+      },
+      "Outcome": {
+        "bones3": "Bone Pile",
+        "coins3": "Coin Hoard",
+        "fangs3": "Beast's Bite",
+        "gems3": "Gem Vault",
+        "jackpot": "Jackpot",
+        "loop": "Time Loop",
+        "gaze": "Skull's Gaze",
+        "feast": "Shared Feast",
+        "curse": "Curse",
+        "scraps": "Scraps",
+        "map": "Treasure Map",
+        "coins2": "Loose Change",
+        "hunt": "Hunter's Kill",
+        "deal": "Merchant's Deal",
+        "court": "Court Favor",
+        "sand": "Grain of Sand",
+        "omen": "Omen",
+        "nothing": "Nothing"
+      },
+      "Effect": {
+        "gain": "{n} tokens",
+        "free": "{n} free spin(s)",
+        "jackpot": "A jackpot item, or {n} tokens",
+        "gaze": "Your next token win is doubled",
+        "feast": "1 free spin for every character",
+        "curse": "Lose {n} more tokens",
+        "omen": "Your next spin has lucky odds"
+      },
       "Result": {
         "nothing": "{name} gets nothing.",
-        "gold": "{name} wins {gp} gp!",
-        "tokens": "{name} wins {n} tokens!",
-        "jackpot": "JACKPOT! {name} wins {item}!",
-        "jackpotGold": "JACKPOT! {name} wins {gp} gp!"
+        "gain": "{name}: {title}! {n} tokens.",
+        "doubled": "{name}: {title}, doubled by the Gaze! {n} tokens.",
+        "free": "{name}: {title}! {n} free spin(s).",
+        "item": "JACKPOT! {name} wins {item}!",
+        "jackpot": "JACKPOT! {name} wins {n} tokens!",
+        "gaze": "{name}: the Skull's Gaze. The next token win is doubled.",
+        "feast": "{name}: Shared Feast! Everyone gets a free spin.",
+        "curse": "{name} is cursed! {n} more tokens are gone.",
+        "omen": "{name}: an Omen. The next spin has lucky odds."
+      },
+      "Shop": {
+        "Intro": "Artifacts in the party stash. 1 gp of value is 1 token.",
+        "Empty": "There are no artifacts in the party stash.",
+        "SellOne": "Sell for {n}",
+        "SellAll": "Sell all for {n}",
+        "Confirm": "Sell {name} for {n} tokens?",
+        "ConfirmAll": "Sell every artifact in the stash for {n} tokens?",
+        "Exchange": "Exchange tokens for gold",
+        "ExchangeHint": "1 token is 1 gp. The gold goes to the party stash.",
+        "ExchangeButton": "Exchange",
+        "ExchangeConfirm": "Exchange {n} tokens for {n} gp?"
       },
       "Open": "Open to players",
       "Close": "Close for players",
+      "NewDay": "New day",
+      "NewDayDone": "A new day: spins are restored.",
       "Give": "Give tokens",
-      "GiveHint": "A negative number takes tokens away",
+      "GiveHint": "Adds to the party pool. A negative number takes tokens away.",
       "Items": "Jackpot items",
       "Drop": "Drop an item here to make it a jackpot prize",
-      "NoItems": "No items yet: a jackpot pays gold.",
+      "NoItems": "No items yet: a jackpot pays tokens.",
       "Once": "Remove once won",
       "Remove": "Remove",
       "Added": "{name} is now a jackpot prize.",
       "Chat": {
-        "Lucky": "Lucky spin"
+        "Lucky": "Lucky spin",
+        "Sold": "{who} sold {what} to the skull for {n} tokens.",
+        "Exchanged": "{who} exchanged {n} tokens for {n} gp, now in the party stash."
       },
       "Errors": {
         "NoGM": "No GM is online to turn the skull.",
         "Closed": "The GM has not opened the Gilded Skull.",
         "Busy": "The eyes are still turning.",
-        "NoTokens": "No tokens left.",
-        "NotAllowed": "You do not own that character.",
-        "Delivery": "The prize could not be delivered, so no token was spent. See the console.",
+        "NoTokens": "Not enough tokens.",
+        "NoSpins": "No spins left today.",
+        "NotAllowed": "You cannot do that.",
+        "NoParty": "There is no active party.",
+        "Gone": "That artifact is no longer in the stash.",
+        "BadAmount": "Choose a whole number of tokens you have.",
+        "Delivery": "That failed and nothing was spent. See the console.",
         "Component": "Resonator components are found in digs only."
       },
       "Settings": {
-        "GoldPerToken": {
-          "Name": "Slot: average gold per token",
-          "Hint": "What one token pays in gp on average, counting losing spins, lucky spins and won tokens. Jackpot items come on top."
+        "SpinsPerDay": {
+          "Name": "Slot: spins per day",
+          "Hint": "Paid spins each character may make before the GM presses New day. Free and lucky spins do not count."
         },
         "LuckyEvery": {
           "Name": "Slot: lucky spin every",
-          "Hint": "Each character's Nth spin always wins and has better jackpot odds. 0 turns it off."
+          "Hint": "Each character's Nth spin is free and boosted: it never gives nothing or a curse. 0 turns it off."
         }
       }
     }

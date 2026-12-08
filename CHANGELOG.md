@@ -2,6 +2,17 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.14.0 - Artifacts are back, the skull gets a shop and a bigger legend
+
+- Digs find artifacts again (to the party stash). They no longer drop tokens, and the dig has no fortune bar.
+- Tokens are now one pool shared by the party, and 1 token is 1 gp. Tokens from 0.13.0 are reset to zero.
+- **Sell artifacts** inside the skull window: any party player can sell artifacts from the party stash for tokens, or exchange tokens for gold into the stash. Both post to chat. Tokens only come from artifacts.
+- A spin costs 10 tokens. Each character has 3 paid spins a day (setting); the GM's **New day** button restores them.
+- Nine symbols and 17 winning lines, including free spins, Skull's Gaze (next token win doubled), Omen (next spin boosted), Shared Feast (a free spin for everyone) and a Curse. A **Legend** button lists them.
+- Every 10th spin of a character is free and boosted: never nothing or a curse.
+- On average a spin pays back about 119% of its price, counting free and lucky spins.
+- Settings removed: dig fortune bar size, skull tokens instead of artifacts, average gold per token.
+
 ## 0.13.0 - Skull tokens and the Gilded Skull
 
 - Digs now give skull tokens instead of artifacts (1 / 3 / 8 / 20 / 60 by rarity). Tokens belong to the character who rolled them and are not inventory items. Setting "Dig: skull tokens instead of artifacts" brings the old digs back.

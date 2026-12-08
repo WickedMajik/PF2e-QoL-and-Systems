@@ -34,6 +34,10 @@ export function ready() {
         else SlotApp.refresh();
         wasOpen = open;
     };
+    // the shop lists the party stash, so redraw when it changes
+    for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+        Hooks.on(hook, (item) => { if (item.parent && item.parent === slot.partyActor()) SlotApp.refresh(); });
+    }
     const openSlot = () => {
         if (!game.user.isGM && !slot.getState().open) return ui.notifications.info(slot.t("Errors.Closed"));
         return SlotApp.open();

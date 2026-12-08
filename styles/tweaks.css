@@ -705,3 +705,26 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-slot-items li img { width: 28px; height: 28px; border: 0; }
 .wm-slot-items li span { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .wm-reel.turning, .wm-slot.win .wm-socket-ring, .wm-slot.win .wm-skull { animation: none; } }
+.wm-slot { position: relative; }
+.wm-slot .wm-skull { max-height: 48vh; }
+.wm-slot.cursed .wm-socket-ring { stroke: #6fe06a; }
+.wm-slot.cursed .wm-slot-result { color: #9cf08f; font-weight: bold; }
+.wm-slot-menu { display: flex; justify-content: center; gap: 8px; padding-bottom: 8px; }
+.wm-effects { display: flex; justify-content: center; gap: 12px; margin: 0 0 8px; color: #d6a8ff; }
+.wm-panel { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #170d07; border: 2px solid #8a621c; border-radius: 8px; padding: 10px; }
+.wm-panel header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #8a621c; padding-bottom: 6px; }
+.wm-panel h3, .wm-panel h4 { margin: 0; color: #ffe7a1; border: 0; }
+.wm-panel h4 { margin-top: 14px; }
+.wm-panel-body { flex: 1; min-height: 0; overflow-y: auto; }
+.wm-legend, .wm-shop { list-style: none; margin: 0; padding: 0; }
+.wm-legend li { display: grid; grid-template-columns: auto 130px 1fr; align-items: center; gap: 10px; margin: 0; padding: 3px 0; border-bottom: 1px solid #3a2810; }
+.wm-legend li.bad { color: #9cf08f; }
+.wm-tiles { display: flex; gap: 4px; }
+.wm-tile { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #070302; border: 1px solid #8a621c; border-radius: 50%; }
+.wm-tile svg { width: 22px; height: 22px; }
+.wm-tile.any { font-weight: bold; color: #c9b27c; border-style: dashed; }
+.wm-shop li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.wm-shop img { width: 28px; height: 28px; border: 0; }
+.wm-shop span { flex: 1; }
+.wm-exchange { display: flex; align-items: center; gap: 10px; }
+.pf2e-tweaks-slot .wm-exchange input { width: 90px; color: #f3dfb0; background: #1c1008; border: 1px solid #8a621c; }
