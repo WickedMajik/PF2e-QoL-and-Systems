@@ -475,7 +475,7 @@
       "Effect": {
         "gain": "{n} tokens",
         "free": "{n} free spin(s)",
-        "jackpot": "A jackpot item, or {n} tokens",
+        "jackpot": "A jackpot prize, or {n} tokens",
         "gaze": "Your next token win is doubled",
         "feast": "1 free spin for every character",
         "curse": "Lose {n} more tokens",
@@ -511,12 +511,12 @@
       "NewDayDone": "A new day: spins are restored.",
       "Give": "Give tokens",
       "GiveHint": "Adds to the party pool. A negative number takes tokens away.",
-      "Items": "Jackpot items",
-      "Drop": "Drop an item here to make it a jackpot prize",
-      "NoItems": "No items yet: a jackpot pays tokens.",
+      "Items": "Jackpot prizes",
+      "Drop": "Drop an item here to make a new jackpot prize",
+      "NoItems": "No prizes yet: a jackpot pays tokens.",
       "Once": "Remove once won",
       "Remove": "Remove",
-      "Added": "{name} is now a jackpot prize.",
+      "Added": "{name} added to the jackpot.",
       "Chat": {
         "Lucky": "Lucky spin",
         "Sold": "{who} sold {what} to the skull for {n} tokens.",
@@ -563,7 +563,10 @@
       },
       "PartyLeft": "Party spins today: {n} / {max}",
       "SoundOn": "Sound: on",
-      "SoundOff": "Sound: off"
+      "SoundOff": "Sound: off",
+      "BundleDrop": "Drop another item on this prize to make a bundle",
+      "PrizeName": "Prize name (optional)",
+      "BundleName": "Bundle name (optional)"
     }
   }
 }

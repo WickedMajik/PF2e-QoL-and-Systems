@@ -26,7 +26,8 @@ export class SlotApp extends ApplicationV2 {
             slotSound: SlotApp.#onSound,
             slotToggleItems: SlotApp.#onToggleItems,
             slotGive: SlotApp.#onGive,
-            slotRemoveItem: SlotApp.#onRemoveItem,
+            slotRemovePrize: SlotApp.#onRemovePrize,
+            slotRemoveFromPrize: SlotApp.#onRemoveFromPrize,
         },
     };
 
@@ -70,17 +71,20 @@ export class SlotApp extends ApplicationV2 {
             isGM: game.user.isGM, state, turning: !!spin && elapsed < SPIN_MS, elapsed, players,
             selected: this.#selected, perDay: core.perDay(), partySpins: core.partySpins(), soundOn: core.soundOn(),
             fx: !!spin && elapsed >= SPIN_MS && elapsed < SPIN_MS + FX_MS, luckyEvery: core.luckyEvery(), panel: this.#panel,
-            artifacts: this.#panel === "shop" ? core.artifacts() : [], items: game.user.isGM ? core.getItems() : [],
+            artifacts: this.#panel === "shop" ? core.artifacts() : [], prizes: game.user.isGM ? core.getPrizes() : [],
             showItems: this.#showItems, resultText: spin ? core.resultText(spin) : "", t: core.t,
         });
     }
 
     _replaceHTML(result, content) {
         // a redraw (somebody else spinning) must not throw the open legend or shop back to the top
-        const scroll = content.querySelector(".wm-panel-body")?.scrollTop ?? 0;
+        const lists = [".wm-panel-body", ".wm-slot-items ul"];
+        const scroll = lists.map((selector) => content.querySelector(selector)?.scrollTop ?? 0);
         content.innerHTML = result;
-        const body = content.querySelector(".wm-panel-body");
-        if (body) body.scrollTop = scroll;
+        lists.forEach((selector, i) => {
+            const list = content.querySelector(selector);
+            if (list) list.scrollTop = scroll[i];
+        });
     }
 
     _onFirstRender() {
@@ -88,18 +92,24 @@ export class SlotApp extends ApplicationV2 {
     }
 
     _onRender() {
-        for (const box of this.element.querySelectorAll("input[data-once]")) {
-            box.addEventListener("change", () => core.setItemOnce(box.closest("[data-id]").dataset.id, box.checked));
+        const prizeOf = (element) => element.closest("[data-id]")?.dataset.id;
+        const onChange = (selector, apply) => {
+            for (const input of this.element.querySelectorAll(selector)) input.addEventListener("change", () => apply(prizeOf(input), input));
+        };
+        onChange("input[data-once]", (id, input) => core.setPrizeOnce(id, input.checked));
+        onChange("input[data-title]", (id, input) => core.setPrizeTitle(id, input.value));
+        onChange("input[data-qty]", (id, input) => core.setItemQty(id, input.dataset.qty, input.value));
+
+        // the big box makes a new prize, dropping onto a prize adds to its bundle
+        for (const zone of this.element.querySelectorAll(".wm-slot-drop, .wm-prize")) {
+            zone.addEventListener("dragover", (event) => event.preventDefault());
+            zone.addEventListener("drop", async (event) => {
+                event.preventDefault();
+                const TE = foundry.applications.ux?.TextEditor?.implementation ?? TextEditor;
+                const data = TE.getDragEventData(event);
+                if (data?.type === "Item" && data.uuid) await core.addItem(data.uuid, zone.dataset.id ?? null);
+            });
         }
-        const drop = this.element.querySelector(".wm-slot-drop");
-        if (!drop) return;
-        drop.addEventListener("dragover", (event) => event.preventDefault());
-        drop.addEventListener("drop", async (event) => {
-            event.preventDefault();
-            const TE = foundry.applications.ux?.TextEditor?.implementation ?? TextEditor;
-            const data = TE.getDragEventData(event);
-            if (data?.type === "Item" && data.uuid) await core.addItem(data.uuid);
-        });
     }
 
     _onClose() {
@@ -170,7 +180,11 @@ export class SlotApp extends ApplicationV2 {
         if (game.user.isGM && Number.isFinite(amount) && amount) await core.grantTokens(amount);
     }
 
-    static async #onRemoveItem(event, target) {
-        await core.removeItem(target.dataset.id);
+    static async #onRemovePrize(event, target) {
+        await core.removePrize(target.dataset.id);
+    }
+
+    static async #onRemoveFromPrize(event, target) {
+        await core.removeFromPrize(target.dataset.id, target.dataset.item);
     }
 }

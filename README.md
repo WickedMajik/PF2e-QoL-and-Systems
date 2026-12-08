@@ -30,7 +30,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - A spin costs 10 tokens, one spin at a time, with a daily limit shared by the party or per character (**New day** button for the GM). Every spin fills a party gauge, and the 15th is free and boosted.
 - Nine symbols with winning lines for tokens, free spins, special effects, a curse and a jackpot, all listed under **Legend**.
 - Synthesized sounds and win, magic and curse effects; sound and volume are set per computer.
-- Jackpot items are chosen by the GM, who can also give or take tokens.
+- Jackpot prizes are set by the GM: single items with an amount, or named bundles of several items. The GM can also give or take tokens.
 
 ### Research
 - The PF2e remaster Research subsystem: topics, research checks and findings that unlock at research point thresholds. Open it from the **Research** button in the Actors sidebar.

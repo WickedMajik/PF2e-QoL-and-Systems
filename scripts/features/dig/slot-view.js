@@ -118,7 +118,7 @@ function shop(v, pool) {
  * @param {number} v.luckyEvery
  * @param {null|"legend"|"shop"} v.panel
  * @param {{id: string, name: string, img: string, quantity: number, value: number}[]} v.artifacts
- * @param {{id: string, name: string, img: string, once: boolean}[]} v.items jackpot items (GM only)
+ * @param {object[]} v.prizes jackpot prizes, see slot-prizes.js (GM only)
  * @param {boolean} v.showItems
  * @param {string} v.resultText
  * @param {(key: string, data?: object) => string} v.t localize under PF2E_TWEAKS.Slot
@@ -173,14 +173,19 @@ export function renderSlotHtml(v) {
 
     let gm = "";
     if (v.isGM) {
-        const rows = v.items.map((i) => `<li data-id="${esc(i.id)}"><img src="${esc(i.img)}" alt=""><span>${esc(i.name)}</span>
-            <label><input type="checkbox" data-once${i.once ? " checked" : ""}> ${esc(t("Once"))}</label>
-            <button type="button" data-action="slotRemoveItem" data-id="${esc(i.id)}">${esc(t("Remove"))}</button></li>`).join("");
-        const panel = v.showItems ? `<div class="wm-slot-items"><div class="wm-slot-drop">${esc(t("Drop"))}</div>${rows ? `<ul>${rows}</ul>` : `<p>${esc(t("NoItems"))}</p>`}</div>` : "";
+        const cards = v.prizes.map((p) => `<li class="wm-prize" data-id="${esc(p.id)}">
+            <div class="wm-prize-head"><input type="text" value="${esc(p.title)}" maxlength="60" placeholder="${esc(t(p.items.length > 1 ? "BundleName" : "PrizeName"))}" data-title>
+                <label><input type="checkbox" data-once${p.once ? " checked" : ""}> ${esc(t("Once"))}</label>
+                <button type="button" data-action="slotRemovePrize" data-id="${esc(p.id)}">${esc(t("Remove"))}</button></div>
+            ${p.items.map((i) => `<div class="wm-prize-item"><img src="${esc(i.img)}" alt=""><span>${esc(i.name)}</span>
+                <label>×<input type="number" min="1" max="999" step="1" value="${i.qty}" data-qty="${esc(i.id)}"></label>
+                ${p.items.length > 1 ? `<button type="button" data-action="slotRemoveFromPrize" data-id="${esc(p.id)}" data-item="${esc(i.id)}" aria-label="${esc(t("Remove"))}">✕</button>` : ""}</div>`).join("")}
+            <small>${esc(t("BundleDrop"))}</small></li>`).join("");
+        const panel = v.showItems ? `<div class="wm-slot-items"><div class="wm-slot-drop">${esc(t("Drop"))}</div>${cards ? `<ul>${cards}</ul>` : `<p>${esc(t("NoItems"))}</p>`}</div>` : "";
         gm = `<div class="wm-slot-gm">
             <button type="button" data-action="slotToggleOpen">${esc(t(state.open ? "Close" : "Open"))}</button>
             <button type="button" data-action="slotNewDay">${esc(t("NewDay"))}</button>
-            <button type="button" data-action="slotToggleItems">${esc(t("Items"))} (${v.items.length})</button>
+            <button type="button" data-action="slotToggleItems">${esc(t("Items"))} (${v.prizes.length})</button>
             <span data-tooltip="${esc(t("GiveHint"))}"><input type="number" step="1" value="100" data-give><button type="button" data-action="slotGive">${esc(t("Give"))}</button></span>
         </div>${state.open ? "" : `<p class="wm-slot-note">${esc(t("Closed"))}</p>`}${panel}`;
     }

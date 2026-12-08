@@ -662,7 +662,7 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-plug small { font-size: 9px; opacity: .7; }
 
 /* ================= The Gilded Skull (slot machine) ================= */
-.pf2e-tweaks-slot .window-content { padding: 0; background: radial-gradient(circle at 50% 38%, #3b1d12, #140c08 70%); color: #f3dfb0; overflow-y: auto; }
+.pf2e-tweaks-slot .window-content { padding: 0; background: radial-gradient(circle at 50% 38%, #3b1d12, #140c08 70%); color: #f3dfb0; overflow-y: auto; max-height: calc(100vh - 80px); }
 .pf2e-tweaks-slot button { width: auto; height: auto; min-height: 28px; line-height: 1.25; color: #f3dfb0; background: #2c1b08; border: 1px solid #8a621c; border-radius: 6px; }
 .pf2e-tweaks-slot button:hover:not(:disabled) { border-color: #ffd24a; box-shadow: 0 0 8px #ffb52e88; }
 .pf2e-tweaks-slot button:disabled { opacity: .45; cursor: default; }
@@ -700,10 +700,15 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-slot-note { margin: 6px 0 0; text-align: center; font-size: 12px; opacity: .7; }
 .wm-slot-items { margin-top: 8px; }
 .wm-slot-drop { padding: 14px; text-align: center; border: 2px dashed #8a621c; border-radius: 8px; }
-.wm-slot-items ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 140px; overflow-y: auto; }
-.wm-slot-items li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.wm-slot-items li img { width: 28px; height: 28px; border: 0; }
-.wm-slot-items li span { flex: 1; }
+.wm-slot-items ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.wm-slot-items li.wm-prize { margin: 0 0 8px; padding: 6px 8px; border: 1px solid #6e5020; border-radius: 6px; background: #24150b; }
+.wm-prize-head, .wm-prize-item { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.pf2e-tweaks-slot .wm-prize input[type="text"] { flex: 1; min-width: 0; color: #f3dfb0; background: #1c1008; border: 1px solid #6e5020; }
+.pf2e-tweaks-slot .wm-prize input[type="number"] { width: 62px; margin-left: 3px; color: #f3dfb0; background: #1c1008; border: 1px solid #8a621c; }
+.wm-prize label { display: flex; align-items: center; white-space: nowrap; }
+.wm-prize-item img { width: 28px; height: 28px; border: 0; }
+.wm-prize-item span { flex: 1; }
+.wm-prize small { display: block; text-align: center; opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .wm-reel.turning, .wm-slot.win .wm-socket-ring, .wm-slot.win .wm-skull { animation: none; } }
 .wm-slot { position: relative; }
 .wm-slot .wm-skull { max-height: 48vh; }

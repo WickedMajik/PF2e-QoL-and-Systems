@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.17.0 - Jackpot amounts and bundles
+
+- Every jackpot item has an amount, for example 10 potions. Weapons, armor, shields and containers arrive as separate copies (up to 20), other items as one stack.
+- Bundles: drop more items onto a prize and the jackpot awards them all together. A prize or bundle can be given a name.
+- Jackpot items added earlier are kept as prizes of their own.
+- The skull window scrolls when it is taller than the screen.
+
 ## 0.16.0 - One lucky gauge for the party
 
 - The lucky spin gauge now belongs to the whole party: every spin by anyone fills it, and whoever spins when it is full gets the free boosted spin.

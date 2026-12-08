@@ -4,6 +4,7 @@
  */
 import { MODULE_ID, t as rootT } from "../../config.js";
 import { coinsToGold } from "./loot.js";
+import { addToPrize, cleanQty, normalizePrize, prizeName, sourcesFor } from "./slot-prizes.js";
 import { SPIN_MS, addTokens, emptySlot, isArtifact, migrate, newDay, outcomeByKey, spinSlot } from "./slot-rules.js";
 
 const SOCKET = `module.${MODULE_ID}`;
@@ -38,7 +39,8 @@ export function registerSettings() {
 }
 
 export const getState = () => migrate(setting("slotState"));
-export const getItems = () => foundry.utils.deepClone(setting("slotItems") ?? []);
+/** The jackpot prizes, each one item or a bundle */
+export const getPrizes = () => foundry.utils.deepClone(setting("slotItems") ?? []).map(normalizePrize);
 export const perDay = () => Math.max(0, Math.round(setting("slotSpinsPerDay")));
 /** The shared limit, or null when every character has their own */
 export const partySpins = () => (setting("slotLimitShared") ? Math.max(0, Math.round(setting("slotPartySpins"))) : null);
@@ -135,17 +137,18 @@ function handle(req, user) {
 async function spin(actorId, user) {
     const actor = game.actors.get(actorId);
     if (!actor || !partyMembers().some((a) => a.id === actorId) || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return refuse(user, "NotAllowed");
-    const items = getItems();
+    const prizes = getPrizes();
+    const items = prizes.map((p) => ({ id: p.id, name: prizeName(p), img: p.items[0]?.img }));
     const result = spinSlot(getState(), {
         actorId, name: actor.name, party: partyMembers().map((a) => a.id), busyUntil, items,
         isGM: user.isGM, perDay: perDay(), partySpins: partySpins(), luckyEvery: luckyEvery(),
     });
     if (result.error) return refuse(user, result.error);
-    const won = result.spin.prize.item && items.find((i) => i.id === result.spin.prize.item.id);
-    if (won) await actor.createEmbeddedDocuments("Item", [foundry.utils.deepClone(won.source)]);
+    const won = result.spin.prize.item && prizes.find((p) => p.id === result.spin.prize.item.id);
+    if (won) await actor.createEmbeddedDocuments("Item", sourcesFor(won));
     busyUntil = Date.now() + SPIN_MS;
     await save(result.state);
-    if (won?.once) await game.settings.set(MODULE_ID, "slotItems", items.filter((i) => i.id !== won.id));
+    if (won?.once) await savePrizes(getPrizes().filter((p) => p.id !== won.id));
     announce(result.spin);
 }
 
@@ -206,27 +209,38 @@ export function resultText(result, clean = (s) => s) {
     return t("Result.nothing", { name });
 }
 
-/* ---------- GM: jackpot items ---------- */
+/* ---------- GM: jackpot prizes ---------- */
 
-/** Keep a copy of a dropped item, so the prize survives if the original is deleted */
-export async function addItem(uuid) {
+const savePrizes = (prizes) => game.settings.set(MODULE_ID, "slotItems", prizes);
+
+/** Edits share the spin queue, so a prize cannot change while it is being won */
+const editPrizes = (change) => (game.user.isGM ? serial(() => savePrizes(change(getPrizes()))) : null);
+const editPrize = (id, change) => editPrizes((prizes) => prizes.map((p) => (p.id === id ? change(p) : p)));
+
+/**
+ * A dropped item becomes a new prize, or joins the bundle `prizeId`.
+ * A copy is kept, so the prize survives if the original is deleted.
+ */
+export async function addItem(uuid, prizeId = null) {
     if (!game.user.isGM) return;
     const item = await fromUuid(uuid);
     if (!item || !(item instanceof Item.implementation)) return;
     if (item.flags?.[MODULE_ID]?.resonatorComponent) return ui.notifications.warn(t("Errors.Component"));
     const source = item.toObject();
     for (const key of ["_id", "folder", "sort", "ownership"]) delete source[key];
-    const entry = { id: foundry.utils.randomID(), name: item.name, img: item.img, once: true, source };
-    await game.settings.set(MODULE_ID, "slotItems", [...getItems(), entry]);
+    const entry = { id: foundry.utils.randomID(), name: item.name, img: item.img, qty: cleanQty(source.system?.quantity), source };
+    await editPrizes((prizes) => (prizes.some((p) => p.id === prizeId)
+        ? prizes.map((p) => (p.id === prizeId ? addToPrize(p, entry) : p))
+        : [...prizes, { id: foundry.utils.randomID(), title: "", once: true, items: [entry] }]));
     ui.notifications.info(t("Added", { name: item.name }));
 }
 
-export async function setItemOnce(id, once) {
-    if (!game.user.isGM) return;
-    await game.settings.set(MODULE_ID, "slotItems", getItems().map((i) => (i.id === id ? { ...i, once } : i)));
-}
+export const setPrizeOnce = (id, once) => editPrize(id, (p) => ({ ...p, once }));
+export const setPrizeTitle = (id, title) => editPrize(id, (p) => ({ ...p, title: String(title).trim().slice(0, 60) }));
+export const setItemQty = (id, itemId, qty) => editPrize(id, (p) => ({ ...p, items: p.items.map((i) => (i.id === itemId ? { ...i, qty: cleanQty(qty) } : i)) }));
+export const removePrize = (id) => editPrizes((prizes) => prizes.filter((p) => p.id !== id));
 
-export async function removeItem(id) {
-    if (!game.user.isGM) return;
-    await game.settings.set(MODULE_ID, "slotItems", getItems().filter((i) => i.id !== id));
-}
+/** Take one item out of a bundle; an empty prize goes away */
+export const removeFromPrize = (id, itemId) => editPrizes((prizes) => prizes
+    .map((p) => (p.id === id ? { ...p, items: p.items.filter((i) => i.id !== itemId) } : p))
+    .filter((p) => p.items.length));
