@@ -14,7 +14,11 @@ const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&am
  * @param {{level: number, baseDc: number, location: string}} v.defaults values for the start form
  */
 export function renderDigHtml(state, v) {
-    const { t } = v;
+    // with tokens, "artifacts" are called tokens everywhere in this window
+    const tokens = state.phase === "idle" ? !!v.tokenMode : !!state.tokens;
+    const base = v.t;
+    const t = tokens ? (key, data) => base(key === "Focus.artifact" ? "Focus.tokens" : key, data) : base;
+    v = { ...v, t, tokens };
     const parts = [];
     parts.push(header(state, v));
     parts.push(sceneHtml(state));
@@ -70,6 +74,7 @@ function header(state, v) {
     const full = v.pity.value >= v.pity.max && v.pity.max > 0;
     const boosted = state.phase !== "idle" && state.boosted;
     const info = state.phase === "idle" ? `<div class="wm-dig-title"><i class="fa-solid fa-trowel"></i> ${t("Title")}</div>` : `<div class="wm-dig-info">${state.location.name ? `<b>${esc(state.location.name)}</b> · ` : ""}${t("Level")} ${state.level} · ${t("DC")} ${state.baseDc}${boosted ? ` <span class="wm-boosted"><i class="fa-solid fa-wand-magic-sparkles"></i> ${t("Boosted")}</span>` : ""}</div>`;
+    if (v.tokens) return `<header class="wm-dig-header">${info}</header>`;
     const reset = v.isGM && v.pity.value > 0 ? `<a class="wm-pity-reset" data-action="digPityReset" data-tooltip="${esc(t("PityReset"))}"><i class="fa-solid fa-rotate-left"></i></a>` : "";
     const count = v.isGM
         ? `<span class="wm-pity-count wm-pity-edit" data-tooltip="${esc(t("PityEdit"))}"><input type="number" min="0" data-pity="value" value="${v.pity.value}"> / <input type="number" min="0" data-pity="max" value="${v.pity.max}">${full ? ` · ${t("PityFull")}` : ""}</span>`
@@ -164,7 +169,7 @@ function rolling(state, v) {
         <p><b>${t("Help.FocusTitle")}.</b> ${t("FocusHint")}</p>
         <p><b>${t("Help.SkillsTitle")}.</b> ${t("Help.Skills")}</p>
         <div class="wm-rank-legend">${RANK_KEYS.map((k) => `<span class="wm-skill-${k}">${t(`Proficiency.${k}`)}</span>`).join("")}</div>
-        <p><b>${t("Help.PityTitle")}.</b> ${t("Help.Pity")}</p></aside>`;
+        ${v.tokens ? `<p><b>${t("Help.TokensTitle")}.</b> ${t("Help.Tokens")}</p>` : `<p><b>${t("Help.PityTitle")}.</b> ${t("Help.Pity")}</p>`}</aside>`;
     return `<section class="wm-dig-body"><div class="wm-rolling"><div class="wm-rolling-main"><div class="wm-rows">${rows}</div>${gm}</div>${help}</div></section>`;
 }
 
@@ -185,13 +190,15 @@ export function revealOrder(items) {
 
 function card(item, t, index, flipped) {
     const rank = RANK_NAMES[rankOf(item)];
-    const kind = item.kind === "equipment" ? `${t("Kind.equipment")} ${item.level ?? ""}`.trim() : item.kind === "special" ? t("Kind.special") : t(`Tier.${item.tier}`);
-    const sub = item.kind === "document" ? t("Points", { n: item.points }) : item.kind === "equipment" && item.rarity !== "common" ? t(`Rarity.${item.rarity}`) : item.kind === "artifact" ? t("Kind.artifact") : item.kind === "document" ? t("Kind.document") : "";
+    const isToken = item.kind === "token";
+    const value = isToken ? t("TokenCount", { n: item.tokens }) : `${Math.round(item.gp * (item.qty ?? 1) * 100) / 100} gp`;
+    const kind = isToken ? t("Kind.token") : item.kind === "equipment" ? `${t("Kind.equipment")} ${item.level ?? ""}`.trim() : item.kind === "special" ? t("Kind.special") : t(`Tier.${item.tier}`);
+    const sub = isToken ? item.ownerName ?? "" : item.kind === "document" ? t("Points", { n: item.points }) : item.kind === "equipment" && item.rarity !== "common" ? t(`Rarity.${item.rarity}`) : item.kind === "artifact" ? t("Kind.artifact") : item.kind === "document" ? t("Kind.document") : "";
     const qty = item.qty > 1 ? ` ×${item.qty}` : "";
     return `<li class="wm-card rank-${rank}${flipped ? " flipped" : ""}${item.boost ? " boosted" : ""}" data-index="${index}" data-rank="${rankOf(item)}" style="--n:${index}">
         <div class="wm-card-inner">
             <div class="wm-card-back"><i class="fa-solid fa-question"></i></div>
-            <div class="wm-card-front"><span class="wm-card-no">No. ${String(index + 1).padStart(3, "0")}</span><span class="wm-card-rank">${esc(t(`Rank.${rank}`))}</span><img src="${esc(item.img)}" alt=""><span class="wm-card-name">${esc(item.name)}${qty}</span><span class="wm-card-kind">${esc(kind)}</span><span class="wm-card-sub">${esc(sub)}</span><span class="wm-card-gp">${Math.round(item.gp * (item.qty ?? 1) * 100) / 100} gp</span>${item.boost ? `<span class="wm-card-boost"><i class="fa-solid fa-wand-magic-sparkles"></i> ${esc(t("Boosted"))}</span>` : ""}</div>
+            <div class="wm-card-front"><span class="wm-card-no">No. ${String(index + 1).padStart(3, "0")}</span><span class="wm-card-rank">${esc(t(`Rank.${rank}`))}</span><img src="${esc(item.img)}" alt=""><span class="wm-card-name">${esc(item.name)}${qty}</span><span class="wm-card-kind">${esc(kind)}</span><span class="wm-card-sub">${esc(sub)}</span><span class="wm-card-gp">${esc(value)}</span>${item.boost ? `<span class="wm-card-boost"><i class="fa-solid fa-wand-magic-sparkles"></i> ${esc(t("Boosted"))}</span>` : ""}</div>
         </div></li>`;
 }
 
@@ -207,6 +214,7 @@ function results(state, v) {
     const opened = new Set(review ? items.map((_, n) => n) : state.opened ?? []);
     const left = items.filter((_, n) => !opened.has(n)).length;
     const total = Math.round(items.reduce((s, i) => s + i.gp * (i.qty ?? 1), 0) * 100) / 100;
+    const tokenTotal = items.reduce((s, i) => s + (i.tokens ?? 0), 0);
     const cards = items.length
         ? `<ul class="wm-cards${v.stage ? " intro" : ""}">${items.map((i, n) => card(i, t, n, opened.has(n))).join("")}</ul>`
         : `<p class="wm-dig-note wm-none">${t("Results.None")}</p>`;
@@ -231,7 +239,7 @@ function results(state, v) {
     const hint = !review && left > 0 && v.isGM ? `<p class="wm-dig-note wm-open-hint">${t("Revealed.Hint", { n: left })}</p>` : "";
     const heading = review ? t("Review.Title") : delivered ? t("Revealed.Delivered") : t("Revealed.Title");
     return `<section class="wm-dig-body wm-results"><h3 class="wm-results-title">${heading}</h3>${stage}${hint}${cards}
-        <div class="wm-total${left ? " pending" : ""}">${t("Results.Total", { gp: total })}</div>${leftover}${v.isGM ? budgets : ""}<div class="wm-controls-row">${openAll}${actions}</div></section>`;
+        <div class="wm-total${left ? " pending" : ""}">${t("Results.Total", { gp: total })}${tokenTotal ? ` · ${t("TokenCount", { n: tokenTotal })}` : ""}</div>${leftover}${v.isGM ? budgets : ""}<div class="wm-controls-row">${openAll}${actions}</div></section>`;
 }
 
 /* ---------- caches ---------- */

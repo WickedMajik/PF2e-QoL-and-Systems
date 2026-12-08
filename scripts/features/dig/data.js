@@ -61,11 +61,11 @@ export const EXCLUDED_TRAITS = ["artifact", "relic", "cursed"];
  * Document tiers give research points.
  */
 export const ARTIFACT_TIERS = [
-    { key: "trinket", cost: 0.5, gp: 6, weight: 50, img: "icons/svg/coins.svg" },
-    { key: "relic", cost: 1.5, gp: 18, weight: 30, img: "icons/svg/statue.svg" },
-    { key: "treasure", cost: 4, gp: 50, weight: 15, img: "icons/svg/chest.svg" },
-    { key: "masterpiece", cost: 12, gp: 150, weight: 4, img: "icons/svg/statue.svg" },
-    { key: "legendary", cost: 40, gp: 500, weight: 1, img: "icons/svg/chest.svg" },
+    { key: "trinket", tokens: 1, cost: 0.5, gp: 6, weight: 50, img: "icons/svg/coins.svg" },
+    { key: "relic", tokens: 3, cost: 1.5, gp: 18, weight: 30, img: "icons/svg/statue.svg" },
+    { key: "treasure", tokens: 8, cost: 4, gp: 50, weight: 15, img: "icons/svg/chest.svg" },
+    { key: "masterpiece", tokens: 20, cost: 12, gp: 150, weight: 4, img: "icons/svg/statue.svg" },
+    { key: "legendary", tokens: 60, cost: 40, gp: 500, weight: 1, img: "icons/svg/chest.svg" },
 ];
 
 export const DOCUMENT_TIERS = [

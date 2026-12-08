@@ -23,7 +23,13 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Finds are artifacts, documents (which carry research points) and Resonator components.
 - **Dig Finds** compendium and folder: add your own items to the pool, as chance-based special finds or as tiered artifacts and documents. Managed from the GM's "Manage finds" window.
 - Expedition-desk look with an animated dig site scene.
+- **Skull tokens** (on by default): artifact finds are paid as personal tokens, and the fortune bar is replaced by the slot machine's lucky spin. With the setting off, digs give artifacts and use the fortune bar.
 - Macro: `game.modules.get("pf2e-tweaks").api.dig.open()`
+
+### The Gilded Skull
+- A shared slot machine window (a three-eyed gold beast skull) where characters spend skull tokens from digs. The GM opens it with the **Skull** button in the Actors sidebar.
+- One spin at a time; prizes are nothing, gold, more tokens or a rare jackpot, and go to the spinning character. Average gold per token and the lucky spin interval are settings.
+- Jackpot items are chosen by the GM, who can also give or take tokens.
 
 ### Research
 - The PF2e remaster Research subsystem: topics, research checks and findings that unlock at research point thresholds. Open it from the **Research** button in the Actors sidebar.

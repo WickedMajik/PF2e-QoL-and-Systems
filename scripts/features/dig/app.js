@@ -49,6 +49,7 @@ export class DigApp extends ApplicationV2 {
                 t: core.t,
                 actors: core.viewActors(state),
                 pity: core.getPity(),
+                tokenMode: core.tokenMode(),
                 defaults: { level: core.defaultLevel(), baseDc: levelDC(core.defaultLevel()), location: "" },
             },
         };

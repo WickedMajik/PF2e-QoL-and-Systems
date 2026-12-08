@@ -6,6 +6,8 @@ import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { DigApp } from "./app.js";
 import * as finds from "./finds.js";
+import * as slot from "./slot-core.js";
+import { SlotApp } from "./slot-app.js";
 
 export const SETTING_ENABLED = "digEnabled";
 
@@ -15,11 +17,27 @@ export function registerSettings() {
         scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
     });
     core.registerSettings();
+    slot.registerSettings();
 }
 
 export function ready() {
     if (!game.settings.get(MODULE_ID, SETTING_ENABLED)) return;
     core.registerSocket();
+    slot.registerSocket();
+
+    // the GM opening the machine shows it to everybody, closing it takes it away from the players
+    let wasOpen = slot.getState().open;
+    slot.hooks.onChanged = () => {
+        const open = slot.getState().open;
+        if (open && !wasOpen) SlotApp.open();
+        else if (!open && wasOpen && !game.user.isGM) SlotApp.instance?.close();
+        else SlotApp.refresh();
+        wasOpen = open;
+    };
+    const openSlot = () => {
+        if (!game.user.isGM && !slot.getState().open) return ui.notifications.info(slot.t("Errors.Closed"));
+        return SlotApp.open();
+    };
     if (game.user.isGM) finds.ensureFolder().then(() => finds.seedPack()).catch((e) => console.error("PF2e WickedMajik | Dig Finds setup failed", e));
 
     // The window opens by itself on everybody's screen when the GM starts a dig, and redraws on every change
@@ -42,8 +60,14 @@ export function ready() {
         button.innerHTML = `<i class="fa-solid fa-trowel"></i> ${core.t("OpenButton")}`;
         button.addEventListener("click", () => DigApp.open());
         bar.append(button);
+        const skull = document.createElement("button");
+        skull.type = "button";
+        skull.dataset.pf2eTweaksSlot = "";
+        skull.innerHTML = `<i class="fa-solid fa-skull"></i> ${slot.t("OpenButton")}`;
+        skull.addEventListener("click", openSlot);
+        bar.append(skull);
     });
 
     const module = game.modules.get(MODULE_ID);
-    if (module) module.api = { ...(module.api ?? {}), dig: { open: () => DigApp.open(), state: core.getState } };
+    if (module) module.api = { ...(module.api ?? {}), dig: { open: () => DigApp.open(), state: core.getState }, slot: { open: openSlot, state: slot.getState } };
 }

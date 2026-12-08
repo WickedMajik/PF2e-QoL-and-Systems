@@ -11,6 +11,7 @@ import * as finds from "./finds.js";
 import * as cacheGen from "./cache-gen.js";
 import { rollTier } from "../resonator/data.js";
 import * as resonatorCore from "../resonator/core.js";
+import * as slot from "./slot-core.js";
 
 export const SOCKET = `module.${MODULE_ID}`;
 const EQUIPMENT_PACK = "pf2e.equipment-srd";
@@ -43,6 +44,10 @@ export function registerSettings() {
             onChange: key === "digPityMax" ? () => hooks.onStateChanged(getState()) : undefined,
         });
     }
+    game.settings.register(MODULE_ID, "digTokens", {
+        name: "PF2E_TWEAKS.Dig.Settings.Tokens.Name", hint: "PF2E_TWEAKS.Dig.Settings.Tokens.Hint",
+        scope: "world", config: true, type: Boolean, default: true, onChange: () => hooks.onStateChanged(getState()),
+    });
     game.settings.register(MODULE_ID, "digSound", {
         name: "PF2E_TWEAKS.Dig.Settings.Sound.Name", hint: "PF2E_TWEAKS.Dig.Settings.Sound.Hint",
         scope: "client", config: true, type: Boolean, default: false,
@@ -60,6 +65,8 @@ const setting = (key) => game.settings.get(MODULE_ID, key);
 export function getState() {
     return { ...emptyState(), ...(game.settings.get(MODULE_ID, "digState") ?? {}) };
 }
+
+export const tokenMode = () => !!setting("digTokens");
 
 export function getPity() {
     const max = Math.max(0, Math.round(setting("digPityMax")));
@@ -169,7 +176,7 @@ export async function startDig({ level, baseDc, location, mods }) {
     const members = partyMembers().map((m) => ({ id: m.id, name: m.name, img: m.img }));
     const pity = getPity();
     return send({
-        type: "start", members, level, baseDc, focusBonus: setting("digFocusBonus"),
+        type: "start", members, level, baseDc, focusBonus: setting("digFocusBonus"), tokens: tokenMode(),
         pityFull: pity.max > 0 && pity.value >= pity.max,
         location: { name: location, mods },
     });
@@ -282,12 +289,13 @@ async function sourceFor(item, digId) {
     return item.kind === "artifact" ? artifactSource(item, digId) : documentSource(item, digId);
 }
 
-async function chatCard(created, results, party, components = []) {
+async function chatCard(created, results, party, components = [], grants = []) {
     const rows = created.map((doc) => {
         const qty = doc.system.quantity > 1 ? ` ×${doc.system.quantity}` : "";
         return `<li>@UUID[${doc.uuid}]{${doc.name}}${qty}</li>`;
     });
     for (const c of components) rows.push(`<li><i class="fa-solid fa-microchip"></i> ${resonatorCore.componentName(c)} <em>${t("Chat.Component")}</em></li>`);
+    for (const g of grants) rows.push(`<li><i class="fa-solid fa-skull"></i> ${t("Chat.Tokens", { name: foundry.utils.escapeHTML(g.name), n: g.tokens })}</li>`);
     const leftover = results.leftoverGp > 0 ? `<p>${t("Results.Leftover", { gp: results.leftoverGp })}</p>` : "";
     const content = `<div class="pf2e-tweaks-dig-card"><h3>${t("Chat.Title")}</h3><ul>${rows.join("")}</ul>${leftover}<p><em>${t("Chat.Stash", { party: party.name })}</em></p></div>`;
     const enriched = content;
@@ -313,7 +321,14 @@ export async function accept() {
     const results = state.results;
     const sources = [];
     const components = [];
+    const grants = {};
     for (const item of results.items) {
+        if (item.kind === "token") { // tokens are not items: they go to the roller's slot machine wallet
+            grants[item.owner] ??= { id: item.owner, name: item.ownerName, tokens: 0, finds: 0 };
+            grants[item.owner].tokens += item.tokens;
+            grants[item.owner].finds += 1;
+            continue;
+        }
         const source = await sourceFor(item, state.digId);
         const comp = source?.flags?.[MODULE_ID]?.resonatorComponent;
         if (comp) { // Resonator components are not items: they go to the party's component list
@@ -329,19 +344,22 @@ export async function accept() {
         created = sources.length ? await party.createEmbeddedDocuments("Item", sources) : [];
         addedComponents = components.length ? await resonatorCore.addToPool(components) : [];
         if (results.leftoverGp >= 0.01) await party.inventory.addCurrency(goldToCoins(results.leftoverGp));
+        const tokens = Object.fromEntries(Object.values(grants).map((g) => [g.id, g.tokens]));
+        if (Object.keys(tokens).length) await slot.grantTokens(tokens);
     } catch (error) {
         console.error("PF2e WickedMajik | Dig delivery failed", error);
         ui.notifications.error(t("Errors.Delivery"));
         return;
     }
-    await chatCard(created, results, party, addedComponents);
+    await chatCard(created, results, party, addedComponents, Object.values(grants));
     await finds.markFound(results.items.filter((i) => i.kind === "special" && i.once).map((i) => i.uuid));
 
-    const pity = getPity();
-    const newPity = Math.min(pity.max, pity.value + 1); // the bar stays full once it is full
-    await game.settings.set(MODULE_ID, "digPity", newPity);
+    if (!state.tokens) {
+        const pity = getPity();
+        await game.settings.set(MODULE_ID, "digPity", Math.min(pity.max, pity.value + 1)); // the bar stays full once it is full
+    }
 
-    const result = reduce(state, { type: "accept", delivered: { count: created.length + addedComponents.length, party: party.name } }, { isGM: true, canControl: () => true });
+    const result = reduce(state, { type: "accept", delivered: { count: created.length + addedComponents.length + Object.values(grants).reduce((s, g) => s + g.finds, 0), party: party.name } }, { isGM: true, canControl: () => true });
     if (result.state) await game.settings.set(MODULE_ID, "digState", result.state);
 }
 

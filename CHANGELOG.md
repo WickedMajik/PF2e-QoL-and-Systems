@@ -2,6 +2,14 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.13.0 - Skull tokens and the Gilded Skull
+
+- Digs now give skull tokens instead of artifacts (1 / 3 / 8 / 20 / 60 by rarity). Tokens belong to the character who rolled them and are not inventory items. Setting "Dig: skull tokens instead of artifacts" brings the old digs back.
+- New slot machine window, a three-eyed gold beast skull, opened with the **Skull** button in the Actors sidebar. The GM opens it for the players; one spin at a time, 1 token each, and the spinner gets the prize.
+- A spin gives nothing, gold, more tokens or (rarely) a jackpot. Gold averages 7 gp per token (setting). Each character's 10th spin is lucky: it always wins and has better jackpot odds.
+- Jackpot items are only the ones the GM drops into the window; with none, a jackpot pays gold. Chat posts only jackpots and lucky spins.
+- With tokens on, the fortune bar is gone from the dig. Documents and Resonator components work as before.
+
 ## 0.12.1 - Resonator: see who wears what
 
 - Installed components now stay in the component bay, marked "Equipped by <character>". They are dimmed and cannot be dragged or installed by anyone else. Click one to read it; your own can also be removed from there. The bay counter still counts only free components.

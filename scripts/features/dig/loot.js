@@ -92,6 +92,11 @@ export function makeArtifact(tier, unit, rng = Math.random) {
     };
 }
 
+/** The same artifact tiers, paid out as slot machine tokens that belong to the roller */
+export function makeTokens(tier) {
+    return { kind: "token", tier: tier.key, tokens: tier.tokens, gp: 0, qty: 1, img: "icons/svg/coins.svg", name: `Skull Tokens (${ARTIFACT_RARITY_LABEL[tier.key]})` };
+}
+
 export function makeDocument(tier, unit, rng = Math.random) {
     const gp = tier.gp;
     return {
@@ -300,7 +305,7 @@ export const dcFor = (state, p) => (state.baseDc ?? 15) + (p.focus && p.focus !=
  * a third kind of find next to artifacts and documents, but only a success can find one.
  * @param {{specials: object[], found: Set<string>, left: number, taken: Set<string>}} [pool] special finds still available
  */
-export function drawRoll({ degree, focus = "none", weights, mult = {}, tiered = {}, boosted = false, pool = null, rng = Math.random }) {
+export function drawRoll({ degree, focus = "none", weights, mult = {}, tiered = {}, boosted = false, pool = null, tokens = false, rng = Math.random }) {
     const items = [];
     for (let i = 0; i < (ITEMS_BY_DEGREE[degree] ?? 0); i++) {
         const available = pool && pool.left > 0 && degree >= 2
@@ -323,7 +328,7 @@ export function drawRoll({ degree, focus = "none", weights, mult = {}, tiered = 
             if (t === kind.tiers[0]) return t.weight;
             return t.weight * (degree === 3 ? ROLL_RULES.critTierFactor : 1) * (boosted ? BOOST.highTierFactor : 1);
         }, rng);
-        const item = makeTieredItem(kind.kind, tier, tiered, rng);
+        const item = tokens && kind.kind === "artifact" ? makeTokens(tier) : makeTieredItem(kind.kind, tier, tiered, rng);
         if (boosted && tier !== kind.tiers[0]) item.boost = true;
         items.push(item);
     }
@@ -333,13 +338,15 @@ export function drawRoll({ degree, focus = "none", weights, mult = {}, tiered = 
 /** The whole dig: every roll finds its own items (artifacts, documents or Resonator components) */
 export function resolveDig(session, cfg, pool, rng = Math.random) {
     const rolled = Object.values(session.participants).filter((p) => p.status === "rolled");
-    const boosted = !!session.boosted;
+    const tokens = !!session.tokens;
+    const boosted = !!session.boosted && !tokens; // with tokens the luck lives in the slot machine
     const { tiered, special } = splitFinds(cfg.finds ?? []);
     const mult = {};
     for (const k of ["artifact", "document", "component"]) mult[k] = session.location?.mods?.[k] ?? 1;
     const specialPool = { specials: special, found: new Set(cfg.found ?? []), left: Math.max(0, cfg.maxSpecial ?? 2), taken: new Set() };
     const weights = { component: 15, ...cfg.weights };
 
-    const items = rolled.flatMap((p) => drawRoll({ degree: p.degree, focus: p.focus, weights, mult, tiered, boosted, pool: specialPool, rng }));
+    const items = rolled.flatMap((p) => drawRoll({ degree: p.degree, focus: p.focus, weights, mult, tiered, boosted, pool: specialPool, tokens, rng })
+        .map((item) => (item.kind === "token" ? { ...item, owner: p.id, ownerName: p.name } : item)));
     return { unit: 0, boosted, budgets: { general: 0, equipment: 0 }, items: stackItems(items), leftoverGp: 0 };
 }

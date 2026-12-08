@@ -65,7 +65,8 @@
         "none": "No focus",
         "artifact": "Artifacts",
         "document": "Documents",
-        "component": "Resonator components"
+        "component": "Resonator components",
+        "tokens": "Skull tokens"
       },
       "FocusHint": "Focusing on a kind of find makes the DC higher, but favors that kind of find.",
       "PickSkill": "Pick a skill",
@@ -118,7 +119,8 @@
         "artifact": "Artifact",
         "document": "Document",
         "equipment": "Equipment level",
-        "special": "Special find"
+        "special": "Special find",
+        "token": "Skull tokens"
       },
       "Tier": {
         "trinket": "Trinket",
@@ -142,7 +144,8 @@
       "Chat": {
         "Title": "The dig turned up...",
         "Stash": "Everything went into {party}.",
-        "Component": "(added to the Resonator component list)"
+        "Component": "(added to the Resonator component list)",
+        "Tokens": "{name}: +{n} skull tokens"
       },
       "Errors": {
         "NoGM": "No GM is online to handle the dig.",
@@ -191,6 +194,10 @@
         "ComponentWeight": {
           "Name": "Dig: component weight",
           "Hint": "How likely a find is a Resonator component (or another special find) compared with artifacts (60) and documents (40). Only successes can find one; critical successes triple it."
+        },
+        "Tokens": {
+          "Name": "Dig: skull tokens instead of artifacts",
+          "Hint": "Artifact finds become tokens for the Gilded Skull slot machine, and the luck bar moves there. Turn off for the old artifact digs."
         }
       },
       "ManageFinds": "Manage finds",
@@ -251,7 +258,9 @@
         "PityTitle": "Fortune",
         "Pity": "Fills with every dig. When it is full, every dig is boosted: better odds at higher tiers and more special finds.",
         "SkillsTitle": "Skills",
-        "Skills": "Colours show proficiency. A higher bonus means better results, because the degree of success depends on the roll against the DC."
+        "Skills": "Colours show proficiency. A higher bonus means better results, because the degree of success depends on the roll against the DC.",
+        "TokensTitle": "Skull tokens",
+        "Tokens": "Tokens belong to whoever rolled them. Spend them at the Gilded Skull when the GM opens it."
       },
       "Fund": {
         "Total": "Dig fund so far",
@@ -302,7 +311,8 @@
         "3": "2 finds, better odds",
         "Hint": "Critical failure finds nothing, failure one common find, success two finds, critical success two finds with better odds at higher tiers."
       },
-      "DcNote": "Focusing on a kind of find raises the DC by {bonus}."
+      "DcNote": "Focusing on a kind of find raises the DC by {bonus}.",
+      "TokenCount": "{n} tokens"
     },
     "Research": {
       "Title": "Research",
@@ -429,6 +439,62 @@
       "NoGM": "No GM is online to change the Resonator.",
       "StripCount": "{n}/3 installed",
       "StripNone": "No Resonator yet"
+    },
+    "Slot": {
+      "Title": "The Gilded Skull",
+      "OpenButton": "Skull",
+      "YourTokens": "Tokens",
+      "Spin": "Spin · 1",
+      "Status": {
+        "spinning": "spinning…",
+        "watching": "watching",
+        "ready": "ready",
+        "none": "no tokens"
+      },
+      "LuckyIn": "Lucky spin in {n}",
+      "LuckyNow": "Lucky spin!",
+      "Idle": "Feed the skull a token.",
+      "Turning": "The eyes are turning…",
+      "Closed": "The skull is asleep for the players.",
+      "Result": {
+        "nothing": "{name} gets nothing.",
+        "gold": "{name} wins {gp} gp!",
+        "tokens": "{name} wins {n} tokens!",
+        "jackpot": "JACKPOT! {name} wins {item}!",
+        "jackpotGold": "JACKPOT! {name} wins {gp} gp!"
+      },
+      "Open": "Open to players",
+      "Close": "Close for players",
+      "Give": "Give tokens",
+      "GiveHint": "A negative number takes tokens away",
+      "Items": "Jackpot items",
+      "Drop": "Drop an item here to make it a jackpot prize",
+      "NoItems": "No items yet: a jackpot pays gold.",
+      "Once": "Remove once won",
+      "Remove": "Remove",
+      "Added": "{name} is now a jackpot prize.",
+      "Chat": {
+        "Lucky": "Lucky spin"
+      },
+      "Errors": {
+        "NoGM": "No GM is online to turn the skull.",
+        "Closed": "The GM has not opened the Gilded Skull.",
+        "Busy": "The eyes are still turning.",
+        "NoTokens": "No tokens left.",
+        "NotAllowed": "You do not own that character.",
+        "Delivery": "The prize could not be delivered, so no token was spent. See the console.",
+        "Component": "Resonator components are found in digs only."
+      },
+      "Settings": {
+        "GoldPerToken": {
+          "Name": "Slot: average gold per token",
+          "Hint": "What one token pays in gp on average, counting losing spins, lucky spins and won tokens. Jackpot items come on top."
+        },
+        "LuckyEvery": {
+          "Name": "Slot: lucky spin every",
+          "Hint": "Each character's Nth spin always wins and has better jackpot odds. 0 turns it off."
+        }
+      }
     }
   }
 }

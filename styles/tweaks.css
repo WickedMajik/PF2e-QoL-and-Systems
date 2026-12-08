@@ -660,3 +660,48 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-plug { max-width: 90px; text-align: center; }
 .wm-plug b { font-size: 11px; line-height: 1.1; letter-spacing: .02em; }
 .wm-plug small { font-size: 9px; opacity: .7; }
+
+/* ================= The Gilded Skull (slot machine) ================= */
+.pf2e-tweaks-slot .window-content { padding: 0; background: radial-gradient(circle at 50% 38%, #3b1d12, #140c08 70%); color: #f3dfb0; overflow-y: auto; }
+.pf2e-tweaks-slot button { width: auto; height: auto; min-height: 28px; line-height: 1.25; color: #f3dfb0; background: #2c1b08; border: 1px solid #8a621c; border-radius: 6px; }
+.pf2e-tweaks-slot button:hover:not(:disabled) { border-color: #ffd24a; box-shadow: 0 0 8px #ffb52e88; }
+.pf2e-tweaks-slot button:disabled { opacity: .45; cursor: default; }
+.wm-slot { padding: 10px; }
+.wm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf2e-tweaks-slot .wm-chip { flex: 1 1 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 8px; border: 1px solid #6e5020; border-radius: 6px; background: #24150b; }
+.wm-chip span { font-size: 11px; opacity: .75; }
+.pf2e-tweaks-slot .wm-chip.selected { border-color: #ffd24a; background: #4a2f0c; }
+.pf2e-tweaks-slot .wm-chip.spinning { box-shadow: 0 0 12px #ffb52e; }
+.wm-chip.none { opacity: .55; }
+.wm-skull { display: block; width: 100%; max-height: 52vh; margin: 0 auto; }
+.wm-glow { filter: drop-shadow(0 0 5px #ffcf55); }
+.wm-reel.turning { animation: wm-reel-spin cubic-bezier(.15, .55, .25, 1) both; }
+@keyframes wm-reel-spin { from { transform: translateY(var(--from)); } to { transform: translateY(0); } }
+.wm-slot.win .wm-socket-ring { stroke: #ffd24a; animation: wm-eye-flare .5s ease-in-out 4 alternate; }
+.wm-slot.jackpot .wm-socket-ring { stroke: #ff6a5c; animation-iteration-count: infinite; }
+.wm-slot.win .wm-skull { animation: wm-skull-flare 1.6s ease-out; }
+.wm-slot.lucky .wm-skull { filter: drop-shadow(0 0 18px #ffd24a); }
+@keyframes wm-eye-flare { to { stroke: #fff3c4; stroke-width: 9; } }
+@keyframes wm-skull-flare { 30% { filter: drop-shadow(0 0 24px #ffd24a) brightness(1.2); } }
+.wm-slot-result { margin: 4px 24px; padding: 7px; text-align: center; border-top: 1px solid #8a621c; border-bottom: 1px solid #8a621c; font-size: 15px; }
+.wm-slot.win .wm-slot-result { color: #ffe99a; font-weight: bold; }
+.wm-slot-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 16px; }
+.wm-slot-bar > div:last-child { text-align: right; }
+.wm-slot-bar small { display: block; opacity: .75; }
+.wm-tokens { font-size: 24px; color: #9ff5e8; }
+.pf2e-tweaks-slot button.wm-spin { font-size: 21px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #2b1700; background: linear-gradient(#ffe99a, #c9941c); border: 2px solid #fff0b4; border-radius: 40px; padding: 10px 38px; box-shadow: 0 4px 0 #6a4608; }
+.wm-slot-pips { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.wm-slot-pips i { width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid #d9a625; }
+.wm-slot-pips i.on { background: #ffd24a; }
+.wm-slot-pips i.last { border-color: #ff6a5c; box-shadow: 0 0 7px #ff6a5c; }
+.wm-slot-gm { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #4a3414; }
+.wm-slot-gm span { display: flex; gap: 4px; }
+.pf2e-tweaks-slot .wm-slot-gm input { width: 60px; color: #f3dfb0; background: #1c1008; border: 1px solid #8a621c; }
+.wm-slot-note { margin: 6px 0 0; text-align: center; font-size: 12px; opacity: .7; }
+.wm-slot-items { margin-top: 8px; }
+.wm-slot-drop { padding: 14px; text-align: center; border: 2px dashed #8a621c; border-radius: 8px; }
+.wm-slot-items ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 140px; overflow-y: auto; }
+.wm-slot-items li { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.wm-slot-items li img { width: 28px; height: 28px; border: 0; }
+.wm-slot-items li span { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .wm-reel.turning, .wm-slot.win .wm-socket-ring, .wm-slot.win .wm-skull { animation: none; } }

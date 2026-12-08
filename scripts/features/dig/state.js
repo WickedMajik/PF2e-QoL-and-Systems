@@ -14,6 +14,7 @@ export const emptyState = () => ({
     equipMult: 1, // multiplier for the budget of an equipment hunt
     location: { name: "", mods: {} },
     participants: {},
+    tokens: false, // artifact finds are slot machine tokens in this dig
     boosted: false, // the fortune bar was full when the dig started: better odds for this dig
     results: null,
     opened: [], // indices of the cards players have opened (shared, so everybody sees the same reveal)
@@ -50,7 +51,8 @@ export function reduce(state, action, ctx) {
             for (const m of action.members) {
                 fresh.participants[m.id] = { id: m.id, name: m.name, img: m.img ?? "", status: "pending", skill: null, skillLabel: "", mode: "normal", focus: "none" };
             }
-            fresh.boosted = !!action.pityFull;
+            fresh.tokens = !!action.tokens;
+            fresh.boosted = !fresh.tokens && !!action.pityFull;
             return { state: fresh };
         }
 
