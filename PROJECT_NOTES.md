@@ -7,7 +7,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 ## How we work
 - The repo is the module. Claude clones it at the start of a session, makes changes, and commits and pushes to `main`. The user installs from the repo (or a zip made from it) and tests in their own world, reporting with screenshots. If something "still" misbehaves, first check they are on the new version (this has happened).
 - Release = bump `module.json` version, add a section at the top of `CHANGELOG.md`, update `README.md` only if the feature list changed (README lists features, never release notes), update this file if layout, rules or lessons changed, commit, push.
-- When the user wants a zip, build it from the repo with the top folder named `pf2e-tweaks` (exclude `.git`).
+- The repo is public. Pushing a new version in `module.json` triggers `.github/workflows/release.yml`, which publishes a GitHub release with `module.json` and `module.zip`; Foundry installs and updates from `module.json`'s manifest link (`releases/latest/download/module.json`). No zip needs to be sent. If a zip is wanted anyway, take it from the release.
 - Keep logic in pure modules (no Foundry globals) and test them with node `assert`; render window HTML with Playwright for screenshots (icons from Font Awesome do not load offline).
 - `tests/` was restarted in 0.13.0 (slot rules only; older tests are lost). Run each with `node tests/<file>`.
 - The `dig-finds` compendium database (`packs/`) is created by Foundry when the world loads and is seeded by `seed.js`; it is git-ignored.
@@ -62,4 +62,3 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Delete the dormant cache code; maybe let players choose a component type or set for a dig.
 - Mixed components that count toward several sets; more sets (the user writes them as JSON and sends them).
 - Unverified in a real world: the inventory-tab strip placement, innate rule predicates such as `item:trait:poison` for saves.
-- Add a GitHub release workflow so the module can be installed in Foundry by manifest URL (needs the repo to be public, or a zip install).

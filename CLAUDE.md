@@ -9,4 +9,4 @@ Read `PROJECT_NOTES.md` first: layout, feature rules and lessons learned.
 - Players cannot edit other documents: use the module socket and the active GM client.
 - Update `PROJECT_NOTES.md` when the layout, rules or lessons change.
 - Commit with a short message (`0.13.0: Title`) and push to `main`. The user installs from the repo (or a zip made from it) and tests in their own world.
-- The folder name inside a zip must be `pf2e-tweaks`.
+- Releases are automatic: pushing a new `version` in `module.json` to `main` runs `.github/workflows/release.yml`, which publishes a GitHub release (module.json + module.zip). The user installs and updates in Foundry from the manifest link in `module.json`, so no zip needs to be sent. Never reuse a version number.

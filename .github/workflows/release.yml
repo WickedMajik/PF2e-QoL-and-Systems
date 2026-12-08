@@ -1,0 +1,60 @@
+name: Release
+
+# Publishes a GitHub release (module.json + module.zip) whenever the version in module.json is new.
+on:
+  push:
+    branches: [main]
+    paths: [module.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: echo "version=$(jq -r .version module.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this version already has a release
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release files
+        if: steps.exists.outputs.exists == 'false'
+        run: |
+          VER="${{ steps.v.outputs.version }}"
+          REPO="${{ github.repository }}"
+          jq --arg dl "https://github.com/$REPO/releases/download/v$VER/module.zip" \
+             --arg mf "https://github.com/$REPO/releases/latest/download/module.json" \
+             '.download = $dl | .manifest = $mf' module.json > release-module.json
+          mkdir stage
+          cp -r assets lang scripts styles stage/
+          [ -d packs ] && cp -r packs stage/ || true
+          cp release-module.json stage/module.json
+          cp README.md CHANGELOG.md stage/
+          (cd stage && zip -r ../module.zip .)
+          cp release-module.json module.json.release
+
+      - name: Publish release
+        if: steps.exists.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ steps.v.outputs.version }}"
+          cp module.json.release module.json
+          gh release create "v$VER" module.json module.zip \
+            --title "v$VER" \
+            --notes "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)." \
+            --target "${{ github.sha }}"
