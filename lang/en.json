@@ -406,6 +406,8 @@
       "Refused": "The Resonator can only be changed during the daily preparations.",
       "Bay": "Component bay",
       "BayEmpty": "No components yet. Dig some up!",
+      "EquippedBy": "Equipped by {name}",
+      "BayCount": "Free components",
       "BayHint": "Drag a component onto its socket, or click it and press Install.",
       "NoLinks": "No set links",
       "StatusOpen": "Daily preparations: open",

@@ -25,10 +25,13 @@ export function ready() {
     core.cleanup().catch((e) => console.error("PF2e WickedMajik | Resonator cleanup", e));
     Hooks.on("pf2e.restForTheNight", (actor) => core.onRest(actor).catch((e) => console.error("PF2e WickedMajik | Resonator rest", e)));
     Hooks.on("renderCharacterSheetPF2e", onRenderSheet);
-    const refresh = (item) => { if (item.actor && item.flags?.[MODULE_ID]?.resonator) ResonatorApp.refreshFor(item.actor); };
+    // every open window lists what the others wear, so any device or wearer change redraws them all
+    const refresh = (item) => { if (item.actor && item.flags?.[MODULE_ID]?.resonator) ResonatorApp.refreshAll(); };
     Hooks.on("updateItem", refresh);
     Hooks.on("createItem", refresh);
     Hooks.on("deleteItem", refresh);
+    Hooks.on("updateActor", (actor, changes) => { if ("name" in changes) ResonatorApp.refreshAll(); });
+    Hooks.on("deleteActor", () => ResonatorApp.refreshAll());
 
     const module = game.modules.get(MODULE_ID);
     if (module) module.api = { ...(module.api ?? {}), resonator: { open: (actor) => ResonatorApp.open(actor), give: (actor) => core.giveDevice(actor), pool: core.getPool } };

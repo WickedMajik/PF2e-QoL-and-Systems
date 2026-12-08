@@ -2,6 +2,11 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.12.1 - Resonator: see who wears what
+
+- Installed components now stay in the component bay, marked "Equipped by <character>". They are dimmed and cannot be dragged or installed by anyone else. Click one to read it; your own can also be removed from there. The bay counter still counts only free components.
+- Open Resonator windows update when any character installs or removes a component.
+
 ## 0.12.0 - Resonator: icon and arcane-tech look
 
 - The Resonator item now has its own icon (`assets/resonator.svg`). Existing devices switch to it the next time the device is synced (opening the window or changing a slot).

@@ -49,13 +49,20 @@ export class ResonatorApp extends ApplicationV2 {
         const unlocked = core.isUnlocked(device);
         const slots = core.slotted(device);
         const pool = core.getPool();
+        const equipped = core.equippedComponents(actor);
+        // a component this character wears is shown as its socket, so it can be removed from there
+        if (this.#selected?.kind === "worn") {
+            const own = Object.values(slots).find((c) => c?.id === this.#selected.id);
+            if (own) this.#selected = { kind: "slot", slot: own.slot };
+            else if (!equipped.some((e) => e.comp.id === this.#selected.id)) this.#selected = null;
+        }
         // forget a selection that no longer exists
         if (this.#selected?.kind === "pool" && !pool.some((c) => c.id === this.#selected.id)) this.#selected = null;
         if (this.#selected?.kind === "slot" && !slots[this.#selected.slot]) this.#selected = null;
         return renderDevice({
             actorName: actor.name, level: actor.level ?? 1,
             canEdit: game.user.isGM || (actor.isOwner && unlocked), unlocked, isGM: game.user.isGM, isOwner: actor.isOwner,
-            pool, slots, selected: this.#selected, gm: this.#gm, t: core.t,
+            pool, slots, equipped, selected: this.#selected, gm: this.#gm, t: core.t,
         });
     }
 

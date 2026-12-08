@@ -44,6 +44,21 @@ export function slotted(device) {
     return Object.fromEntries(SLOTS.map((s) => [s, valid(slots[s]) ? slots[s] : null]));
 }
 
+/** Every component installed in a character's device, with the wearer's name. `viewer` wins if a copied actor holds the same component. */
+export function equippedComponents(viewer) {
+    const actors = game.actors.filter((a) => a.type === "character")
+        .sort((a, b) => (b === viewer) - (a === viewer) || !!b.hasPlayerOwner - !!a.hasPlayerOwner);
+    const found = new Map();
+    for (const actor of actors) {
+        const device = findDevice(actor);
+        if (!device) continue;
+        for (const comp of Object.values(slotted(device))) {
+            if (comp && !found.has(comp.id)) found.set(comp.id, { comp, actorId: actor.id, actorName: actor.name });
+        }
+    }
+    return [...found.values()];
+}
+
 export const DEVICE_IMG = `modules/${MODULE_ID}/assets/resonator.svg`;
 
 export function deviceSource() {

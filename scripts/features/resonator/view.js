@@ -16,7 +16,8 @@ const compName = (c) => componentById(c.cid)?.name ?? c.cid;
  * @param {boolean} v.isOwner
  * @param {{id: string, set: string, slot: string, rank: number}[]} v.pool the party's uninstalled components
  * @param {Record<string, object|null>} v.slots installed components
- * @param {{kind: "pool"|"slot", id?: string, slot?: string}|null} v.selected
+ * @param {{comp: object, actorId: string, actorName: string}[]} v.equipped components installed in any character's device
+ * @param {{kind: "pool"|"slot"|"worn", id?: string, slot?: string}|null} v.selected
  * @param {{set: string, slot: string, rank: number}} v.gm values of the GM's "give" form
  * @param {(key: string, data?: object) => string} v.t
  */
@@ -40,22 +41,32 @@ function chipStyle(c) { return `--c:${setById(c.set).color}`; }
 
 function bay(v) {
     const { t } = v;
+    const entries = [...v.pool.map((comp) => ({ comp, wearer: null })), ...v.equipped.map((e) => ({ comp: e.comp, wearer: e }))];
     const groups = SETS.map((set) => {
-        const list = v.pool.filter((c) => c.set === set.id).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || b.rank - a.rank);
+        const list = entries.filter((e) => e.comp.set === set.id)
+            .sort((a, b) => SLOTS.indexOf(a.comp.slot) - SLOTS.indexOf(b.comp.slot) || !!a.wearer - !!b.wearer || b.comp.rank - a.comp.rank);
         if (!list.length) return "";
-        const tiles = list.map((c) => {
-            const sel = v.selected?.kind === "pool" && v.selected.id === c.id;
-            return `<li class="wm-tile${sel ? " sel" : ""}" draggable="true" data-comp="${esc(c.id)}" style="${chipStyle(c)}" data-action="resSelect" data-kind="pool" data-id="${esc(c.id)}">
-                <i class="${set.icon} wm-tile-set"></i>
-                <span class="wm-tile-name">${esc(compName(c))}<small>${esc(set.name)} ${esc(cap(c.slot))}</small></span>
-                <i class="${SLOT_ICON[c.slot]} wm-tile-slot" data-tooltip="${esc(t(`Slot.${c.slot}`))}"></i>
-                <span class="wm-rank">${ROMAN[c.rank]}</span></li>`;
-        }).join("");
+        const tiles = list.map((e) => tile(v, set, e)).join("");
         return `<div class="wm-bay-group" style="--c:${set.color}"><h5><i class="${set.icon}"></i> ${esc(set.name)}</h5><ul>${tiles}</ul></div>`;
     }).join("");
-    return `<header><i class="fa-solid fa-boxes-stacked"></i> ${t("Bay")} <span class="wm-bay-count">${v.pool.length}</span></header>
+    return `<header><i class="fa-solid fa-boxes-stacked"></i> ${t("Bay")} <span class="wm-bay-count" data-tooltip="${esc(t("BayCount"))}">${v.pool.length}</span></header>
         <div class="wm-bay-list">${groups || `<p class="wm-dev-hint">${t("BayEmpty")}</p>`}</div>
         <p class="wm-dev-hint wm-bay-foot"><i class="fa-solid fa-hand-pointer"></i> ${t("BayHint")}</p>`;
+}
+
+/** One line of the list. A free component can be dragged; an equipped one names its wearer and stays put. */
+function tile(v, set, { comp: c, wearer }) {
+    const { t } = v;
+    const kind = wearer ? "worn" : "pool";
+    const sel = (v.selected?.kind === kind && v.selected.id === c.id)
+        || (!!wearer && v.selected?.kind === "slot" && v.slots[v.selected.slot]?.id === c.id);
+    const attrs = wearer ? "" : ` draggable="true" data-comp="${esc(c.id)}"`;
+    const worn = wearer ? `<small class="wm-tile-wearer"><i class="fa-solid fa-user"></i> ${esc(t("EquippedBy", { name: wearer.actorName }))}</small>` : "";
+    return `<li class="wm-tile${wearer ? " worn" : ""}${sel ? " sel" : ""}"${attrs} style="${chipStyle(c)}" data-action="resSelect" data-kind="${kind}" data-id="${esc(c.id)}">
+        <i class="${set.icon} wm-tile-set"></i>
+        <span class="wm-tile-name">${esc(compName(c))}<small>${esc(set.name)} ${esc(cap(c.slot))}</small>${worn}</span>
+        <i class="${SLOT_ICON[c.slot]} wm-tile-slot" data-tooltip="${esc(t(`Slot.${c.slot}`))}"></i>
+        <span class="wm-rank">${ROMAN[c.rank]}</span></li>`;
 }
 
 /* ---------- the device itself ---------- */
@@ -103,12 +114,21 @@ function detail(v) {
     let from = null;
     if (v.selected?.kind === "pool") { c = v.pool.find((x) => x.id === v.selected.id) ?? null; from = "pool"; }
     else if (v.selected?.kind === "slot") { c = v.slots[v.selected.slot] ?? null; from = "slot"; }
+    let wearer = null;
+    if (v.selected?.kind === "worn") {
+        wearer = v.equipped.find((e) => e.comp.id === v.selected.id) ?? null;
+        c = wearer?.comp ?? null;
+        from = "worn";
+    }
     if (!c) return `<section class="wm-detail empty"><p class="wm-dev-hint"><i class="fa-solid fa-circle-info"></i> ${t("DetailHint")}</p></section>`;
     const set = setById(c.set);
     const owned = Object.values(v.slots).filter((s) => s?.set === c.set).length;
     const after = from === "pool" ? Math.min(3, owned - (v.slots[c.slot]?.set === c.set ? 1 : 0) + 1) : owned;
-    const unlock = after >= 2 ? `<p class="wm-detail-set"><i class="${set.icon}"></i> ${t("SetNote", { set: set.name, n: after, ability: set.ability.name })}</p>` : `<p class="wm-detail-set dim"><i class="${set.icon}"></i> ${t("SetNone", { set: set.name })}</p>`;
-    const action = from === "pool"
+    let unlock = after >= 2 ? `<p class="wm-detail-set"><i class="${set.icon}"></i> ${t("SetNote", { set: set.name, n: after, ability: set.ability.name })}</p>` : `<p class="wm-detail-set dim"><i class="${set.icon}"></i> ${t("SetNone", { set: set.name })}</p>`;
+    if (from === "worn") unlock = ""; // the note about this device's set does not apply to someone else's component
+    const action = from === "worn"
+        ? `<span class="wm-dev-hint"><i class="fa-solid fa-user"></i> ${esc(t("EquippedBy", { name: wearer.actorName }))}</span>`
+        : from === "pool"
         ? `<button type="button" class="wm-btn primary" data-action="resInstall" data-comp="${esc(c.id)}"><i class="fa-solid fa-plug-circle-plus"></i> ${t("Install")}</button>`
         : `<button type="button" class="wm-btn" data-action="resRemove" data-slot="${c.slot}"><i class="fa-solid fa-eject"></i> ${t("Remove")}</button>`;
     const swap = from === "pool" && v.slots[c.slot] ? `<p class="wm-dev-hint">${t("SwapNote", { name: compName(v.slots[c.slot]) })}</p>` : "";
@@ -116,7 +136,7 @@ function detail(v) {
         <header><i class="${set.icon} wm-detail-icon"></i><div><h4>${esc(compName(c))} <span class="wm-rank">${ROMAN[c.rank]}</span></h4>
             <small><i class="${SLOT_ICON[c.slot]}"></i> ${t(`Slot.${c.slot}`)} · ${t(`Role.${c.slot}`)} · ${t("Rank")} ${ROMAN[c.rank]}</small></div></header>
         <p>${esc(describeComponent(c))}</p>${unlock}${swap}
-        <div class="wm-detail-actions">${action}${v.canEdit ? "" : `<span class="wm-dev-hint"><i class="fa-solid fa-lock"></i> ${t("Refused")}</span>`}</div></section>`;
+        <div class="wm-detail-actions">${action}${v.canEdit || from === "worn" ? "" : `<span class="wm-dev-hint"><i class="fa-solid fa-lock"></i> ${t("Refused")}</span>`}</div></section>`;
 }
 
 /* ---------- set bonuses ---------- */
