@@ -7,7 +7,7 @@
   "download": "https://github.com/WickedMajik/PF2e-QoL-and-Systems/releases/latest/download/module.zip",
   "bugs": "https://github.com/WickedMajik/PF2e-QoL-and-Systems/issues",
   "changelog": "https://github.com/WickedMajik/PF2e-QoL-and-Systems/blob/main/CHANGELOG.md",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14.370"

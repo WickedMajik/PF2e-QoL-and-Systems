@@ -1,13 +1,12 @@
 import { MODULE_ID } from "../../config.js";
 import { levelDC } from "../dig/loot.js";
 import { INCOME_RANKS } from "../dig/data.js";
-import { clampPool, copperToBatches, gatherBatches, spend } from "./math.js";
+import { COPPER_PER_BATCH, clampPool, copperToBatches, gatherBatches, spend } from "./math.js";
 
 export const t = (key, data) => (data ? game.i18n.format(`PF2E_TWEAKS.Ingredients.${key}`, data) : game.i18n.localize(`PF2E_TWEAKS.Ingredients.${key}`));
 
 export const S = { enabled: "ingredientsEnabled", multiplier: "ingredientsMultiplier", max: "ingredientsMax", pool: "ingredientsPool" };
 const SOCKET = `module.${MODULE_ID}`;
-export const RESOURCE_SLUG = "ingredient-batches";
 const MIRROR_FLAG = "ingredientsMirror";
 const USE_FLAG = "useIngredients";
 export const ACTION_FLAG = "gatherIngredients";
@@ -62,44 +61,13 @@ export function request(actor, action, amount) {
     });
 }
 
-/* -------------------------------------------- */
-/*  Mirror: a special resource on every character */
-/* -------------------------------------------- */
-
-const characters = () => game.actors.filter((a) => a.type === "character" && a.hasPlayerOwner);
-const mirrorOf = (actor) => actor.items.find((i) => i.flags?.[MODULE_ID]?.[MIRROR_FLAG]);
-
-function mirrorRules(value) {
-    return [{ key: "SpecialResource", slug: RESOURCE_SLUG, label: t("Resource"), max: maxBatches(), value, renew: false }];
-}
-
-/** Active GM: make every character's resource match the pool */
-export async function syncAll() {
+/** Active GM: 0.20.0 gave every character a resource item; the pool is now shown only in the Craft tab, so remove them */
+export async function removeOldMirrors() {
     if (!game.user.isActiveGM) return;
-    const pool = getPool();
-    for (const actor of characters()) {
-        try {
-            const item = mirrorOf(actor);
-            if (!item) {
-                await actor.createEmbeddedDocuments("Item", [{
-                    name: t("Resource"), type: "effect", img: "icons/svg/pill.svg",
-                    system: { slug: RESOURCE_SLUG, description: { value: `<p>${t("ResourceHint")}</p>` }, duration: { value: -1, unit: "unlimited", expiry: null, sustained: false }, tokenIcon: { show: false }, rules: mirrorRules(pool) },
-                    flags: { [MODULE_ID]: { [MIRROR_FLAG]: true } },
-                }]);
-                continue;
-            }
-            const rule = item.system.rules?.find((r) => r.key === "SpecialResource");
-            if (rule?.value !== pool || rule?.max !== maxBatches()) await item.update({ "system.rules": mirrorRules(pool) });
-        } catch (e) { console.error("PF2e WickedMajik | Ingredients sync", actor.name, e); }
+    for (const actor of game.actors) {
+        const old = actor.items.filter((i) => i.flags?.[MODULE_ID]?.[MIRROR_FLAG]).map((i) => i.id);
+        if (old.length) await actor.deleteEmbeddedDocuments("Item", old).catch((e) => console.error("PF2e WickedMajik | Ingredients cleanup", e));
     }
-}
-
-/** Active GM: a player or the HUD changed the resource number, so the pool follows it */
-export async function onMirrorEdited(item) {
-    if (!game.user.isActiveGM || !item.flags?.[MODULE_ID]?.[MIRROR_FLAG]) return;
-    const value = item.system.rules?.find((r) => r.key === "SpecialResource")?.value;
-    if (Number.isFinite(value) && clampPool(value, maxBatches()) !== getPool()) await applyPool("set", value);
-    else syncAll();
 }
 
 export function refreshSheets() {
@@ -186,11 +154,16 @@ export function patchRemoveCoins() {
         const actor = this.actor;
         if (!armed || armed.until < Date.now() || !actor || armed.actorId !== actor.id || !enabled() || !useIngredients(actor)) return original.call(this, coins, ...rest);
         armed = null;
+        // batches first, whatever is left is paid in coins
         const cost = copperToBatches(coins?.copperValue ?? 0);
-        if (cost > getPool()) { ui.notifications.warn(t("NotEnough", { cost, pool: getPool() })); return false; }
-        const ok = await request(actor, "spend", cost);
-        if (!ok) { ui.notifications.warn(t("NotEnough", { cost, pool: getPool() })); return false; }
-        ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t("Paid", { name: actor.name, n: cost, pool: getPool() })}</p>` });
+        const fromPool = Math.min(cost, getPool());
+        const leftCopper = Math.max(0, (coins?.copperValue ?? 0) - fromPool * COPPER_PER_BATCH);
+        if (leftCopper > 0 && !(await original.call(this, new coins.constructor({ cp: leftCopper }), ...rest))) return false;
+        if (fromPool > 0 && !(await request(actor, "spend", fromPool))) {
+            ui.notifications.warn(t("NotEnough", { cost: fromPool, pool: getPool() }));
+            return leftCopper > 0; // the coins were already paid
+        }
+        ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t(leftCopper > 0 ? "PaidMixed" : "Paid", { name: actor.name, n: fromPool, pool: getPool(), coins: new coins.constructor({ cp: leftCopper }).toString() })}</p>` });
         return true;
     };
     proto[mark] = true;
@@ -205,8 +178,8 @@ export function onRenderSheet(sheet, html) {
         const actor = sheet.actor;
         if (!enabled() || actor?.type !== "character") return;
         const root = html instanceof HTMLElement ? html : html?.[0] ?? sheet.element;
-        const controls = root?.querySelector(".tab[data-tab=crafting] .known-formulas header .controls");
-        if (!controls || controls.querySelector("[data-pf2e-tweaks-ingredients]")) return;
+        const header = root?.querySelector(".tab[data-tab=crafting] .known-formulas > header");
+        if (!header || header.parentElement.querySelector("[data-pf2e-tweaks-ingredients]")) return;
         const box = document.createElement("div");
         box.className = "wm-ingredients";
         box.dataset.pf2eTweaksIngredients = "";
@@ -218,7 +191,7 @@ export function onRenderSheet(sheet, html) {
         box.querySelector("input").addEventListener("change", (e) => actor.setFlag(MODULE_ID, USE_FLAG, e.currentTarget.checked));
         box.querySelector(".wm-ing-gather").addEventListener("click", () => gather(actor));
         box.querySelector(".wm-ing-give")?.addEventListener("click", () => giveAction(actor));
-        controls.prepend(box);
+        header.after(box);
     } catch (error) {
         console.error("PF2e WickedMajik | Ingredients craft tab", error);
     }

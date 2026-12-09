@@ -2,6 +2,12 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.20.1 - Ingredients: layout, no resource item, batches first
+
+- The batch count, "Use ingredients" box and Gather button now sit in their own row under the Known Formulas header, so a narrow sheet no longer cuts them off.
+- Removed the "Ingredient batches" effect/special resource from characters (and from the sheet resources and PF2e HUD). Existing ones are deleted automatically by the GM client. The pool is shown only in the Craft tab; the Gather Ingredients action is the way to use it from the HUD.
+- Paying with "Use ingredients" on now takes batches first and pays the rest in coins, so a short pool no longer blocks crafting.
+
 ## 0.20.0 - Ingredients
 
 - New crafting system. The party shares one pool of ingredient batches (1 batch = 1 silver). It shows in the Craft tab, and as an "Ingredient batches" special resource on every character (sheet resources and PF2e HUD); editing it there changes the pool for everyone.

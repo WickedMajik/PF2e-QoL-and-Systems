@@ -860,9 +860,9 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .pf2e-tweaks-research .wm-none { color: var(--rs-ink-soft); text-align: center; padding: 2rem; }
 @media (prefers-reduced-motion: reduce) { .pf2e-tweaks-research * { animation: none !important; transition: none !important; } }
 
-/* Ingredients: batch count and toggle in the Craft tab header */
-.wm-ingredients { display: inline-flex; align-items: center; gap: 0.5em; margin-right: 0.5em; }
+/* Ingredients: batch count and toggle in their own row under the Known Formulas header */
+.wm-ingredients { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.9em; padding: 0.2em 0.4em; font-size: var(--font-size-12, 12px); }
 .wm-ingredients .wm-ing-count { white-space: nowrap; }
-.wm-ingredients .wm-ing-use { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; cursor: pointer; }
-.wm-ingredients .wm-ing-use input { margin: 0; }
-.wm-ingredients button { width: auto; height: auto; line-height: 1.4; padding: 0 0.6em; white-space: nowrap; }
+.wm-ingredients .wm-ing-use { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; cursor: pointer; margin: 0; }
+.wm-ingredients .wm-ing-use input { margin: 0; flex: none; }
+.wm-ingredients button { width: auto; height: auto; line-height: 1.5; padding: 0 0.6em; margin: 0; white-space: nowrap; flex: none; }
