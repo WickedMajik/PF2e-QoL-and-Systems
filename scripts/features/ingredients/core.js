@@ -70,10 +70,9 @@ export async function removeOldMirrors() {
     }
 }
 
+/** The pool changed: update every visible count in place (no sheet re-render needed) */
 export function refreshSheets() {
-    for (const app of foundry.applications.instances.values()) {
-        if (app.actor?.type === "character" && app.rendered) app.render();
-    }
+    for (const el of document.querySelectorAll(".wm-ingredients .wm-ing-count b")) el.textContent = getPool();
 }
 
 /* -------------------------------------------- */

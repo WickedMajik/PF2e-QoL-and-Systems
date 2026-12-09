@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.20.2 - Ingredients: count updates at once
+
+- The batch count in open Craft tabs now updates in place the moment the pool changes, instead of waiting for the sheet to be reopened.
+
 ## 0.20.1 - Ingredients: layout, no resource item, batches first
 
 - The batch count, "Use ingredients" box and Gather button now sit in their own row under the Known Formulas header, so a narrow sheet no longer cuts them off.
