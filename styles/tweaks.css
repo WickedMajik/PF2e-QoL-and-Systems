@@ -756,3 +756,106 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .pf2e-tweaks-slot .wm-prize-reel input[type="number"] { width: 64px; }
 .wm-legend li.prize { background: #3a2508; }
 .wm-legend li.joker { color: #d6a8ff; }
+
+/* ================= Research: tome and documents (0.19.0) =================
+   Everything here is scoped to .pf2e-tweaks-research so no other window changes. */
+.pf2e-tweaks-research {
+    --rs-leather: #3a2417; --rs-leather2: #24150d; --rs-paper: #f0e2bf; --rs-paper2: #e2cd9b; --rs-ink: #2e2112; --rs-ink-soft: #5a4328;
+    --rs-red: #8a2b1c; --rs-gold: #c9983a; --rs-line: #a88b55;
+    --rs-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+.pf2e-tweaks-research .window-content {
+    background: radial-gradient(ellipse at 50% 40%, transparent 45%, #000b 100%), repeating-linear-gradient(45deg, #ffffff06 0 2px, #0000 2px 6px), linear-gradient(180deg, var(--rs-leather), var(--rs-leather2));
+    color: var(--rs-ink); font-family: var(--rs-serif);
+}
+/* header: gilded leather spine */
+.pf2e-tweaks-research .wm-dig-header { background: linear-gradient(180deg, #4a2e1d, #2a180e); border-bottom: 2px solid var(--rs-gold); box-shadow: 0 2px 8px #000a; color: #f1e3c0; }
+.pf2e-tweaks-research .wm-dig-title { font-family: var(--rs-serif); color: var(--rs-gold); letter-spacing: .22em; text-shadow: 0 1px 0 #000, 0 0 10px #c9983a55; }
+.pf2e-tweaks-research .wm-rs-gm button { background: linear-gradient(180deg, #e0b765, #b07f2c); color: #2a180e; border: 1px solid #5c3f10; border-radius: 2px; font-family: var(--rs-serif); font-weight: 700; text-shadow: 0 1px 0 #ffe9ad; box-shadow: 0 2px 3px #000a, inset 0 1px 0 #fff6; }
+
+/* layout: contents on the leather cover, two pages as an open book */
+.pf2e-tweaks-research .wm-rs-layout { padding: 10px; gap: 0; }
+.pf2e-tweaks-research .wm-rs-left { background: transparent; border: none; padding: 4px 14px 4px 4px; gap: 4px; }
+.pf2e-tweaks-research .wm-rs-toc-title { margin: 0 0 6px; padding-bottom: 6px; text-align: center; font-family: var(--rs-serif); font-size: 13px; letter-spacing: .3em; text-transform: uppercase; color: var(--rs-gold); border: none; border-bottom: 1px solid #c9983a66; }
+.pf2e-tweaks-research .wm-rs-center, .pf2e-tweaks-research .wm-rs-right {
+    padding: 18px 24px; gap: 8px; border: 1px solid #6b4a22; position: relative;
+    background:
+        repeating-linear-gradient(0deg, #00000008 0 1px, #0000 1px 3px),
+        radial-gradient(ellipse at 50% 0%, #fff6d8, transparent 60%),
+        linear-gradient(180deg, var(--rs-paper), var(--rs-paper2));
+    box-shadow: inset 0 0 40px #a67c3a55, 0 4px 14px #000b;
+}
+.pf2e-tweaks-research .wm-rs-center { border-radius: 4px 0 0 4px; box-shadow: inset 0 0 40px #a67c3a55, inset -26px 0 26px -20px #3a240f99, 0 4px 14px #000b; }
+.pf2e-tweaks-research .wm-rs-layout.three .wm-rs-right { border-radius: 0 4px 4px 0; border-left: 1px solid #8a6a3a; box-shadow: inset 0 0 40px #a67c3a55, inset 26px 0 26px -20px #3a240f99, 0 4px 14px #000b; }
+.pf2e-tweaks-research .wm-rs-layout:not(.three) .wm-rs-center { border-radius: 4px; box-shadow: inset 0 0 40px #a67c3a55, 0 4px 14px #000b; }
+.pf2e-tweaks-research .wm-rs-right { background-color: transparent; }
+
+/* contents: ribbon bookmarks */
+.pf2e-tweaks-research .wm-topic-item {
+    position: relative; gap: 8px; padding: 6px 22px 6px 10px; border: none; border-radius: 0; color: #f6e8c4; font-family: var(--rs-serif); font-size: 14px;
+    background: linear-gradient(180deg, #8f2f20, #6b1f14); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+    box-shadow: 0 2px 3px #000a; transition: transform .15s, filter .15s; margin-right: 4px;
+}
+.pf2e-tweaks-research .wm-topic-item:hover { filter: brightness(1.2); transform: translateX(3px); }
+.pf2e-tweaks-research .wm-topic-item.active { background: linear-gradient(180deg, #e6bd67, #b8862f); color: #2a180e; font-weight: 700; transform: translateX(8px); margin-right: 0; }
+.pf2e-tweaks-research .wm-topic-no { font-size: 11px; letter-spacing: .08em; opacity: .75; min-width: 22px; }
+.pf2e-tweaks-research .wm-topic-item small { background: #00000033; color: inherit; border-radius: 2px; }
+.pf2e-tweaks-research .wm-topic-item.active small { background: #00000026; }
+.pf2e-tweaks-research .wm-add-topic { background: transparent; color: var(--rs-gold); border: 1px dashed #c9983a88; font-family: var(--rs-serif); }
+
+/* page typography */
+.pf2e-tweaks-research .wm-topic-head h2 { font-family: var(--rs-serif); font-size: 26px; color: var(--rs-ink); letter-spacing: .02em; text-shadow: 0 1px 0 #fff6; }
+.pf2e-tweaks-research h2 small { color: var(--rs-red); font-style: italic; opacity: .85; letter-spacing: .05em; }
+.pf2e-tweaks-research .wm-rp { background: none; color: var(--rs-red); border: 2px solid var(--rs-red); border-radius: 3px; padding: 0 12px; transform: rotate(-3deg); opacity: .85; font-family: var(--rs-serif); letter-spacing: .12em; box-shadow: inset 0 0 0 2px #f0e2bf, inset 0 0 0 3px #8a2b1c88; }
+.pf2e-tweaks-research .wm-orn { text-align: center; color: var(--rs-gold); font-size: 18px; line-height: 1; display: flex; align-items: center; gap: 10px; }
+.pf2e-tweaks-research .wm-orn::before, .pf2e-tweaks-research .wm-orn::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--rs-line), transparent); }
+.pf2e-tweaks-research .wm-topic-desc { border: none; background: none; padding: 0; font-size: 15px; line-height: 1.55; color: var(--rs-ink); text-align: justify; hyphens: auto; }
+.pf2e-tweaks-research .wm-topic-desc > :first-child::first-letter, .pf2e-tweaks-research .wm-topic-desc:not(:has(> *))::first-letter { float: left; font-size: 3.2em; line-height: .85; padding: 4px 6px 0 0; color: var(--rs-red); font-weight: 700; }
+.pf2e-tweaks-research h3 { font-family: var(--rs-serif); font-size: 13px; letter-spacing: .25em; text-transform: uppercase; color: var(--rs-red); border: none; border-bottom: 1px solid var(--rs-line); padding-bottom: 3px; margin-top: 10px; }
+.pf2e-tweaks-research .wm-dig-note { color: var(--rs-ink-soft); opacity: 1; font-style: italic; }
+.pf2e-tweaks-research .wm-folio { margin-top: auto; text-align: center; color: var(--rs-ink-soft); font-size: 12px; letter-spacing: .2em; padding-top: 8px; }
+.pf2e-tweaks-research .wm-folio::before, .pf2e-tweaks-research .wm-folio::after { content: " — "; }
+.pf2e-tweaks-research .wm-notes-title { margin: 0; text-align: center; font-family: var(--rs-serif); font-size: 15px; letter-spacing: .12em; color: var(--rs-ink); border: none; font-variant: small-caps; }
+
+/* findings: entries in the book, wax seals */
+.pf2e-tweaks-research .wm-ths { gap: 10px; }
+.pf2e-tweaks-research .wm-th.open { background: none; border: none; border-left: 2px solid var(--rs-gold); border-radius: 0; padding: 2px 0 2px 14px; animation: wm-drop .5s both; }
+.pf2e-tweaks-research .wm-th.open h4 { font-family: var(--rs-serif); font-size: 16px; color: var(--rs-red); display: flex; align-items: center; gap: 8px; margin: 0 0 2px; border: none; }
+.pf2e-tweaks-research .wm-th.open h4 small { color: var(--rs-ink-soft); font-style: italic; }
+.pf2e-tweaks-research .wm-th.open > div { line-height: 1.5; font-size: 14px; color: var(--rs-ink); }
+.pf2e-tweaks-research .wm-th.locked { display: flex; align-items: center; gap: 12px; background: none; border: 1px dashed var(--rs-line); border-radius: 2px; opacity: 1; padding: 8px 12px; color: var(--rs-ink-soft); }
+.pf2e-tweaks-research .wm-redact { position: relative; flex: 1; }
+.pf2e-tweaks-research .wm-redact::after { content: ""; display: block; height: 10px; margin-top: 4px; background: repeating-linear-gradient(90deg, #2e2112 0 18px, #0000 18px 22px, #2e2112 22px 40px, #0000 40px 43px); opacity: .55; border-radius: 1px; }
+.pf2e-tweaks-research .wm-seal { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-block; background: radial-gradient(circle at 35% 30%, #c4482f, #7a1f12 70%); box-shadow: 0 1px 3px #000a, inset 0 0 0 3px #00000022, inset 0 0 0 4px #ffffff22; }
+.pf2e-tweaks-research .wm-seal.open { background: radial-gradient(circle at 35% 30%, #e6bd67, #9a6d1f 70%); width: 16px; height: 16px; }
+
+/* checks: loose notes */
+.pf2e-tweaks-research .wm-check { background: #fff8e0aa; border: 1px solid var(--rs-line); border-left: 4px solid var(--rs-red); border-radius: 1px; box-shadow: 1px 2px 4px #0004; color: var(--rs-ink); transform: rotate(-.3deg); }
+.pf2e-tweaks-research .wm-check:nth-child(even) { transform: rotate(.35deg); }
+.pf2e-tweaks-research .wm-check.exhausted { opacity: .6; border-left-color: #8a8a7a; filter: grayscale(.5); }
+.pf2e-tweaks-research .wm-ex { color: var(--rs-red); }
+.pf2e-tweaks-research .wm-roll { background: linear-gradient(180deg, #4a2e1d, #2a180e); color: #f3e2b8; border: 1px solid #5c3f10; border-radius: 2px; font-family: var(--rs-serif); box-shadow: 0 2px 3px #0008; }
+.pf2e-tweaks-research .wm-roll i { color: var(--rs-gold); }
+.pf2e-tweaks-research .wm-roll:hover:not(:disabled) { box-shadow: 0 0 8px #c9983a; border-color: var(--rs-gold); }
+.pf2e-tweaks-research .wm-roll:disabled { opacity: .5; }
+.pf2e-tweaks-research .wm-rs-who { color: var(--rs-ink); font-weight: 700; }
+
+/* documents: pinned paper slips */
+.pf2e-tweaks-research .wm-doc { position: relative; background: #fff8e0cc; border: 1px solid var(--rs-line); border-radius: 1px; box-shadow: 1px 2px 4px #0004; color: var(--rs-ink); }
+.pf2e-tweaks-research .wm-doc::before { content: ""; position: absolute; top: -6px; right: 14px; width: 9px; height: 22px; border: 2px solid #8a8f98; border-radius: 6px; border-bottom-color: #0000; transform: rotate(8deg); }
+.pf2e-tweaks-research .wm-doc img { border-radius: 2px; filter: sepia(.4); }
+
+/* forms and buttons on paper */
+.pf2e-tweaks-research .wm-rs-center input, .pf2e-tweaks-research .wm-rs-center textarea, .pf2e-tweaks-research .wm-rs-center select,
+.pf2e-tweaks-research .wm-rs-right input, .pf2e-tweaks-research .wm-rs-right textarea, .pf2e-tweaks-research .wm-rs-right select { background: #fffaf0b0; color: var(--rs-ink); border: 1px solid var(--rs-line); border-radius: 2px; font-family: var(--rs-serif); }
+.pf2e-tweaks-research .wm-rs-center button:not(.wm-roll), .pf2e-tweaks-research .wm-rs-right button:not(.wm-roll) { background: linear-gradient(180deg, #e0b765, #b07f2c); color: #2a180e; border: 1px solid #5c3f10; border-radius: 2px; font-family: var(--rs-serif); font-weight: 700; text-shadow: 0 1px 0 #ffe9ad; box-shadow: 0 2px 3px #0008, inset 0 1px 0 #fff6; }
+.pf2e-tweaks-research .wm-rs-center button.wm-secondary { background: linear-gradient(180deg, #d8c9a0, #b3a077); opacity: 1; }
+.pf2e-tweaks-research .wm-rs-center button.wm-danger { background: linear-gradient(180deg, #c9604d, #8a2b1c); color: #fff3e0; text-shadow: none; }
+.pf2e-tweaks-research .wm-rs-center button:hover:not(:disabled), .pf2e-tweaks-research .wm-rs-right button:hover:not(:disabled) { filter: brightness(1.1); }
+.pf2e-tweaks-research .wm-rs-center button:disabled, .pf2e-tweaks-research .wm-rs-right button:disabled { filter: grayscale(.7); opacity: .6; }
+.pf2e-tweaks-research .wm-edit-head, .pf2e-tweaks-research .wm-edit-check, .pf2e-tweaks-research .wm-edit-th { background: #fff8e066; border: 1px solid var(--rs-line); border-radius: 2px; box-shadow: 1px 1px 3px #0003; color: var(--rs-ink); }
+.pf2e-tweaks-research .wm-edit-check { border-left: 4px solid var(--rs-red); } .pf2e-tweaks-research .wm-edit-check.hiddenrow { border-left-color: #8a8a7a; }
+.pf2e-tweaks-research .wm-edit-th { border-left: 4px solid #8a8a7a; } .pf2e-tweaks-research .wm-edit-th.open { border-left-color: var(--rs-gold); }
+.pf2e-tweaks-research .wm-edit-row a, .pf2e-tweaks-research .wm-opt a { color: var(--rs-ink); }
+.pf2e-tweaks-research .wm-none { color: var(--rs-ink-soft); text-align: center; padding: 2rem; }
+@media (prefers-reduced-motion: reduce) { .pf2e-tweaks-research * { animation: none !important; transition: none !important; } }

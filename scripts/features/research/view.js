@@ -1,6 +1,9 @@
 /** HTML of the Research window. Pure: everything comes in through `v`. */
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ROMAN = [["M", 1000], ["CM", 900], ["D", 500], ["CD", 400], ["C", 100], ["XC", 90], ["L", 50], ["XL", 40], ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]];
+/** 1 -> I, 14 -> XIV (chapter numbers in the contents list) */
+export const roman = (n) => { let out = ""; for (const [r, v] of ROMAN) while (n >= v) { out += r; n -= v; } return out || "0"; };
 const plain = (s) => esc(s).replace(/\n/g, "<br>");
 
 /**
@@ -26,20 +29,20 @@ export function renderResearchHtml(v) {
     const selected = topics[v.topicId] ? v.topicId : order[0] ?? null;
     const rich = v.rich ?? plain;
 
-    const list = order.map((id) => {
+    const list = order.map((id, index) => {
         const tp = topics[id];
         const hidden = editing && !tp.visible ? `<i class="fa-solid fa-eye-slash" data-tooltip="${esc(t("Hidden"))}"></i> ` : "";
-        return `<button type="button" class="wm-topic-item${id === selected ? " active" : ""}" data-action="rsTab" data-topic="${id}"><span class="wm-topic-name">${hidden}${esc(tp.name)}</span><small>${tp.rp}</small></button>`;
+        return `<button type="button" class="wm-topic-item${id === selected ? " active" : ""}" data-action="rsTab" data-topic="${id}"><span class="wm-topic-no">${roman(index + 1)}</span><span class="wm-topic-name">${hidden}${esc(tp.name)}</span><small>${tp.rp}</small></button>`;
     }).join("");
     const gmBar = v.isGM
         ? `<div class="wm-rs-gm"><button type="button" data-action="rsToggleMode"><i class="fa-solid ${editing ? "fa-eye" : "fa-pen"}"></i> ${t(editing ? "Mode.play" : "Mode.edit")}</button></div>`
         : "";
     const addTopic = editing ? `<button type="button" class="wm-add-topic" data-action="rsAddTopic"><i class="fa-solid fa-plus"></i> ${t("AddTopic")}</button>` : "";
-    const left = `<aside class="wm-rs-left"><div class="wm-topic-list">${list || `<p class="wm-dig-note">${t(v.isGM ? "EmptyGM" : "EmptyPlayer")}</p>`}</div>${addTopic}</aside>`;
+    const left = `<aside class="wm-rs-left"><h4 class="wm-rs-toc-title">${t("Contents")}</h4><div class="wm-topic-list">${list || `<p class="wm-dig-note">${t(v.isGM ? "EmptyGM" : "EmptyPlayer")}</p>`}</div>${addTopic}</aside>`;
     let center = "", right = "";
     if (selected && editing) center = `<main class="wm-rs-center">${editTopic(topics[selected], v)}</main>`;
     else if (selected) {
-        center = `<main class="wm-rs-center">${playTopic(topics[selected], v, rich)}</main>`;
+        center = `<main class="wm-rs-center">${playTopic(topics[selected], v, rich, order.indexOf(selected) + 1)}</main>`;
         right = `<aside class="wm-rs-right">${sidePanel(topics[selected], v, rich)}</aside>`;
     } else center = `<main class="wm-rs-center"><p class="wm-dig-note wm-none">${t(v.isGM ? "EmptyGM" : "EmptyPlayer")}</p></main>`;
     return `<header class="wm-dig-header"><div class="wm-dig-title"><i class="fa-solid fa-book-open"></i> ${t("Title")}</div>${gmBar}</header>
@@ -48,14 +51,16 @@ export function renderResearchHtml(v) {
 
 /* ---------- play view ---------- */
 
-function playTopic(tp, v, rich) {
+function playTopic(tp, v, rich, page = 1) {
     const { t } = v;
     const thresholds = tp.thresholds.map((x) => x.unlocked
-        ? `<li class="wm-th open"><h4><i class="fa-solid fa-lock-open"></i> ${esc(x.title)} <small>${x.rp} RP</small></h4><div>${rich(x.text)}</div></li>`
-        : `<li class="wm-th locked"><i class="fa-solid fa-lock"></i> ${t("Locked", { n: x.rp })}</li>`).join("");
+        ? `<li class="wm-th open"><h4><span class="wm-seal open"></span> ${esc(x.title)} <small>${x.rp} RP</small></h4><div>${rich(x.text)}</div></li>`
+        : `<li class="wm-th locked"><span class="wm-seal"></span><span class="wm-redact">${t("Locked", { n: x.rp })}</span></li>`).join("");
     return `<div class="wm-topic-head"><h2>${esc(tp.name)} <small>${t("Level")} ${tp.level}</small></h2><div class="wm-rp"><span>${tp.rp}</span> RP</div></div>
+        <div class="wm-orn" aria-hidden="true"><span>❦</span></div>
         ${tp.description ? `<div class="wm-topic-desc">${rich(tp.description)}</div>` : ""}
-        <h3>${t("Findings")}</h3>${thresholds ? `<ul class="wm-ths">${thresholds}</ul>` : `<p class="wm-dig-note">${t("NoFindings")}</p>`}`;
+        <h3>${t("Findings")}</h3>${thresholds ? `<ul class="wm-ths">${thresholds}</ul>` : `<p class="wm-dig-note">${t("NoFindings")}</p>`}
+        <footer class="wm-folio" aria-hidden="true">${page}</footer>`;
 }
 
 /** Right column: who is researching, the rolls and the documents */
@@ -65,7 +70,7 @@ function sidePanel(tp, v, rich) {
         ? `<label class="wm-rs-who">${t("Researcher")} <select data-field="actor">${v.researchers.map((r) => `<option value="${r.id}"${r.id === v.actorId ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label>`
         : "";
     const checks = tp.checks.length ? tp.checks.map((c) => check(tp, c, v, rich)).join("") : `<p class="wm-dig-note">${t("NoChecks")}</p>`;
-    return `${who}<h3>${t("Checks")}</h3><div class="wm-checks">${checks}</div>${documents(v)}`;
+    return `<h4 class="wm-notes-title">${t("Notes")}</h4>${who}<h3>${t("Checks")}</h3><div class="wm-checks">${checks}</div>${documents(v)}`;
 }
 
 function check(tp, c, v, rich) {

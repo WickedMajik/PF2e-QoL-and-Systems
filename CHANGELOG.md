@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.19.0 - Research: tome and documents look
+
+- The Research window now looks like a book: a leather cover with the topics as ribbon bookmarks (numbered, the open one pulled out), and two parchment pages with a spine between them.
+- Left page: topic title with an ink "RP" stamp, a drop cap, an ornamental divider and a page number. Findings are entries with a gold seal; locked ones are sealed with a wax seal and blacked-out lines.
+- Right page ("Researcher's notes"): research checks as loose notes, documents as paper slips with a paper clip. The GM editor uses the same paper styling.
+- Only the Research window changed (all new styles are scoped to it). Rules and data are unchanged.
+
 ## 0.18.0 - Prizes on the reels and jokers
 
 - A jackpot prize or bundle can be put on the reels ("On the reels"): its icon becomes a symbol, and three of them win the whole prize. Up to 4 prizes; the GM sets a chance (Common 3%, Uncommon 1.5%, Rare 0.5%, Legendary 0.2%, or a custom number) and can hide it in the legend as a mystery prize. Chances come out of "nothing", boosted spins double them, "Remove once won" still applies.

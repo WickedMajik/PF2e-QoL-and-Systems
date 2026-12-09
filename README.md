@@ -36,6 +36,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - The PF2e remaster Research subsystem: topics, research checks and findings that unlock at research point thresholds. Open it from the **Research** button in the Actors sidebar.
 - Players pick a character and a topic and roll a listed skill, or study a research document from a dig.
 - Full GM editor for topics, checks (hidden until found), DCs and findings. Secret data is kept in a GM-only journal; players only see what is revealed.
+- Styled as a book: ribbon-bookmark contents, parchment pages, wax-sealed locked findings.
 
 ### Resonator
 - A personal device (equipment item) with Lens (offense), Regulator (defense) and Core (utility) slots, opened from a button at the top of the character sheet's Inventory tab.

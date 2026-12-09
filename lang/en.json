@@ -296,6 +296,8 @@
     "Research": {
       "Title": "Research",
       "OpenButton": "Research",
+      "Contents": "Contents",
+      "Notes": "Researcher's notes",
       "Unlocked": "New information unlocked: {topic}",
       "Hidden": "Hidden from players",
       "Mode": {
