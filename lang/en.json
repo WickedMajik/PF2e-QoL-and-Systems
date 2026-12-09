@@ -439,7 +439,7 @@
       "Legend": "Legend",
       "Sell": "Sell artifacts",
       "Back": "Close",
-      "LegendHint": "Order in the eyes does not matter. ? is any other symbol. A spin costs {cost} tokens.",
+      "LegendHint": "Order in the eyes does not matter. ? is any other symbol (never a joker). A spin costs {cost} tokens.",
       "Any": "any other symbol",
       "Symbol": {
         "coin": "Coin",
@@ -450,7 +450,8 @@
         "hourglass": "Hourglass",
         "eye": "Eye",
         "flame": "Flame",
-        "skull": "Cracked skull"
+        "skull": "Cracked skull",
+        "joker": "Joker"
       },
       "Outcome": {
         "bones3": "Bone Pile",
@@ -470,7 +471,8 @@
         "court": "Court Favor",
         "sand": "Grain of Sand",
         "omen": "Omen",
-        "nothing": "Nothing"
+        "nothing": "Nothing",
+        "wild": "Wild Card"
       },
       "Effect": {
         "gain": "{n} tokens",
@@ -479,7 +481,11 @@
         "gaze": "Your next token win is doubled",
         "feast": "1 free spin for every character",
         "curse": "Lose {n} more tokens",
-        "omen": "Your next spin has lucky odds"
+        "omen": "Your next spin has lucky odds",
+        "wild": "Three jokers: a random result, good or bad",
+        "joker": "A joker completes a pair into three of a kind",
+        "prize": "The whole prize",
+        "hidden": "A hidden prize"
       },
       "Result": {
         "nothing": "{name} gets nothing.",
@@ -511,9 +517,9 @@
       "NewDayDone": "A new day: spins are restored.",
       "Give": "Give tokens",
       "GiveHint": "Adds to the party pool. A negative number takes tokens away.",
-      "Items": "Jackpot prizes",
-      "Drop": "Drop an item here to make a new jackpot prize",
-      "NoItems": "No prizes yet: a jackpot pays tokens.",
+      "Items": "Prizes",
+      "Drop": "Drop an item here to make a new prize",
+      "NoItems": "No prizes yet. Without them the crown jackpot pays tokens.",
       "Once": "Remove once won",
       "Remove": "Remove",
       "Added": "{name} added to the jackpot.",
@@ -533,7 +539,8 @@
         "Gone": "That artifact is no longer in the stash.",
         "BadAmount": "Choose a whole number of tokens you have.",
         "Delivery": "That failed and nothing was spent. See the console.",
-        "Component": "Resonator components are found in digs only."
+        "Component": "Resonator components are found in digs only.",
+        "MaxReels": "Only 4 prizes can be on the reels. Take one off first."
       },
       "Settings": {
         "SpinsPerDay": {
@@ -566,7 +573,17 @@
       "SoundOff": "Sound: off",
       "BundleDrop": "Drop another item on this prize to make a bundle",
       "PrizeName": "Prize name (optional)",
-      "BundleName": "Bundle name (optional)"
+      "BundleName": "Bundle name (optional)",
+      "Mystery": "Mystery prize",
+      "OnReels": "On the reels",
+      "Hidden": "Hidden in legend",
+      "Preset": {
+        "Common": "Common",
+        "Uncommon": "Uncommon",
+        "Rare": "Rare",
+        "Legendary": "Legendary",
+        "Custom": "Custom"
+      }
     }
   }
 }

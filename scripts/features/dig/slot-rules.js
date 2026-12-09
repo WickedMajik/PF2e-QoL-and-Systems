@@ -7,6 +7,7 @@ export const SPIN_MS = 3000; // how long the eyes turn; nobody else can spin unt
 export const SPIN_COST = 10;
 export const SYMBOLS = ["coin", "bone", "fang", "gem", "crown", "hourglass", "eye", "flame", "skull"];
 export const ANY = "?";
+export const JOKER = "joker"; // not in SYMBOLS: it only shows up as a wild card
 
 /**
  * In legend order: the first matching line counts. `chance` is in percent; what is left over is "nothing".
@@ -22,6 +23,7 @@ export const OUTCOMES = [
     { key: "gaze", reels: ["eye", "eye", "eye"], chance: 2 },
     { key: "feast", reels: ["flame", "flame", "flame"], chance: 1 },
     { key: "curse", reels: ["skull", "skull", "skull"], chance: 3, lose: 10 },
+    { key: "wild", reels: [JOKER, JOKER, JOKER], chance: 1, lucky: true }, // three jokers: a random result, see WILD
     { key: "map", reels: ["coin", "coin", "gem"], chance: 2.5, gain: 25, lucky: true },
     { key: "coins2", reels: ["coin", "coin", ANY], chance: 17, gain: 5 },
     { key: "scraps", reels: ["bone", "bone", ANY], chance: 9, gain: 3 },
@@ -31,17 +33,53 @@ export const OUTCOMES = [
     { key: "sand", reels: ["hourglass", "hourglass", ANY], chance: 4, free: 1 },
     { key: "omen", reels: ["eye", "eye", "flame"], chance: 2 },
 ];
-export const outcomeByKey = (key) => OUTCOMES.find((o) => o.key === key) ?? null;
 export const NOTHING_CHANCE = Math.round((100 - OUTCOMES.reduce((s, o) => s + o.chance, 0)) * 10) / 10;
+export const MIN_NOTHING = 10; // prizes on the reels never push "nothing" below this many percent
 
-/** The table of a spin: boosted spins never give nothing or a curse and double the good lines */
-export function table(boosted) {
-    if (!boosted) return [...OUTCOMES, { key: "nothing", chance: NOTHING_CHANCE }];
-    return OUTCOMES.filter((o) => !o.lose).map((o) => ({ ...o, chance: o.chance * (o.lucky ? 2 : 1) }));
+/** What three jokers can turn into: good and bad. Boosted spins skip the bad ones. */
+export const WILD = [
+    { key: "wildGain", gain: 40, weight: 3 },
+    { key: "wildBig", gain: 120, weight: 1 },
+    { key: "wildFree", free: 2, weight: 3 },
+    { key: "gaze", weight: 2 },
+    { key: "feast", weight: 1 },
+    { key: "omen", weight: 2 },
+    { key: "wildCurse", lose: 30, weight: 3 },
+    { key: "wildDoom", lose: 60, weight: 1 },
+];
+export const wildLine = (key) => WILD.find((w) => w.key === key) ?? null;
+
+export function rollWild(boosted, rng = Math.random) {
+    const rows = WILD.filter((w) => !(boosted && w.lose));
+    let roll = rng() * rows.reduce((s, w) => s + w.weight, 0);
+    for (const row of rows) {
+        roll -= row.weight;
+        if (roll < 0) return row;
+    }
+    return rows.at(-1);
 }
 
-export function rollOutcome(boosted, rng = Math.random) {
-    const rows = table(boosted);
+/**
+ * Lines for jackpot prizes the GM put on the reels: three of the prize's icon wins it.
+ * @param {{id: string, chance: number}[]} prizes chance in percent; scaled down if they would leave too little for "nothing"
+ */
+export function itemLines(prizes) {
+    const room = Math.max(0, NOTHING_CHANCE - MIN_NOTHING);
+    const want = prizes.reduce((s, p) => s + Math.max(0, p.chance || 0), 0);
+    const scale = want > room ? room / want : 1;
+    return prizes.map((p) => ({ key: `item:${p.id}`, reels: Array(3).fill(`item:${p.id}`), chance: Math.max(0, p.chance || 0) * scale, lucky: true, item: true, prizeId: p.id }));
+}
+
+export const outcomeByKey = (key, extra = []) => [...extra, ...OUTCOMES].find((o) => o.key === key) ?? null;
+
+/** The table of a spin: boosted spins never give nothing or a curse and double the good lines */
+export function table(boosted, extra = []) {
+    if (!boosted) return [...OUTCOMES, ...extra, { key: "nothing", chance: Math.max(0, NOTHING_CHANCE - extra.reduce((s, o) => s + o.chance, 0)) }];
+    return [...OUTCOMES.filter((o) => !o.lose), ...extra].map((o) => ({ ...o, chance: o.chance * (o.lucky ? 2 : 1) }));
+}
+
+export function rollOutcome(boosted, rng = Math.random, extra = []) {
+    const rows = table(boosted, extra);
     let roll = rng() * rows.reduce((s, o) => s + o.chance, 0);
     for (const row of rows) {
         roll -= row.chance;
@@ -62,8 +100,23 @@ function fits(line, reels) {
     return left.every((s) => !fixed.includes(s)); // "?" is any OTHER symbol
 }
 
+/** A single joker completes a pair into three of a kind; three jokers are "wild" (null) */
+function resolveJokers(reels) {
+    const jokers = reels.filter((s) => s === JOKER).length;
+    if (jokers === 3) return null;
+    if (jokers === 1) {
+        const rest = reels.filter((s) => s !== JOKER);
+        if (rest[0] === rest[1]) return [rest[0], rest[0], rest[0]];
+    }
+    return reels;
+}
+
 /** What three symbols are worth */
-export const matchReels = (reels) => OUTCOMES.find((o) => fits(o, reels))?.key ?? "nothing";
+export function matchReels(reels, extra = []) {
+    const resolved = resolveJokers(reels);
+    if (!resolved) return "wild";
+    return [...extra, ...OUTCOMES].find((o) => fits(o, resolved))?.key ?? "nothing";
+}
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length) % list.length];
 
@@ -75,14 +128,21 @@ function shuffle(list, rng) {
     return list;
 }
 
-/** What the three eyes show for an outcome */
-export function reelsFor(key, rng = Math.random) {
-    for (let tries = 0; tries < 200; tries++) {
-        const line = outcomeByKey(key);
-        const reels = line
-            ? line.reels.map((s) => (s === ANY ? pick(SYMBOLS.filter((x) => !line.reels.includes(x)), rng) : s))
-            : [pick(SYMBOLS, rng), pick(SYMBOLS, rng), pick(SYMBOLS, rng)];
-        if (matchReels(reels) === key) return shuffle(reels, rng);
+/** What the three eyes show for an outcome. Jokers turn up in some wins (as the third match) and some losses (without a pair). */
+export function reelsFor(key, rng = Math.random, extra = []) {
+    if (key === "wild") return [JOKER, JOKER, JOKER];
+    const pool = (not = []) => [...SYMBOLS, ...extra.map((l) => l.reels[0])].filter((s) => !not.includes(s));
+    const line = outcomeByKey(key, extra);
+    for (let tries = 0; tries < 300; tries++) {
+        let reels;
+        if (line) {
+            reels = line.reels.map((s) => (s === ANY ? pick(pool(line.reels), rng) : s));
+            if (line.reels.every((s) => s === line.reels[0]) && rng() < 0.3) reels[Math.floor(rng() * 3) % 3] = JOKER;
+        } else {
+            reels = [0, 1, 2].map(() => pick(pool(), rng));
+            if (rng() < 0.2) reels[Math.floor(rng() * 3) % 3] = JOKER;
+        }
+        if (matchReels(reels, extra) === key) return shuffle(reels, rng);
     }
     return ["bone", "fang", "gem"];
 }
@@ -125,10 +185,11 @@ export function nextSpin(state, id, { perDay = 3, partySpins = null, luckyEvery 
  * @param {object} state slot state (not modified)
  * @param {object} o
  * @param {string[]} o.party ids of every character (for Shared Feast)
- * @param {{id: string, name: string, img: string}[]} o.items jackpot items the GM added
+ * @param {{id: string, name: string, img: string}[]} o.items prizes the crown jackpot draws from
+ * @param {{id: string, name: string, img: string, chance: number}[]} o.reelPrizes prizes with their own icon on the reels
  * @returns {{state?: object, spin?: object, error?: string}}
  */
-export function spinSlot(state, { actorId, name = "", party = [], now = Date.now(), busyUntil = 0, perDay = 3, partySpins = null, luckyEvery = 15, items = [], isGM = false, rng = Math.random }) {
+export function spinSlot(state, { actorId, name = "", party = [], now = Date.now(), busyUntil = 0, perDay = 3, partySpins = null, luckyEvery = 15, items = [], reelPrizes = [], isGM = false, rng = Math.random }) {
     if (!state.open && !isGM) return { error: "Closed" };
     if (now < busyUntil) return { error: "Busy" };
     const payment = nextSpin(state, actorId, { perDay, partySpins, luckyEvery });
@@ -147,13 +208,21 @@ export function spinSlot(state, { actorId, name = "", party = [], now = Date.now
         next.pool -= SPIN_COST;
     }
 
-    const outcome = rollOutcome(boosted, rng);
-    const line = outcomeByKey(outcome);
+    const extra = itemLines(reelPrizes);
+    const outcome = rollOutcome(boosted, rng, extra);
+    const base = outcomeByKey(outcome, extra);
+    const wild = outcome === "wild" ? rollWild(boosted, rng) : null;
+    const line = wild ?? base;
+    const effect = wild?.key ?? outcome;
     const prize = { tokens: line?.gain ?? 0, lost: 0, free: line?.free ?? 0, item: null, doubled: false };
     if (outcome === "jackpot" && items.length) {
         const item = pick(items, rng);
         prize.item = { id: item.id, name: item.name, img: item.img };
         prize.tokens = 0;
+    }
+    if (base?.item) {
+        const won = reelPrizes.find((p) => p.id === base.prizeId);
+        prize.item = { id: won.id, name: won.name, img: won.img };
     }
     if (prize.tokens > 0 && player.gaze) {
         prize.tokens *= 2;
@@ -166,14 +235,14 @@ export function spinSlot(state, { actorId, name = "", party = [], now = Date.now
         next.pool -= prize.lost;
     }
     player.free += prize.free;
-    if (outcome === "gaze") player.gaze = true;
-    if (outcome === "omen") player.omen = true;
+    if (effect === "gaze") player.gaze = true;
+    if (effect === "omen") player.omen = true;
     next.players[actorId] = player;
-    if (outcome === "feast") {
+    if (effect === "feast") {
         for (const id of new Set([...party, actorId])) next.players[id] = { ...playerOf(next, id), free: playerOf(next, id).free + 1 };
     }
 
-    next.spin = { id: `${now}-${Math.floor(rng() * 1e6)}`, actorId, name, outcome, type: payment.type, boosted, reels: reelsFor(outcome, rng), prize, before, poolBefore: state.pool };
+    next.spin = { id: `${now}-${Math.floor(rng() * 1e6)}`, actorId, name, outcome, type: payment.type, boosted, wild: wild?.key ?? null, reels: reelsFor(outcome, rng, extra), prize, before, poolBefore: state.pool };
     return { state: next, spin: next.spin };
 }
 
@@ -194,12 +263,12 @@ export function newDay(state) {
 /** How loud a result should be: picks its sound and effects */
 export function resultKind(spin) {
     const { prize, outcome } = spin;
-    if (outcome === "jackpot") return "jackpot";
-    if (outcomeByKey(outcome)?.lose) return "curse";
+    if (outcome === "jackpot" || outcome.startsWith("item:")) return "jackpot";
+    if (prize.lost > 0 || outcomeByKey(outcome)?.lose || wildLine(spin.wild)?.lose) return "curse";
     if (prize.tokens >= 40) return "big";
     if (prize.tokens > SPIN_COST) return "win";
     if (prize.tokens > 0) return "small";
-    if (outcome === "feast" || outcome === "gaze" || outcome === "omen") return "magic";
+    if (["feast", "gaze", "omen"].includes(spin.wild ?? outcome)) return "magic";
     if (prize.free > 0) return "free";
     return "nothing";
 }

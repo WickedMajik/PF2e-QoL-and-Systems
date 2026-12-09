@@ -1,5 +1,6 @@
 /** Pure HTML and SVG of the Gilded Skull window. No Foundry globals: everything comes in `v`. */
-import { ANY, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, resultKind, spinsLeft, spinsToLucky } from "./slot-rules.js";
+import { CHANCE_PRESETS } from "./slot-prizes.js";
+import { ANY, JOKER, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, resultKind, spinsLeft, spinsToLucky } from "./slot-rules.js";
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STEP = 96; // distance between symbols on a reel
@@ -17,13 +18,17 @@ const SYMBOL_SVG = {
     flame: '<path d="M2-27C6-12 22-6 20 9 19 21 9 27 0 27S-20 20-20 8C-20-3-11-6-11-15-5-11-4-6-4-3 3-9 4-17 2-27Z" fill="#ff7a1f" stroke="#ffd27a" stroke-width="2"/><path d="M1 0C8 7 11 12 9 17 7 23-7 23-9 16-10 10-2 8 1 0Z" fill="#ffe27a"/>',
     skull: '<path d="M0-26C15-26 25-16 25-3 25 6 20 11 14 13V23H-14V13C-20 11-25 6-25-3-25-16-15-26 0-26Z" fill="#8fd18a" stroke="#d8ffd0" stroke-width="2"/><circle cx="-10" cy="-2" r="7" fill="#0f2410"/><circle cx="10" cy="-2" r="7" fill="#0f2410"/><path d="M-6 23V16M0 23V16M6 23V16M2-26L-3-16 4-11 0-6" fill="none" stroke="#0f2410" stroke-width="2.5"/>',
 };
-const symbol = (key, x, y) => `<g transform="translate(${x},${y})">${SYMBOL_SVG[key]}</g>`;
+SYMBOL_SVG.joker = '<path d="M-26 16L-22-12-9 6-1-22 8 6 21-12 26 16Z" fill="#7b2fc9" stroke="#e6c8ff" stroke-width="2" stroke-linejoin="round"/><path d="M-26 16H26" stroke="#ffd24a" stroke-width="6" stroke-linecap="round"/><circle cx="-22" cy="-13" r="4.5" fill="#ffd24a"/><circle cx="-1" cy="-23" r="4.5" fill="#ffd24a"/><circle cx="21" cy="-13" r="4.5" fill="#ffd24a"/>';
+/** A prize's own icon in a round golden frame. `images` maps "item:<prize id>" to the picture. */
+const itemArt = (src) => `<circle r="26" fill="#0b0503" stroke="#ffd24a" stroke-width="3"/><clipPath id="wmsk-ic"><circle r="22"/></clipPath><image href="${esc(src)}" x="-22" y="-22" width="44" height="44" clip-path="url(#wmsk-ic)" preserveAspectRatio="xMidYMid slice"/>`;
+const art = (key, images) => (key.startsWith("item:") ? itemArt(images?.[key] ?? "") : SYMBOL_SVG[key] ?? "");
+const symbol = (key, x, y, images) => `<g transform="translate(${x},${y})">${art(key, images)}</g>`;
 
 /** One eye: a strip of symbols that slides down and stops on `final` */
-function eye(i, x, final, turning, elapsed) {
-    const y = 272, keys = SYMBOLS;
+function eye(i, x, final, turning, elapsed, images, keys) {
+    const y = 272;
     const count = turning ? REEL[i] : 1;
-    const strip = Array.from({ length: count + 1 }, (_, n) => symbol(n === 0 ? final : keys[(n + i) % keys.length], x, y - n * STEP)).join("");
+    const strip = Array.from({ length: count + 1 }, (_, n) => symbol(n === 0 ? final : keys[(n + i) % keys.length], x, y - n * STEP, images)).join("");
     const style = turning ? ` style="--from:${count * STEP}px;animation-duration:${REEL_MS[i]}ms;animation-delay:${-Math.round(elapsed)}ms"` : "";
     return `<circle cx="${x}" cy="${y}" r="61" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/>
 <circle cx="${x}" cy="${y}" r="54" fill="none" stroke="#fbe59a" stroke-width="2" stroke-dasharray="3 9"/>
@@ -32,7 +37,7 @@ function eye(i, x, final, turning, elapsed) {
 <g clip-path="url(#wmsk-c${i})"><g class="wm-reel${turning ? " turning" : ""}"${style}><g class="wm-glow">${strip}</g></g></g>`;
 }
 
-function skull(reels, turning, elapsed) {
+function skull(reels, turning, elapsed, images, filler) {
     return `<svg class="wm-skull" viewBox="0 0 600 580">
 <defs>
 <linearGradient id="wmsk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe99a"/><stop offset=".45" stop-color="#d9a625"/><stop offset="1" stop-color="#8a5d0e"/></linearGradient>
@@ -54,17 +59,18 @@ function skull(reels, turning, elapsed) {
 <path d="M300 112C292 135 308 150 300 188M300 342V372" fill="none" stroke="#7a5310" stroke-width="3" stroke-linecap="round"/>
 <path d="M135 325C175 335 215 360 235 400M465 325C425 335 385 360 365 400" fill="none" stroke="#7a5310" stroke-width="3" stroke-linecap="round" opacity=".7"/>
 <path d="M290 378C288 405 272 428 258 430C262 448 292 440 296 405ZM310 378C312 405 328 428 342 430C338 448 308 440 304 405Z" fill="#241402"/><path d="M236 458C239.3 486.0 250.8 502.8 253 514C257.4 497.2 255.8 480.4 258 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M342 458C345.3 486.0 344.8 502.8 347 514C351.4 497.2 361.8 480.4 364 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M261 468C263.7 480.0 268.2 487.2 270 492C273.6 484.8 277.2 477.6 279 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M281 468C283.7 478.0 288.2 484.0 290 488C293.6 482.0 297.2 476.0 299 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M301 468C303.7 478.0 308.2 484.0 310 488C313.6 482.0 317.2 476.0 319 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M321 468C323.7 480.0 328.2 487.2 330 492C333.6 484.8 337.2 477.6 339 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/>
-${eye(0, 168, reels[0], turning, elapsed)}${eye(1, 300, reels[1], turning, elapsed)}${eye(2, 432, reels[2], turning, elapsed)}
+${eye(0, 168, reels[0], turning, elapsed, images, filler)}${eye(1, 300, reels[1], turning, elapsed, images, filler)}${eye(2, 432, reels[2], turning, elapsed, images, filler)}
 </svg>`;
 }
 
 /** A symbol as a small tile for the legend */
-function tile(key) {
+function tile(key, images) {
     if (key === ANY) return '<span class="wm-tile any">?</span>';
-    return `<span class="wm-tile"><svg viewBox="-30 -30 60 60">${SYMBOL_SVG[key]}</svg></span>`;
+    return `<span class="wm-tile"><svg viewBox="-30 -30 60 60">${art(key, images)}</svg></span>`;
 }
 
 function effectText(line, t) {
+    if (line.key === "wild") return t("Effect.wild");
     if (line.key === "jackpot") return t("Effect.jackpot", { n: line.gain });
     if (line.gain) return t("Effect.gain", { n: line.gain });
     if (line.free) return t("Effect.free", { n: line.free });
@@ -85,10 +91,12 @@ function effects(kind, since) {
     return `<div class="wm-fx ${kind}" aria-hidden="true"><b class="wm-flash" style="animation-delay:${-Math.round(since)}ms"></b>${parts}</div>`;
 }
 
-function legend(t) {
-    const rows = OUTCOMES.map((line) => `<li class="${line.lose ? "bad" : ""}" title="${esc(line.reels.map((s) => (s === ANY ? t("Any") : t(`Symbol.${s}`))).join(", "))}">
-        <span class="wm-tiles">${line.reels.map(tile).join("")}</span><b>${esc(t(`Outcome.${line.key}`))}</b><span>${esc(effectText(line, t))}</span></li>`).join("");
-    return `<p>${esc(t("LegendHint", { cost: SPIN_COST }))}</p><ul class="wm-legend">${rows}</ul>`;
+function legend(t, reelPrizes, images) {
+    const row = (tiles, name, effect, extra = "", title = "") => `<li class="${extra}" title="${esc(title)}"><span class="wm-tiles">${tiles.map((k) => tile(k, images)).join("")}</span><b>${esc(name)}</b><span>${esc(effect)}</span></li>`;
+    const prizes = reelPrizes.map((p) => row(Array(3).fill(`item:${p.id}`), p.hidden ? t("Mystery") : p.name, t(p.hidden ? "Effect.hidden" : "Effect.prize"), "prize"));
+    const lines = OUTCOMES.map((line) => row(line.reels, t(`Outcome.${line.key}`), effectText(line, t), line.lose ? "bad" : "", line.reels.map((s) => (s === ANY ? t("Any") : t(`Symbol.${s}`))).join(", ")));
+    const joker = row(["coin", "coin", JOKER], t("Symbol.joker"), t("Effect.joker"), "joker");
+    return `<p>${esc(t("LegendHint", { cost: SPIN_COST }))}</p><ul class="wm-legend">${prizes.join("")}${joker}${lines.join("")}</ul>`;
 }
 
 function shop(v, pool) {
@@ -118,6 +126,7 @@ function shop(v, pool) {
  * @param {number} v.luckyEvery
  * @param {null|"legend"|"shop"} v.panel
  * @param {{id: string, name: string, img: string, quantity: number, value: number}[]} v.artifacts
+ * @param {{id: string, name: string, img: string, hidden: boolean}[]} v.reelPrizes prizes whose icon is on the reels (everybody)
  * @param {object[]} v.prizes jackpot prizes, see slot-prizes.js (GM only)
  * @param {boolean} v.showItems
  * @param {string} v.resultText
@@ -143,9 +152,11 @@ export function renderSlotHtml(v) {
         return p.mine ? `<button type="button" class="${classes}" data-action="slotSelect" data-actor="${esc(p.id)}">${inner}</button>` : `<div class="${classes}">${inner}</div>`;
     }).join("");
 
+    const images = Object.fromEntries((v.reelPrizes ?? []).map((p) => [`item:${p.id}`, p.img]));
+    const filler = [...SYMBOLS, JOKER, ...Object.keys(images)];
     const reels = spin?.reels ?? ["coin", "gem", "crown"];
-    const bad = !turning && spin?.outcome === "curse";
-    const win = !turning && spin && !["nothing", "curse"].includes(spin.outcome) ? ` win${spin.outcome === "jackpot" ? " jackpot" : ""}` : "";
+    const bad = !turning && !!spin && (spin.outcome === "curse" || spin.prize.lost > 0);
+    const win = !turning && spin && !bad && spin.outcome !== "nothing" ? ` win${spin.outcome === "jackpot" || spin.outcome.startsWith("item:") ? " jackpot" : ""}` : "";
     const lucky = turning && spin.boosted ? " lucky" : "";
     const message = turning ? t("Turning") : spin ? v.resultText : t("Idle");
 
@@ -177,6 +188,10 @@ export function renderSlotHtml(v) {
             <div class="wm-prize-head"><input type="text" value="${esc(p.title)}" maxlength="60" placeholder="${esc(t(p.items.length > 1 ? "BundleName" : "PrizeName"))}" data-title>
                 <label><input type="checkbox" data-once${p.once ? " checked" : ""}> ${esc(t("Once"))}</label>
                 <button type="button" data-action="slotRemovePrize" data-id="${esc(p.id)}">${esc(t("Remove"))}</button></div>
+            <div class="wm-prize-reel"><label><input type="checkbox" data-reel${p.reel ? " checked" : ""}> ${esc(t("OnReels"))}</label>${p.reel ? `
+                <select data-preset>${[...CHANCE_PRESETS.map(([k, n]) => `<option value="${n}"${n === p.chance ? " selected" : ""}>${esc(t(`Preset.${k}`))} ${n}%</option>`), `<option value=""${CHANCE_PRESETS.some(([, n]) => n === p.chance) ? "" : " selected"}>${esc(t("Preset.Custom"))}</option>`].join("")}</select>
+                <label><input type="number" min="0.05" max="10" step="0.05" value="${p.chance}" data-chance>%</label>
+                <label><input type="checkbox" data-hidden${p.hidden ? " checked" : ""}> ${esc(t("Hidden"))}</label>` : ""}</div>
             ${p.items.map((i) => `<div class="wm-prize-item"><img src="${esc(i.img)}" alt=""><span>${esc(i.name)}</span>
                 <label>×<input type="number" min="1" max="999" step="1" value="${i.qty}" data-qty="${esc(i.id)}"></label>
                 ${p.items.length > 1 ? `<button type="button" data-action="slotRemoveFromPrize" data-id="${esc(p.id)}" data-item="${esc(i.id)}" aria-label="${esc(t("Remove"))}">✕</button>` : ""}</div>`).join("")}
@@ -192,13 +207,13 @@ export function renderSlotHtml(v) {
 
     const overlay = v.panel ? `<div class="wm-panel"><header><h3>${esc(t(v.panel === "shop" ? "Sell" : "Legend"))}</h3>
         <button type="button" data-action="slotPanel" data-panel="">${esc(t("Back"))}</button></header>
-        <div class="wm-panel-body">${v.panel === "shop" ? shop(v, pool) : legend(t)}</div></div>` : "";
+        <div class="wm-panel-body">${v.panel === "shop" ? shop(v, pool) : legend(t, v.reelPrizes ?? [], images)}</div></div>` : "";
 
     const kind = !turning && spin ? resultKind(spin) : "";
     const burst = v.fx && kind ? effects(kind, Math.max(0, v.elapsed - 3000)) : "";
     const shake = burst && (kind === "jackpot" || kind === "curse" || kind === "big") ? " shake" : "";
 
     return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}${shake}"><div class="wm-chips">${chips}</div>
-        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed)}</div>
+        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed, images, filler)}</div>
         <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${burst}${overlay}</div>`;
 }

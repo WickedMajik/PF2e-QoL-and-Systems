@@ -71,7 +71,7 @@ export class SlotApp extends ApplicationV2 {
             isGM: game.user.isGM, state, turning: !!spin && elapsed < SPIN_MS, elapsed, players,
             selected: this.#selected, perDay: core.perDay(), partySpins: core.partySpins(), soundOn: core.soundOn(),
             fx: !!spin && elapsed >= SPIN_MS && elapsed < SPIN_MS + FX_MS, luckyEvery: core.luckyEvery(), panel: this.#panel,
-            artifacts: this.#panel === "shop" ? core.artifacts() : [], prizes: game.user.isGM ? core.getPrizes() : [],
+            artifacts: this.#panel === "shop" ? core.artifacts() : [], prizes: game.user.isGM ? core.getPrizes() : [], reelPrizes: core.reelPrizeList(),
             showItems: this.#showItems, resultText: spin ? core.resultText(spin) : "", t: core.t,
         });
     }
@@ -98,6 +98,10 @@ export class SlotApp extends ApplicationV2 {
         };
         onChange("input[data-once]", (id, input) => core.setPrizeOnce(id, input.checked));
         onChange("input[data-title]", (id, input) => core.setPrizeTitle(id, input.value));
+        onChange("input[data-reel]", (id, input) => core.setPrizeReel(id, input.checked));
+        onChange("input[data-hidden]", (id, input) => core.setPrizeHidden(id, input.checked));
+        onChange("input[data-chance]", (id, input) => core.setPrizeChance(id, input.value));
+        onChange("select[data-preset]", (id, input) => input.value && core.setPrizeChance(id, input.value));
         onChange("input[data-qty]", (id, input) => core.setItemQty(id, input.dataset.qty, input.value));
 
         // the big box makes a new prize, dropping onto a prize adds to its bundle

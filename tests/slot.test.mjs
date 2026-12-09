@@ -121,3 +121,69 @@ console.log("shared limit and omen tests passed");
     assert.equal(nextSpin(r.state, "a", { partySpins: 99 }).type, "paid");
 }
 console.log("party gauge test passed");
+
+// ---- jokers, wild cards and prizes on the reels ----
+import { JOKER, WILD, itemLines, resultKind, rollWild, wildLine } from "../scripts/features/dig/slot-rules.js";
+{
+    // one joker completes a pair; two jokers or a lone joker do nothing; three jokers are wild
+    assert.equal(matchReels(["coin", JOKER, "coin"]), "coins3");
+    assert.equal(matchReels([JOKER, "gem", "gem"]), "gems3");
+    assert.equal(matchReels(["coin", JOKER, "gem"]), "nothing");
+    assert.equal(matchReels([JOKER, JOKER, "coin"]), "nothing");
+    assert.equal(matchReels([JOKER, JOKER, JOKER]), "wild");
+    assert.equal(matchReels(["coin", "coin", "gem"]), "map", "a real gem is not a joker");
+
+    const prizes = [{ id: "A", chance: 1.5 }, { id: "B", chance: 0.5 }];
+    const extra = itemLines(prizes);
+    assert.equal(matchReels(["item:A", JOKER, "item:A"], extra), "item:A");
+    assert.equal(matchReels(["item:A", "item:A", "item:B"], extra), "nothing");
+    for (let i = 0; i < 3000; i++) for (const key of [...OUTCOMES.map((o) => o.key), "nothing", "item:A", "item:B"]) assert.equal(matchReels(reelsFor(key, rng, extra), extra), key, key);
+    let jokersWin = 0, jokersLose = 0;
+    for (let i = 0; i < 3000; i++) { jokersWin += reelsFor("coins3", rng).includes(JOKER); jokersLose += reelsFor("nothing", rng).includes(JOKER); }
+    assert.ok(jokersWin > 600 && jokersWin < 1300 && jokersLose > 300, `jokers show up: ${jokersWin} ${jokersLose}`);
+
+    // prize chances come out of "nothing", and are scaled back before "nothing" gets too small
+    const sum = (rows) => rows.reduce((s, o) => s + o.chance, 0);
+    assert.ok(Math.abs(sum(table(false, extra)) - 100) < 1e-9);
+    const greedy = itemLines([{ id: "X", chance: 10 }, { id: "Y", chance: 10 }, { id: "Z", chance: 10 }]);
+    assert.ok(table(false, greedy).find((o) => o.key === "nothing").chance >= 9.99);
+    assert.ok(table(true, extra).find((o) => o.key === "item:A").chance > extra[0].chance);
+
+    // winning a prize on the reels, as a normal and as a boosted spin
+    const open = { ...addTokens(emptySlot(), 100), open: true };
+    const reelPrizes = [{ id: "A", name: "Kit", img: "a.png", chance: 1.5 }];
+    const ask = (key, state = open) => {
+        const lines = itemLines(reelPrizes);
+        let before = 0;
+        for (const o of table(false, lines)) { if (o.key === key) break; before += o.chance; }
+        let first = true;
+        return spinSlot(state, { actorId: "a", reelPrizes, rng: () => (first ? ((first = false), (before + 0.01) / 100) : rng()) });
+    };
+    const won = ask("item:A");
+    assert.deepEqual([won.spin.outcome, won.spin.prize.item.id, won.spin.prize.tokens, won.spin.reels.filter((r) => r === "item:A" || r === JOKER).length], ["item:A", "A", 0, 3]);
+    assert.equal(resultKind(won.spin), "jackpot");
+    assert.equal(won.state.pool, 90);
+
+    // the crown jackpot draws only from prizes that are not on the reels
+    const crown = ask("jackpot", open);
+    assert.equal(crown.spin.prize.tokens, 300);
+
+    // wild card: every result applies, curses are capped by the pool and never come on boosted spins
+    for (const w of WILD) {
+        let first = true;
+        const s = { ...open, pool: 15 };
+        const idx = table(false).findIndex((o) => o.key === "wild");
+        const before = table(false).slice(0, idx).reduce((a, o) => a + o.chance, 0);
+        const r = spinSlot(s, { actorId: "a", rng: (() => { let n = 0; return () => (n++ === 0 ? (before + 0.1) / 100 : n === 2 ? (WILD.slice(0, WILD.indexOf(w)).reduce((a, x) => a + x.weight, 0) + 0.01) / WILD.reduce((a, x) => a + x.weight, 0) : rng()); })() });
+        assert.equal(r.spin.outcome, "wild");
+        assert.equal(r.spin.wild, w.key);
+        assert.deepEqual(r.spin.reels, [JOKER, JOKER, JOKER]);
+        assert.equal(r.state.pool, 5 + r.spin.prize.tokens - r.spin.prize.lost);
+        assert.ok(r.state.pool >= 0);
+        if (w.free) assert.equal(r.state.players.a.free, w.free);
+        if (w.key === "feast") assert.equal(r.state.players.a.free, 1);
+    }
+    for (let i = 0; i < 4000; i++) assert.ok(!rollWild(true, rng).lose);
+    assert.equal(wildLine("wildDoom").lose, 60);
+}
+console.log("joker, wild and reel prize tests passed");

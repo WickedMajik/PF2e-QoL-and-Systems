@@ -751,3 +751,8 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 @keyframes wm-shake { 25% { transform: translateX(-6px) rotate(-.6deg); } 75% { transform: translateX(6px) rotate(.6deg); } }
 @keyframes wm-lucky { from { filter: drop-shadow(0 0 8px #ffd24a); } to { filter: drop-shadow(0 0 26px #fff0a0) brightness(1.15); } }
 @media (prefers-reduced-motion: reduce) { .wm-fx { display: none; } .wm-slot.shake .wm-skull-wrap, .wm-slot.lucky .wm-skull { animation: none; } }
+.wm-prize-reel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 3px 0; }
+.pf2e-tweaks-slot .wm-prize-reel select { height: 26px; color: #f3dfb0; background: #1c1008; border: 1px solid #6e5020; }
+.pf2e-tweaks-slot .wm-prize-reel input[type="number"] { width: 64px; }
+.wm-legend li.prize { background: #3a2508; }
+.wm-legend li.joker { color: #d6a8ff; }

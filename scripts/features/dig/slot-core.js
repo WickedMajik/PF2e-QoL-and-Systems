@@ -4,8 +4,8 @@
  */
 import { MODULE_ID, t as rootT } from "../../config.js";
 import { coinsToGold } from "./loot.js";
-import { addToPrize, cleanQty, normalizePrize, prizeName, sourcesFor } from "./slot-prizes.js";
-import { SPIN_MS, addTokens, emptySlot, isArtifact, migrate, newDay, outcomeByKey, spinSlot } from "./slot-rules.js";
+import { MAX_REEL_PRIZES, addToPrize, cleanChance, cleanQty, crownPrizes, normalizePrize, prizeName, reelPrizes, sourcesFor } from "./slot-prizes.js";
+import { SPIN_MS, addTokens, emptySlot, isArtifact, migrate, newDay, outcomeByKey, spinSlot, wildLine } from "./slot-rules.js";
 
 const SOCKET = `module.${MODULE_ID}`;
 export const t = (key, data) => rootT(`Slot.${key}`, data);
@@ -40,6 +40,8 @@ export function registerSettings() {
 
 export const getState = () => migrate(setting("slotState"));
 /** The jackpot prizes, each one item or a bundle */
+/** Prizes on the reels, for every client: the legend and the eyes show their icons */
+export const reelPrizeList = () => reelPrizes(getPrizes());
 export const getPrizes = () => foundry.utils.deepClone(setting("slotItems") ?? []).map(normalizePrize);
 export const perDay = () => Math.max(0, Math.round(setting("slotSpinsPerDay")));
 /** The shared limit, or null when every character has their own */
@@ -138,9 +140,9 @@ async function spin(actorId, user) {
     const actor = game.actors.get(actorId);
     if (!actor || !partyMembers().some((a) => a.id === actorId) || !(user.isGM || actor.testUserPermission(user, "OWNER"))) return refuse(user, "NotAllowed");
     const prizes = getPrizes();
-    const items = prizes.map((p) => ({ id: p.id, name: prizeName(p), img: p.items[0]?.img }));
+    const items = crownPrizes(prizes).map((p) => ({ id: p.id, name: prizeName(p), img: p.items[0]?.img }));
     const result = spinSlot(getState(), {
-        actorId, name: actor.name, party: partyMembers().map((a) => a.id), busyUntil, items,
+        actorId, name: actor.name, party: partyMembers().map((a) => a.id), busyUntil, items, reelPrizes: reelPrizes(prizes),
         isGM: user.isGM, perDay: perDay(), partySpins: partySpins(), luckyEvery: luckyEvery(),
     });
     if (result.error) return refuse(user, result.error);
@@ -189,7 +191,7 @@ function chat(html) {
 
 /** Jackpots, lucky spins and Shared Feasts go to chat, after the eyes have stopped */
 function announce(result) {
-    if (!["jackpot", "feast"].includes(result.outcome) && result.type !== "lucky") return;
+    if (!["jackpot", "feast", "wild"].includes(result.outcome) && !result.outcome.startsWith("item:") && result.type !== "lucky") return;
     setTimeout(() => {
         const lucky = result.type === "lucky" ? `<p><em>${t("Chat.Lucky")}</em></p>` : "";
         chat(`${lucky}<p>${resultText(result, esc)}</p>`);
@@ -199,13 +201,15 @@ function announce(result) {
 export function resultText(result, clean = (s) => s) {
     const { prize, outcome } = result;
     const name = clean(result.name);
-    const title = t(`Outcome.${outcome}`);
+    const title = t(`Outcome.${result.wild ? "wild" : outcome}`);
+    const effect = result.wild ? wildLine(result.wild) : outcomeByKey(outcome);
+    const key = result.wild ?? outcome;
     if (prize.item) return t("Result.item", { name, item: clean(prize.item.name) });
     if (outcome === "jackpot") return t("Result.jackpot", { name, n: prize.tokens });
     if (prize.tokens > 0) return t(prize.doubled ? "Result.doubled" : "Result.gain", { name, title, n: prize.tokens });
     if (prize.free > 0) return t("Result.free", { name, title, n: prize.free });
-    if (outcomeByKey(outcome)?.lose) return t("Result.curse", { name, n: prize.lost });
-    if (["gaze", "feast", "omen"].includes(outcome)) return t(`Result.${outcome}`, { name });
+    if (effect?.lose) return t("Result.curse", { name, n: prize.lost });
+    if (["gaze", "feast", "omen"].includes(key)) return t(`Result.${key}`, { name });
     return t("Result.nothing", { name });
 }
 
@@ -238,6 +242,16 @@ export async function addItem(uuid, prizeId = null) {
 export const setPrizeOnce = (id, once) => editPrize(id, (p) => ({ ...p, once }));
 export const setPrizeTitle = (id, title) => editPrize(id, (p) => ({ ...p, title: String(title).trim().slice(0, 60) }));
 export const setItemQty = (id, itemId, qty) => editPrize(id, (p) => ({ ...p, items: p.items.map((i) => (i.id === itemId ? { ...i, qty: cleanQty(qty) } : i)) }));
+export const setPrizeHidden = (id, hidden) => editPrize(id, (p) => ({ ...p, hidden: !!hidden }));
+export const setPrizeChance = (id, chance) => editPrize(id, (p) => ({ ...p, chance: cleanChance(chance) }));
+/** Put a prize on the reels (limited to MAX_REEL_PRIZES) or take it off */
+export const setPrizeReel = (id, reel) => editPrizes((prizes) => {
+    if (reel && prizes.filter((p) => p.reel && p.id !== id).length >= MAX_REEL_PRIZES) {
+        ui.notifications.warn(t("Errors.MaxReels"));
+        return prizes;
+    }
+    return prizes.map((p) => (p.id === id ? { ...p, reel: !!reel } : p));
+});
 export const removePrize = (id) => editPrizes((prizes) => prizes.filter((p) => p.id !== id));
 
 /** Take one item out of a bundle; an empty prize goes away */

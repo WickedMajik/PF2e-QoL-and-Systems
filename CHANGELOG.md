@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.18.0 - Prizes on the reels and jokers
+
+- A jackpot prize or bundle can be put on the reels ("On the reels"): its icon becomes a symbol, and three of them win the whole prize. Up to 4 prizes; the GM sets a chance (Common 3%, Uncommon 1.5%, Rare 0.5%, Legendary 0.2%, or a custom number) and can hide it in the legend as a mystery prize. Chances come out of "nothing", boosted spins double them, "Remove once won" still applies.
+- The crown jackpot now draws only from prizes that are not on the reels (300 tokens if there are none).
+- Joker symbol: with a pair of the same symbol the joker completes the third. Three jokers are a Wild Card: a random result, good (tokens, free spins, Gaze, Omen, Shared Feast) or bad (lose tokens). Boosted spins never give a bad Wild Card.
+- Payout stays at about 111%.
+
 ## 0.17.0 - Jackpot amounts and bundles
 
 - Every jackpot item has an amount, for example 10 potions. Weapons, armor, shields and containers arrive as separate copies (up to 20), other items as one stack.

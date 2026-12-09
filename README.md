@@ -28,9 +28,9 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - A shared slot machine window (a three-eyed gold beast skull), opened with the **Skull** button in the Actors sidebar. The GM opens it to the players.
 - **Sell artifacts** from the party stash for tokens (1 token = 1 gp), kept in one party pool, and exchange tokens back into gold at any time.
 - A spin costs 10 tokens, one spin at a time, with a daily limit shared by the party or per character (**New day** button for the GM). Every spin fills a party gauge, and the 15th is free and boosted.
-- Nine symbols with winning lines for tokens, free spins, special effects, a curse and a jackpot, all listed under **Legend**.
+- Nine symbols plus a joker (completes a pair; three jokers are a random Wild Card) with winning lines for tokens, free spins, special effects, a curse and a jackpot, all listed under **Legend**.
 - Synthesized sounds and win, magic and curse effects; sound and volume are set per computer.
-- Jackpot prizes are set by the GM: single items with an amount, or named bundles of several items. The GM can also give or take tokens.
+- Jackpot prizes are set by the GM: single items with an amount, or named bundles of several items. A prize can also go on the reels, using its icon as a symbol (up to 4, with a chance and an optional hidden entry in the legend). The GM can also give or take tokens.
 
 ### Research
 - The PF2e remaster Research subsystem: topics, research checks and findings that unlock at research point thresholds. Open it from the **Research** button in the Actors sidebar.
