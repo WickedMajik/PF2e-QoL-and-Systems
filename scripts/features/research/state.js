@@ -26,6 +26,8 @@ export const RP_BY_DEGREE = [-1, 0, 1, 2];
 export const isUnlocked = (topic, threshold) => !!threshold.revealed || topic.rp >= threshold.rp;
 // A false discovery never takes the topic below the last threshold it has already reached
 export const rpFloor = (topic) => topic.thresholds.reduce((m, th) => (th.rp <= topic.rp ? Math.max(m, th.rp) : m), 0);
+// Findings stay unlocked: every threshold the RP has reached is marked revealed, so lowering RP later never hides it again
+export const lockIn = (topic) => { for (const th of topic.thresholds) if (topic.rp >= th.rp) th.revealed = true; };
 export const unlockedCount = (topic) => topic.thresholds.filter((t) => isUnlocked(topic, t)).length;
 
 const num = (v, min = 0, max = 1_000_000) => {
@@ -123,13 +125,16 @@ export function reduce(data, action, ctx) {
             if (!topic) return fail("NoTopic");
             const delta = num(action.delta, -1000, 1000);
             if (delta === null) return fail("BadValue");
+            lockIn(topic);
             topic.rp = Math.max(0, topic.rp + delta);
+            lockIn(topic);
             return { data: next };
         }
         case "rpReset": {
             if (!gm) return fail("NotGM");
             if (!topic) return fail("NoTopic");
             topic.rp = 0; topic.docRp = 0;
+            for (const th of topic.thresholds) th.revealed = false;
             for (const c of topic.checks) c.rp = 0;
             return { data: next };
         }
@@ -145,6 +150,7 @@ export function reduce(data, action, ctx) {
             if (!Number.isFinite(action.total)) return fail("BadValue");
             // The player's client only rolls the die; the DC may be secret, so the degree is worked out here unless the roll already had it
             const degree = Number.isInteger(action.degree) && action.degree >= 0 && action.degree <= 3 ? action.degree : degreeFor(action.total, option.dc, action.natural);
+            lockIn(topic);
             const before = unlockedCount(topic);
             const delta = RP_BY_DEGREE[degree];
             let gain = 0;
@@ -159,6 +165,7 @@ export function reduce(data, action, ctx) {
                 check.rp = Math.max(0, check.rp + gain);
                 topic.rp += gain;
             }
+            lockIn(topic);
             return { data: next, outcome: { degree, dc: option.dc, delta, gain, capped, exhausted: check.rp >= check.maxRp, total: topic.rp, newlyUnlocked: unlockedCount(topic) - before } };
         }
 
@@ -168,10 +175,12 @@ export function reduce(data, action, ctx) {
             if (!points) return fail("BadValue");
             const left = Math.max(0, topic.docMax - topic.docRp);
             if (left <= 0) return fail("DocCap");
+            lockIn(topic);
             const before = unlockedCount(topic);
             const gain = Math.min(points, left);
             topic.docRp += gain;
             topic.rp += gain;
+            lockIn(topic);
             return { data: next, outcome: { gain, wasted: points - gain, total: topic.rp, newlyUnlocked: unlockedCount(topic) - before } };
         }
 

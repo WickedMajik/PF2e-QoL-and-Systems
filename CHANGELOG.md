@@ -2,6 +2,11 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.19.2 - Research: unlocked findings are permanent
+
+- Once a topic's RP reaches a threshold, that finding is marked revealed and stays visible, even if RP later drops (GM's manual -1 or anything else). Topics already past thresholds are locked in the first time their RP changes.
+- Reset clears the revealed marks together with the RP. The GM can still untick "force reveal" on a single finding to hide it again.
+
 ## 0.19.1 - Research: critical failure keeps unlocked findings
 
 - A critical failure still removes 1 RP, but never below the highest threshold the topic has already reached, so findings the players have unlocked stay unlocked. At exactly a threshold, a critical failure removes nothing and the chat card says so.
