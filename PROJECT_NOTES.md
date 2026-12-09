@@ -14,7 +14,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Ask before building when a design choice changes the result; otherwise decide, build, and list what was guessed.
 
 ## Layout
-- `scripts/main.js`: FEATURES list (splitSlot, dig, research, resonator), each can be switched off in settings.
+- `scripts/main.js`: FEATURES list (splitSlot, dig, research, resonator, ingredients), each can be switched off in settings.
 - `scripts/config.js`: MODULE_ID and shared constants.
 - `scripts/features/split-slot.js` + `scripts/integrations/pf2e-hud.js`: Split Slot wizard feat on the character sheet, libWrapper with fallback, shown in PF2e HUD.
 - `scripts/features/dig/`: archaeology gacha shared window.
@@ -32,6 +32,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
   - `core.js` components are plain data `{id, cid, set, slot, rank}`, not items. The party's unused ones are in world setting `resonatorPool`; installed ones are in the device item flag `flags.pf2e-tweaks.resonator.slots`. All changes go through `request()`: the active GM client applies them (install/eject/give) so players need no permissions. `sync(actor)` rewrites the device rules/description, sets the device icon `DEVICE_IMG` (`assets/resonator.svg`, only replaces the old default icons) and keeps action items (flag `resonatorAction`) in step. `cleanup()` removes old test content.
   - `view.js` pure HTML builder, `app.js` ResonatorApp (drag and drop, selection), `index.js` settings, hooks, button strip at the top of the character sheet's Inventory tab.
   - Resonator look (0.12.0, "ancient arcane tech"): CSS block at the end of `styles/tweaks.css` (stone panels with notched corners, bronze faceplate, round ports with runic rings, glowing circuit lines via `:has(.wm-socket.filled)`).
+- `scripts/features/ingredients/` (0.20.0): `math.js` pure (batches, Earn Income to batches, tested by `tests/ingredients.test.mjs`); `core.js` pool (world setting `ingredientsPool`, only the active GM writes it, `request()` over the module socket with a reply for spend), mirror effect item per character with a `SpecialResource` (flag `ingredientsMirror`, two-way sync), Gather roll, action item (flag `gatherIngredients`, starts on its chat card), Craft tab strip. Paying: PF2e charges crafting via the chat card buttons (`pay-crafting-costs`, `lose-materials`) calling `actor.inventory.removeCoins`; a capture click listener arms a prototype patch of `removeCoins` that takes batches when the actor's flag `useIngredients` is on. Unverified in a real world: the special resource in the HUD extras tab, the Craft tab header placement.
 - `assets/resonator.svg`: device icon.
 - `lang/en.json`: `PF2E_TWEAKS.*`. `styles/tweaks.css`: all styling (proficiency colours: untrained #424242, trained #171f69, expert #3c005e, master #664400, legendary #5e0000).
 

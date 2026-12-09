@@ -20,6 +20,18 @@
       "ResonatorEnabled": {
         "Name": "Resonator: enable",
         "Hint": "The Resonator device (Lens, Regulator and Core slots) and its set abilities. Reload after changing."
+      },
+      "IngredientsEnabled": {
+        "Name": "Ingredients: enable",
+        "Hint": "Gather Ingredients and paying for crafting with ingredient batches. Reload after changing."
+      },
+      "IngredientsMultiplier": {
+        "Name": "Ingredients: batch multiplier",
+        "Hint": "Batches gathered = silver of Earn Income earned (rounded up) times this number."
+      },
+      "IngredientsMax": {
+        "Name": "Ingredients: maximum batches",
+        "Hint": "The most batches the party can hold."
       }
     },
     "SplitSlot": {
@@ -587,6 +599,26 @@
         "Legendary": "Legendary",
         "Custom": "Custom"
       }
+    },
+    "Ingredients": {
+      "Count": "Ingredient batches",
+      "CountTip": "The party's shared pool. 1 batch = 1 silver of crafting cost.",
+      "Use": "Use ingredients",
+      "UseTip": "Pay crafting costs in ingredient batches instead of coins (1 gp = 10 batches, rounded up).",
+      "Gather": "Gather Ingredients",
+      "GatherTip": "Earn Income check that adds batches to the party's pool.",
+      "GiveTip": "GM: give this character the Gather Ingredients action",
+      "PickSkill": "Skill to gather with:",
+      "Roll": "Roll",
+      "NoSkill": "This character has no trained skill to gather with.",
+      "NoGM": "No GM is online to update the ingredient pool.",
+      "Gathered": "{name} gathers {n} ingredient batches (party pool: {pool}).",
+      "Paid": "{name} pays {n} ingredient batches (party pool: {pool}).",
+      "NotEnough": "Not enough ingredient batches: {cost} needed, the party has {pool}.",
+      "Resource": "Ingredient batches",
+      "ResourceHint": "The party's shared ingredient pool. Changing this number changes it for everyone.",
+      "HasAction": "This character already has the Gather Ingredients action.",
+      "ActionText": "You spend time foraging, scavenging or buying scraps for crafting. Roll a skill check against the DC for your level as for Earn Income; the income you would earn becomes ingredient batches for the party instead of coins. The GM decides how much time it takes, as for Earn Income."
     }
   }
 }

@@ -2,6 +2,14 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.20.0 - Ingredients
+
+- New crafting system. The party shares one pool of ingredient batches (1 batch = 1 silver). It shows in the Craft tab, and as an "Ingredient batches" special resource on every character (sheet resources and PF2e HUD); editing it there changes the pool for everyone.
+- Gather Ingredients: an Earn Income check at the character's level (any trained skill, crafting listed first). Batches gained = earned silver (rounded up) x the multiplier setting (default 2). Failure earns the level 0 amount, critical success uses level + 1. No time limits are enforced; the GM controls that, as for Earn Income.
+- Start it from the Gather Ingredients button in the Craft tab, or give a character the Gather Ingredients action (the + button beside it, GM only) and use it from the sheet.
+- "Use ingredients" checkbox beside Free Crafting: when on, the Craft chat card's pay buttons take the cost in batches (1 gp = 10 batches, rounded up) instead of coins, for any item. Not enough batches means nothing is paid. Off by default.
+- Settings: enable switch, batch multiplier, maximum batches.
+
 ## 0.19.2 - Research: unlocked findings are permanent
 
 - Once a topic's RP reaches a threshold, that finding is marked revealed and stays visible, even if RP later drops (GM's manual -1 or anything else). Topics already past thresholds are locked in the first time their RP changes.
