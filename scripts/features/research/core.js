@@ -116,7 +116,7 @@ async function announceRoll(data, action, o) {
     const topic = data.topics[action.topicId];
     const check = topic?.checks.find((c) => c.id === action.checkId);
     const actor = game.actors.get(action.actorId);
-    const effect = o.delta > 0 ? (o.gain > 0 ? t("Chat.Gain", { n: o.gain }) : t("Chat.Exhausted")) : o.delta < 0 ? t("Chat.Lose") : t("Chat.Nothing");
+    const effect = o.delta > 0 ? (o.gain > 0 ? t("Chat.Gain", { n: o.gain }) : t("Chat.Exhausted")) : o.delta < 0 ? (o.gain < 0 ? t("Chat.Lose") : t("Chat.LoseSafe")) : t("Chat.Nothing");
     const lines = [`<p><b>${esc(actor?.name)}</b> ${t("Chat.Researched")} <b>${esc(topic.name)}</b> (${esc(check?.label)}): ${t(`Degree.${o.degree}`)}. ${effect}</p>`];
     if (o.capped && o.gain > 0) lines.push(`<p><em>${t("Chat.Exhausted")}</em></p>`);
     if (o.newlyUnlocked > 0) lines.push(`<p class="pf2e-tweaks-unlock"><i class="fa-solid fa-unlock"></i> <b>${t("Chat.Unlocked")}</b></p>`);

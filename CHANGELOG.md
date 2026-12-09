@@ -2,6 +2,11 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.19.1 - Research: critical failure keeps unlocked findings
+
+- A critical failure still removes 1 RP, but never below the highest threshold the topic has already reached, so findings the players have unlocked stay unlocked. At exactly a threshold, a critical failure removes nothing and the chat card says so.
+- The GM's manual -1 RP button is unchanged.
+
 ## 0.19.0 - Research: tome and documents look
 
 - The Research window now looks like a book: a leather cover with the topics as ribbon bookmarks (numbered, the open one pulled out), and two parchment pages with a spine between them.

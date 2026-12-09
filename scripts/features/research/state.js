@@ -24,6 +24,8 @@ export const emptyTopic = (name = "New topic") => ({
 export const RP_BY_DEGREE = [-1, 0, 1, 2];
 
 export const isUnlocked = (topic, threshold) => !!threshold.revealed || topic.rp >= threshold.rp;
+// A false discovery never takes the topic below the last threshold it has already reached
+export const rpFloor = (topic) => topic.thresholds.reduce((m, th) => (th.rp <= topic.rp ? Math.max(m, th.rp) : m), 0);
 export const unlockedCount = (topic) => topic.thresholds.filter((t) => isUnlocked(topic, t)).length;
 
 const num = (v, min = 0, max = 1_000_000) => {
@@ -153,7 +155,7 @@ export function reduce(data, action, ctx) {
                 check.rp += gain;
                 topic.rp += gain;
             } else if (delta < 0) {
-                gain = -Math.min(1, topic.rp) || 0;
+                gain = -Math.max(0, Math.min(1, topic.rp - rpFloor(topic))) || 0;
                 check.rp = Math.max(0, check.rp + gain);
                 topic.rp += gain;
             }

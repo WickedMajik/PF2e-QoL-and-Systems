@@ -355,6 +355,7 @@
         "Researched": "researched",
         "Gain": "+{n} RP",
         "Lose": "False discovery: -1 RP",
+        "LoseSafe": "False discovery, but the findings already unlocked hold. No RP lost.",
         "Nothing": "No progress.",
         "Exhausted": "This avenue has nothing more to give.",
         "Unlocked": "New information unlocked!",
