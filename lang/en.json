@@ -32,6 +32,10 @@
       "IngredientsMax": {
         "Name": "Ingredients: maximum batches",
         "Hint": "The most batches the party can hold."
+      },
+      "BattleEnabled": {
+        "Name": "Battle Effects: enable",
+        "Hint": "Environmental and room effects that act during an encounter. Reload after changing."
       }
     },
     "SplitSlot": {
@@ -620,6 +624,161 @@
       "ResourceHint": "The party's shared ingredient pool. Changing this number changes it for everyone.",
       "HasAction": "This character already has the Gather Ingredients action.",
       "ActionText": "You spend time foraging, scavenging or buying scraps for crafting. Roll a skill check against the DC for your level as for Earn Income; the income you would earn becomes ingredient batches for the party instead of coins. The GM decides how much time it takes, as for Earn Income."
+    },
+    "Battle": {
+      "Title": "Battle Effects",
+      "Manage": "Manage effects",
+      "NoneActive": "No effects are active.",
+      "Activate": "Activate",
+      "Edit": "Edit",
+      "CopyEdit": "Copy and edit",
+      "Mine": "My effects",
+      "Presets": "Presets",
+      "New": "New effect",
+      "NewName": "New effect",
+      "CopyName": "{name} (copy)",
+      "NoCustom": "None yet.",
+      "Active": "Active now",
+      "ActiveHint": "Nothing is active. Press Activate on an effect.",
+      "TriggerNow": "Trigger now",
+      "End": "End",
+      "EndAll": "End all",
+      "Refill": "Reset {label}",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "Delete": "Delete",
+      "DeleteConfirm": "Delete this effect from your library?",
+      "Starts": "{name} takes effect.",
+      "Ends": "{name} ends.",
+      "EffectName": "Battle Effect: {name}",
+      "ChooseTargets": "Which creatures are affected?",
+      "NeedEncounter": "Add creatures to an encounter first.",
+      "NoTargets": "No creatures to affect. Start an encounter or select tokens.",
+      "ActiveGMOnly": "Only the active GM can do this.",
+      "NoGM": "A GM must be connected.",
+      "NoSave": "{name} has no such save.",
+      "BadRules": "{name}: the extra rule elements were rejected.",
+      "BadJson": "The extra rule elements are not valid JSON (each needs a \"key\").",
+      "Waiting": "waiting",
+      "RollCheck": "Roll {check}",
+      "Apply": "Apply",
+      "ApplyAll": "Apply all",
+      "RollNpcs": "Roll all NPCs",
+      "ResetRow": "Redo this creature (does not undo applied damage)",
+      "Left": "{n} left",
+      "RoundsLeft": "{n} rounds left",
+      "Healed": "{n} healed",
+      "NoEffect": "no effect",
+      "Persistent": "persistent",
+      "EveryN": "{when}, every {n} rounds",
+      "RandomN": "{n} random",
+      "ExtraRules": "extra rules",
+      "EffectRow": "Effect",
+      "AvoidLegend": "Way to avoid it (optional)",
+      "BonusLegend": "Bonuses and penalties",
+      "Field": {
+        "name": "Name",
+        "img": "Icon",
+        "description": "Description (players see this)",
+        "kind": "Type",
+        "visibility": "Players see",
+        "target": "Affects",
+        "duration": "Lasts rounds (0 = until ended)",
+        "when": "Happens",
+        "every": "Every N rounds",
+        "random": "Random creatures (0 = all)",
+        "check": "Check",
+        "dc": "DC (0 = party level)",
+        "damage": "Damage or healing (auto = scales)",
+        "damageType": "Type",
+        "mult": "Damage",
+        "conditions": "Conditions",
+        "persistent": "Persistent",
+        "avoidLabel": "Button text",
+        "avoidRounds": "Max uses (0 = no limit)",
+        "avoidCon": "Add Con modifier",
+        "rules": "Extra rule elements (advanced, JSON)"
+      },
+      "Kind": {
+        "trigger": "Triggered (hurts or heals)",
+        "passive": "Constant bonus or penalty"
+      },
+      "Visibility": {
+        "hidden": "Hidden",
+        "brief": "Name and description",
+        "full": "Full rules"
+      },
+      "Target": {
+        "all": "Everyone",
+        "pcs": "Party",
+        "enemies": "Enemies",
+        "choose": "Chosen creatures"
+      },
+      "When": {
+        "turnStart": "Start of each turn",
+        "turnEnd": "End of each turn",
+        "roundStart": "Start of the round",
+        "manual": "Only when the GM triggers it"
+      },
+      "Check": {
+        "none": "No check",
+        "fortitude": "Fortitude",
+        "reflex": "Reflex",
+        "will": "Will",
+        "flat": "Flat check"
+      },
+      "Degree": {
+        "criticalSuccess": "Critical success",
+        "success": "Success",
+        "failure": "Failure",
+        "criticalFailure": "Critical failure"
+      },
+      "Mult": {
+        "0": "none",
+        "0_5": "half",
+        "1": "full",
+        "2": "double"
+      },
+      "Damage": {
+        "acid": "acid",
+        "bleed": "bleed",
+        "bludgeoning": "bludgeoning",
+        "cold": "cold",
+        "electricity": "electricity",
+        "fire": "fire",
+        "force": "force",
+        "mental": "mental",
+        "piercing": "piercing",
+        "poison": "poison",
+        "slashing": "slashing",
+        "sonic": "sonic",
+        "spirit": "spirit",
+        "vitality": "vitality",
+        "void": "void",
+        "healing": "healing"
+      },
+      "BonusType": {
+        "status": "status",
+        "circumstance": "circumstance",
+        "item": "item",
+        "untyped": "untyped"
+      },
+      "Selector": {
+        "attack-roll": "attack rolls",
+        "strike-attack-roll": "Strike attacks",
+        "spell-attack-roll": "spell attacks",
+        "spell-dc": "spell DC",
+        "class-dc": "class DC",
+        "ac": "AC",
+        "saving-throw": "all saves",
+        "fortitude": "Fortitude",
+        "reflex": "Reflex",
+        "will": "Will",
+        "perception": "Perception",
+        "skill-check": "skill checks",
+        "damage": "damage",
+        "all-speeds": "Speeds (ft)"
+      }
     }
   }
 }

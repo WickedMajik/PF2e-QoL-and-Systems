@@ -866,3 +866,79 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-ingredients .wm-ing-use { display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; cursor: pointer; margin: 0; }
 .wm-ingredients .wm-ing-use input { margin: 0; flex: none; }
 .wm-ingredients button { width: auto; height: auto; line-height: 1.5; padding: 0 0.6em; margin: 0; white-space: nowrap; flex: none; }
+
+/* ================= Battle Effects ================= */
+#pf2e-tweaks-battle-hud { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 70; pointer-events: all; font-family: var(--font-primary, sans-serif); color: #f1e6d0; }
+#pf2e-tweaks-battle-hud button { width: auto; min-height: 0; height: auto; background: #241a14; color: #f1e6d0; border: 1px solid #b8863b; border-radius: 6px; padding: 4px 10px; line-height: 1.4; cursor: pointer; }
+#pf2e-tweaks-battle-hud button:hover { background: #3a2a1e; }
+#pf2e-tweaks-battle-hud .wm-be-toggle { display: block; margin: 0 auto; box-shadow: 0 2px 8px #0008; }
+#pf2e-tweaks-battle-hud .wm-be-toggle b { background: #9c2f22; border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+.wm-be-grip { cursor: move; opacity: .6; padding: 0 4px; }
+#pf2e-tweaks-battle-hud .wm-be-pop { margin-top: 4px; width: 360px; max-height: 60vh; overflow-y: auto; background: #1b140f; border: 1px solid #b8863b; border-radius: 8px; padding: 8px; box-shadow: 0 4px 16px #000a; }
+.wm-be-pop ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.wm-be-pop li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid #b8863b44; margin: 0; }
+.wm-be-pop li > div { flex: 1; }
+.wm-be-pop li img { width: 32px; height: 32px; border: 0; background: #0006; border-radius: 4px; }
+.wm-be-pop p { margin: 2px 0 0; font-size: 12px; }
+.wm-be-pop .wm-be-rules { color: #d8bd86; }
+.wm-be-pop .wm-be-secret { color: #e07a6a; }
+
+.wm-be-card header { display: flex; gap: 6px; align-items: center; border-bottom: 2px solid #7a561a; padding-bottom: 3px; }
+.wm-be-card header img { width: 30px; height: 30px; border: 0; background: #3a2a1e; border-radius: 4px; }
+.wm-be-card header h3 { margin: 0; border: 0; }
+.wm-be-card p { margin: 4px 0; }
+.wm-be-card .wm-be-rules { font-size: 11px; opacity: .8; }
+.wm-be-card .wm-be-damage { font-size: 14px; text-align: center; padding: 2px; background: #00000012; border-radius: 4px; }
+.wm-be-card ul { list-style: none; margin: 4px 0; padding: 0; }
+.wm-be-card li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 4px 0; border-bottom: 1px solid #0002; margin: 0; }
+.wm-be-who { display: flex; align-items: center; gap: 5px; flex: 1; font-weight: bold; }
+.wm-be-who img { width: 24px; height: 24px; border: 0; }
+.wm-be-state { font-size: 12px; }
+.wm-be-wait { opacity: .55; font-style: italic; }
+.wm-be-avoided { color: #1f6f9c; font-weight: bold; }
+.wm-be-degree { font-weight: bold; } .wm-be-degree.criticalSuccess { color: #17699c; } .wm-be-degree.success { color: #2e7d4f; }
+.wm-be-degree.failure { color: #b0621a; } .wm-be-degree.criticalFailure { color: #a82a20; }
+.wm-be-applied { display: inline-block; }
+.wm-be-applied::before { content: "→ "; }
+.wm-be-card .wm-be-buttons { display: flex; gap: 4px; width: 100%; }
+.wm-be-card button { min-height: 24px; height: auto; line-height: 1.3; font-size: 12px; flex: 1; }
+.wm-be-card button.wm-be-reset { flex: 0 0 28px; }
+.wm-be-card footer { display: flex; gap: 4px; }
+
+.pf2e-tweaks-battle .window-content { padding: 0; overflow: hidden; }
+.wm-be-window { display: grid; grid-template-columns: 300px 1fr; height: 100%; min-height: 0; }
+.wm-be-window section { overflow-y: auto; padding: 8px; min-height: 0; }
+.wm-be-library { border-right: 1px solid #b8863b66; }
+.wm-be-window h4 { margin: 8px 0 4px; border-bottom: 1px solid #b8863b; text-transform: uppercase; letter-spacing: .05em; }
+.wm-be-window ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.wm-be-library li { display: flex; align-items: center; gap: 6px; padding: 2px; margin: 0; border-radius: 4px; }
+.wm-be-library li.selected { background: #b8863b33; }
+.wm-be-library li img { width: 28px; height: 28px; border: 0; background: #3a2a1e; border-radius: 4px; }
+.wm-be-library li span { flex: 1; }
+.wm-be-window button { width: auto; height: auto; min-height: 26px; line-height: 1.3; padding: 2px 8px; }
+.wm-be-library li button { flex: 0 0 auto; font-size: 12px; }
+.wm-be-empty { opacity: .6; font-style: italic; }
+.wm-be-active li { border: 1px solid #b8863b66; border-radius: 6px; padding: 6px; margin-bottom: 6px; }
+.wm-be-active header { display: flex; align-items: center; gap: 6px; }
+.wm-be-active header img { width: 28px; height: 28px; border: 0; background: #3a2a1e; border-radius: 4px; }
+.wm-be-active header b { flex: 1; }
+.wm-be-active p { margin: 4px 0; font-size: 12px; }
+.wm-be-window .wm-be-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.wm-be-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.wm-be-editor label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.wm-be-editor label.wide { grid-column: 1 / -1; }
+.wm-be-editor label input[type=checkbox] { align-self: flex-start; }
+.wm-be-editor textarea { resize: vertical; width: 100%; }
+.wm-be-pick { display: flex; gap: 4px; } .wm-be-pick input { flex: 1; }
+.wm-be-editor table { margin: 8px 0; table-layout: fixed; }
+.wm-be-editor table th:nth-child(2) { width: 20%; } .wm-be-editor table th:first-child { width: 22%; text-align: left; } .wm-be-editor table td, .wm-be-editor table thead th { padding: 2px; }
+.wm-be-editor td input, .wm-be-editor td select { width: 100%; }
+.wm-be-editor fieldset { margin: 6px 0; padding: 6px 8px; }
+.wm-be-bonus { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+.wm-be-editor[data-kind=passive] .trigger { display: none; }
+.wm-be-editor[data-kind=trigger] .passive { display: none; }
+.wm-be-editor[data-check=none] .checked { display: none; }
+.wm-be-editor[data-check=none] tr[data-degree]:not([data-degree=failure]) { display: none; }
+.wm-be-editor[data-check=none] td:nth-child(2) { visibility: hidden; }
+.wm-be-editor .wm-be-ename, .wm-be-editor[data-check=none] .wm-be-dname { display: none; }
+.wm-be-editor[data-check=none] .wm-be-ename { display: inline; }

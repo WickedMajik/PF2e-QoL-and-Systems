@@ -2,6 +2,15 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.21.0 - Battle Effects
+
+- New feature: environmental and room effects that act during a whole encounter, such as poison gas, a collapsing ceiling or a ley line.
+- GM window (**Battle Effects** button in the Actors sidebar or in the list at the top of the screen): 9 presets, your own effects, activate, trigger now, end.
+- Triggered effects happen at turn start, turn end, round start or on demand and post a chat card. Players roll their own check; the GM presses **Apply** for damage, healing, persistent damage and conditions.
+- Optional way to avoid an effect, such as **Hold breath** with a limited number of uses (5 + Con modifier).
+- Constant effects give every affected creature a PF2e effect with bonuses or penalties, removed when the effect or the encounter ends.
+- A button at the top of the screen lists what is active. Per effect the GM chooses what players see: hidden, name and description, or full rules.
+
 ## 0.20.2 - Ingredients: count updates at once
 
 - The batch count in open Craft tabs now updates in place the moment the pool changes, instead of waiting for the sheet to be reopened.

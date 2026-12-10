@@ -45,8 +45,17 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Components are found in digs and go to the party list; install by button or drag and drop. Slots change only during daily preparations (the GM can always unlock). Installed components stay listed, marked with the character who has them equipped.
 - Arcane-technology look with its own icon.
 
+### Battle Effects
+- Environmental and room effects that last for a whole encounter. The GM opens the window from the **Battle Effects** button in the Actors sidebar.
+- Presets (Poison Gas, Collapsing Ceiling, Freezing Wind, Spreading Flames, Slick Ice, Dreadful Presence, Healing, Arcane Ley Line, Sacred Ground) and a builder for your own.
+- Triggered effects (turn start or end, round start, every N rounds, or on demand) post a chat card: players roll their checks, the GM applies damage, healing and conditions. Effects can offer a way out such as **Hold breath**.
+- Constant effects put bonuses or penalties on the affected creatures until they end.
+- Affects everyone, the party, enemies, chosen creatures or a random few. DC and damage can follow the party level.
+- A movable button at the top of the screen shows active effects; each one is hidden, shown as name and description, or shown in full.
+- Macro: `game.modules.get("pf2e-tweaks").api.battle.open()`
+
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator, Ingredients) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
+Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
 
 ### Ingredients
 - The party shares a pool of ingredient batches (1 batch = 1 silver), shown in the Craft tab.
