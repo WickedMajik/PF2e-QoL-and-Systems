@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.25.1 - Skull no longer jumps during a spin
+
+- The character row above the skull grew by one line while a spin was running ("spinning…"), which pushed the skull down a little. The row now keeps a fixed height.
+
 ## 0.25.0 - Pull a horn to spin
 
 - The lever is gone. Drag either horn of the skull down to start a spin; let go early and the horn springs back. Both horns swing down for everyone when a spin starts. The Spin button still works.

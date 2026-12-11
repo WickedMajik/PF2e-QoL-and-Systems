@@ -669,7 +669,7 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-slot { padding: 10px; }
 .wm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .pf2e-tweaks-slot .wm-chip { flex: 1 1 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 8px; border: 1px solid #6e5020; border-radius: 6px; background: #24150b; }
-.wm-chip span { font-size: 11px; opacity: .75; }
+.wm-chip span { font-size: 11px; opacity: .75; min-height: 14px; line-height: 14px; }
 .pf2e-tweaks-slot .wm-chip.selected { border-color: #ffd24a; background: #4a2f0c; }
 .pf2e-tweaks-slot .wm-chip.spinning { box-shadow: 0 0 12px #ffb52e; }
 .wm-chip.none { opacity: .55; }
