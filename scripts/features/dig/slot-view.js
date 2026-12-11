@@ -1,11 +1,11 @@
 /** Pure HTML and SVG of the Gilded Skull window. No Foundry globals: everything comes in `v`. */
 import { CHANCE_PRESETS } from "./slot-prizes.js";
-import { ANY, JOKER, OUTCOMES, SPIN_COST, SYMBOLS, nextSpin, playerOf, resultKind, spinsLeft, spinsToLucky } from "./slot-rules.js";
+import { ANY, JOKER, LEAD_MS, OUTCOMES, REEL_STOPS, SPIN_COST, SPIN_MS, SYMBOLS, nextSpin, playerOf, resultKind, spinsLeft, spinsToLucky } from "./slot-rules.js";
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STEP = 96; // distance between symbols on a reel
-const REEL = [14, 19, 24]; // symbols that pass by in each eye
-export const REEL_MS = [1700, 2300, 2900];
+const REEL = [20, 28, 36]; // symbols that pass by in each eye
+export const REEL_MS = REEL_STOPS;
 
 const SYMBOL_SVG = {
     coin: '<circle r="25" fill="url(#wmsk-g)" stroke="#fff1b0" stroke-width="2"/><circle r="17" fill="none" stroke="#7a5310" stroke-width="2"/><path d="M0-11L8 0 0 11-8 0Z" fill="#7a5310"/>',
@@ -29,7 +29,7 @@ function eye(i, x, final, turning, elapsed, images, keys) {
     const y = 272;
     const count = turning ? REEL[i] : 1;
     const strip = Array.from({ length: count + 1 }, (_, n) => symbol(n === 0 ? final : keys[(n + i) % keys.length], x, y - n * STEP, images)).join("");
-    const style = turning ? ` style="--from:${count * STEP}px;animation-duration:${REEL_MS[i]}ms;animation-delay:${-Math.round(elapsed)}ms"` : "";
+    const style = turning ? ` style="--from:${count * STEP}px;animation-duration:${REEL_MS[i] - LEAD_MS}ms;animation-delay:${Math.round(LEAD_MS - elapsed)}ms"` : "";
     return `<circle cx="${x}" cy="${y}" r="61" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/>
 <circle cx="${x}" cy="${y}" r="54" fill="none" stroke="#fbe59a" stroke-width="2" stroke-dasharray="3 9"/>
 <circle class="wm-socket-ring" cx="${x}" cy="${y}" r="46" fill="url(#wmsk-socket)" stroke="#2a1a02" stroke-width="5"/>
@@ -61,6 +61,16 @@ function skull(reels, turning, elapsed, images, filler) {
 <path d="M290 378C288 405 272 428 258 430C262 448 292 440 296 405ZM310 378C312 405 328 428 342 430C338 448 308 440 304 405Z" fill="#241402"/><path d="M236 458C239.3 486.0 250.8 502.8 253 514C257.4 497.2 255.8 480.4 258 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M342 458C345.3 486.0 344.8 502.8 347 514C351.4 497.2 361.8 480.4 364 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M261 468C263.7 480.0 268.2 487.2 270 492C273.6 484.8 277.2 477.6 279 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M281 468C283.7 478.0 288.2 484.0 290 488C293.6 482.0 297.2 476.0 299 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M301 468C303.7 478.0 308.2 484.0 310 488C313.6 482.0 317.2 476.0 319 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M321 468C323.7 480.0 328.2 487.2 330 492C333.6 484.8 337.2 477.6 339 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/>
 ${eye(0, 168, reels[0], turning, elapsed, images, filler)}${eye(1, 300, reels[1], turning, elapsed, images, filler)}${eye(2, 432, reels[2], turning, elapsed, images, filler)}
 </svg>`;
+}
+
+/** The beast-bone lever beside the skull: pulled down while the eyes wait, then it springs back */
+function lever(turning, elapsed, can, label) {
+    const style = turning ? ` style="animation-delay:${-Math.round(elapsed)}ms"` : "";
+    return `<button type="button" class="wm-lever${turning ? " pulled" : ""}" data-action="slotSpin" aria-label="${esc(label)}"${can ? "" : " disabled"}>
+<svg viewBox="0 0 90 260"><defs><linearGradient id="wmlv-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5d0e"/><stop offset=".5" stop-color="#ffe99a"/><stop offset="1" stop-color="#8a5d0e"/></linearGradient></defs>
+<rect x="8" y="120" width="40" height="100" rx="12" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/><rect x="18" y="138" width="20" height="64" rx="8" fill="#1c0d04"/>
+<g class="wm-lever-arm"${style}><rect x="24" y="30" width="8" height="100" rx="4" fill="url(#wmlv-g)" stroke="#4d3305" stroke-width="2"/><circle cx="28" cy="26" r="20" fill="url(#wmsk-g)" stroke="#4d3305" stroke-width="3"/><circle cx="21" cy="19" r="6" fill="#fff3c4" opacity=".7"/></g>
+<circle cx="28" cy="130" r="11" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/></svg></button>`;
 }
 
 /** A symbol as a small tile for the legend */
@@ -162,11 +172,13 @@ export function renderSlotHtml(v) {
 
     const me = v.players.find((p) => p.id === v.selected);
     let controls = "";
+    let canSpin = false;
     if (me) {
         const data = playerOf(shown, me.id);
         const next = nextSpin(shown, me.id, rules);
         const label = next.type === "lucky" ? t("LuckySpin") : next.type === "free" ? t("FreeSpin") : t("Spin", { cost: SPIN_COST });
         const can = !turning && !next.error && (state.open || v.isGM);
+        canSpin = can;
         const effects = [data.gaze ? t("Gaze") : "", data.omen ? t("Omen") : ""].filter(Boolean).map((e) => `<em>${esc(e)}</em>`).join("");
         const left = spinsToLucky(shown, v.luckyEvery);
         const filled = v.luckyEvery > 0 ? (shown.gauge ?? 0) % v.luckyEvery : 0;
@@ -210,10 +222,10 @@ export function renderSlotHtml(v) {
         <div class="wm-panel-body">${v.panel === "shop" ? shop(v, pool) : legend(t, v.reelPrizes ?? [], images)}</div></div>` : "";
 
     const kind = !turning && spin ? resultKind(spin) : "";
-    const burst = v.fx && kind ? effects(kind, Math.max(0, v.elapsed - 3000)) : "";
+    const burst = v.fx && kind ? effects(kind, Math.max(0, v.elapsed - SPIN_MS)) : "";
     const shake = burst && (kind === "jackpot" || kind === "curse" || kind === "big") ? " shake" : "";
 
     return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}${shake}"><div class="wm-chips">${chips}</div>
-        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed, images, filler)}</div>
+        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed, images, filler)}${lever(turning, v.elapsed, canSpin, t("Lever"))}</div>
         <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${burst}${overlay}</div>`;
 }

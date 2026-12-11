@@ -2,6 +2,11 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.24.0 - Skull lever and slower reels
+
+- A gold lever beside the skull starts a spin, the same as the Spin button. It is pulled down and springs back, and is greyed out when you cannot spin.
+- Longer build-up: the lever pull and a short pause come first, then the eyes turn and stop one by one, about 1.4 seconds apart (the spin now lasts about 6.2 seconds instead of 3). Sounds follow the same timing.
+
 ## 0.23.0 - Battle Effects: custom triggers
 
 - The "GM triggers it" option is now **Custom**: write what sets the effect off in your own words (for example "When someone touches the altar"). The text appears in the effect's rules, on its card and in the active list, and you fire it with **Trigger now** or **Trigger on…** when it happens.

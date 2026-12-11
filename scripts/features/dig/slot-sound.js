@@ -2,8 +2,10 @@
  * Sounds of the Gilded Skull, synthesized with WebAudio (no audio files). No Foundry globals:
  * `playSpin` schedules a whole spin on any (also offline) AudioContext.
  */
-const STOPS = [1.7, 2.3, 2.9]; // when each eye stops, matching the reel animation
-const END = 3.0;
+import { LEAD_MS, REEL_STOPS, SPIN_MS } from "./slot-rules.js";
+const STOPS = REEL_STOPS.map((ms) => ms / 1000); // when each eye stops, matching the reel animation
+const LEAD = LEAD_MS / 1000;
+const END = SPIN_MS / 1000;
 
 function tone(ctx, out, at, { freq, to = freq, dur, gain = 0.3, type = "sine", attack = 0.005 }) {
     const osc = ctx.createOscillator();
@@ -84,13 +86,17 @@ export const RESULT_SOUNDS = Object.keys(RESULTS);
 
 /** Jaw clack, turning eyes, three stops and the result */
 export function playSpin(ctx, out, { result = "nothing", boosted = false } = {}, at = ctx.currentTime + 0.03) {
-    noise(ctx, out, at, { dur: 0.12, gain: 0.5, freq: 300, type: "lowpass" }); // the jaw
-    tone(ctx, out, at, { freq: 70, to: 45, dur: 2.9, gain: 0.12, type: "sawtooth", attack: 0.3 }); // the beast growls
-    if (boosted) [523, 784, 1047, 1568].forEach((f, i) => bell(ctx, out, at + i * 0.12, f, 0.1, 1));
-    let tick = 0.06;
+    // the lever: ratchet down, a clunk, and a rising hum while the eyes wait
+    for (let i = 0; i < 6; i++) noise(ctx, out, at + i * 0.045, { dur: 0.02, gain: 0.25, freq: 1800 + i * 150, q: 6 });
+    tone(ctx, out, at + 0.3, { freq: 110, to: 60, dur: 0.18, gain: 0.5 });
+    noise(ctx, out, at + 0.3, { dur: 0.12, gain: 0.5, freq: 300, type: "lowpass" }); // the jaw
+    tone(ctx, out, at + 0.1, { freq: 90, to: 260, dur: LEAD, gain: 0.1, type: "triangle", attack: 0.4 });
+    tone(ctx, out, at + LEAD, { freq: 70, to: 45, dur: STOPS[2] - LEAD, gain: 0.12, type: "sawtooth", attack: 0.3 }); // the beast growls
+    if (boosted) [523, 784, 1047, 1568].forEach((f, i) => bell(ctx, out, at + 0.2 + i * 0.15, f, 0.1, 1));
+    let tick = LEAD + 0.06;
     while (tick < STOPS[2]) { // clicks slow down as the eyes do
         noise(ctx, out, at + tick, { dur: 0.025, gain: 0.22, freq: 2400, q: 5 });
-        tick += 0.055 + (tick / STOPS[2]) ** 2 * 0.17;
+        tick += 0.055 + ((tick - LEAD) / (STOPS[2] - LEAD)) ** 2 * 0.2;
     }
     for (const stop of STOPS) {
         tone(ctx, out, at + stop, { freq: 190, to: 80, dur: 0.16, gain: 0.45 });

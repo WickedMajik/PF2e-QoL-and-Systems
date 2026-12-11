@@ -602,7 +602,8 @@
         "Rare": "Rare",
         "Legendary": "Legendary",
         "Custom": "Custom"
-      }
+      },
+      "Lever": "Pull the lever"
     },
     "Ingredients": {
       "Count": "Ingredient batches",

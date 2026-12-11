@@ -3,7 +3,9 @@
  * Tokens are one pool shared by the party and 1 token is 1 gp. The lucky gauge is the party's, the daily limit is shared or per character; effects belong to each character.
  */
 
-export const SPIN_MS = 3000; // how long the eyes turn; nobody else can spin until then
+export const LEAD_MS = 800; // the lever is pulled and the eyes wait, then they start to turn
+export const REEL_STOPS = [3400, 4800, 6200]; // when each eye stops, one by one
+export const SPIN_MS = REEL_STOPS[2]; // how long the spin lasts; nobody else can spin until then
 export const SPIN_COST = 10;
 export const SYMBOLS = ["coin", "bone", "fang", "gem", "crown", "hourglass", "eye", "flame", "skull"];
 export const ANY = "?";
