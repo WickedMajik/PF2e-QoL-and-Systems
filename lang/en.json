@@ -704,7 +704,8 @@
         "actionTrait": "Only spells or attacks with trait (empty = any)",
         "onlyTraits": "Only creatures with traits",
         "exceptTraits": "Never creatures with traits",
-        "skipAirborne": "Skip airborne tokens (elevation above 0)"
+        "skipAirborne": "Skip airborne tokens (elevation above 0)",
+        "triggerText": "What sets it off (your own words)"
       },
       "Kind": {
         "trigger": "Triggered (hurts or heals)",
@@ -725,7 +726,7 @@
         "turnStart": "Start of each turn",
         "turnEnd": "End of each turn",
         "roundStart": "Start of the round",
-        "manual": "Only when the GM triggers it",
+        "manual": "Custom (the GM triggers it)",
         "roundEnd": "End of the round",
         "spellCast": "When an affected creature casts a spell",
         "attack": "When an affected creature attacks"
@@ -828,7 +829,8 @@
         "immune": "Safe until the effect ends"
       },
       "Missing": "{name} could not be found; drop it on the effect again.",
-      "UsePersistent": "Use the Persistent column for persistent damage."
+      "UsePersistent": "Use the Persistent column for persistent damage.",
+      "TriggerExample": "When someone touches the altar"
     }
   }
 }

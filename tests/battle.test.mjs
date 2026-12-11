@@ -82,4 +82,10 @@ for (const p of PRESETS) {
     if (p.kind === "passive") assert.ok(r.passiveRules(p).length, p.id);
     else assert.ok(p.damage || Object.values(p.outcomes).some((o) => o.conditions.length), p.id);
 }
+// custom trigger text is kept and never fires on its own
+const altar = { start: 1, def: r.normalize({ when: "manual", triggerText: " When someone touches the altar " }) };
+assert.equal(altar.def.triggerText, "When someone touches the altar");
+for (const type of ["turnStart", "turnEnd", "roundStart", "roundEnd", "spellCast", "attack"]) assert.equal(r.fires(altar, { type, round: 1 }), false);
+const { summary } = await import("../scripts/features/battle/view.js");
+assert.ok(summary(altar.def, (k) => k).startsWith("When someone touches the altar"));
 console.log("battle: all tests passed");

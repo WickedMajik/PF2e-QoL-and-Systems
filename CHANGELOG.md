@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.23.0 - Battle Effects: custom triggers
+
+- The "GM triggers it" option is now **Custom**: write what sets the effect off in your own words (for example "When someone touches the altar"). The text appears in the effect's rules, on its card and in the active list, and you fire it with **Trigger now** or **Trigger on…** when it happens.
+
 ## 0.22.0 - Battle Effects: links, drag and drop, more triggers and ways out
 
 - Conditions and effects in the rules are links: open them or drag them onto a token.

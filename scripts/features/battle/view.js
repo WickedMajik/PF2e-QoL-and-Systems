@@ -22,7 +22,9 @@ function headParts(def, t, { dc, formula } = {}) {
         if (def.rules) parts.push(t("ExtraRules"));
         return [`${t(`Target.${def.target}`)}: ${parts.join(", ") || "-"}`];
     }
-    let when = def.every > 1 && def.when !== "manual" ? t("EveryN", { when: t(`When.${def.when}`), n: def.every }) : t(`When.${def.when}`);
+    // a custom trigger is described in the GM's own words
+    let when = def.when === "manual" && def.triggerText ? def.triggerText : t(`When.${def.when}`);
+    if (def.every > 1 && def.when !== "manual") when = t("EveryN", { when, n: def.every });
     if (def.actionTrait && ACTION_WHEN.includes(def.when)) when += ` (${def.actionTrait})`;
     const parts = [when, def.random ? t("RandomN", { n: def.random }) : t(`Target.${def.target}`)];
     if (def.onlyTraits.length) parts.push(t("Only", { list: def.onlyTraits.join(", ") }));
@@ -208,8 +210,9 @@ function editorHtml(def, t) {
             ${field("target", select("target", TARGETS, def.target, (v) => t(`Target.${v}`)))}
             ${field("duration", input("duration", def.duration, "number", `min="0"`))}
             ${field("when", select("when", WHEN, def.when, (v) => t(`When.${v}`)), "trigger")}
-            ${field("every", input("every", def.every, "number", `min="1"`), "trigger")}
+            ${field("every", input("every", def.every, "number", `min="1"`), "trigger timed")}
             ${field("random", input("random", def.random, "number", `min="0"`), "trigger")}
+            ${field("triggerText", input("triggerText", def.triggerText, "text", `maxlength="120" placeholder="${esc(t("TriggerExample"))}"`), "trigger custom wide")}
             ${field("actionTrait", input("actionTrait", def.actionTrait, "text", `placeholder="fire"`), "trigger action wide")}
             ${field("check", select("check.type", CHECKS, def.check.type, (v) => t(`Check.${v}`)), "trigger")}
             ${field("dc", input("check.dc", def.check.dc, "number", `min="0"`), "trigger checked")}

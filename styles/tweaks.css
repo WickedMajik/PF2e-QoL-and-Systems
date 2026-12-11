@@ -961,3 +961,5 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-be-avoid:last-child { border: 0; margin: 0; }
 .wm-be-choose { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
 .wm-be-editor:not([data-when=spellCast]):not([data-when=attack]) .action { display: none; }
+.wm-be-editor:not([data-when=manual]) .custom { display: none; }
+.wm-be-editor[data-when=manual] .timed { display: none; }

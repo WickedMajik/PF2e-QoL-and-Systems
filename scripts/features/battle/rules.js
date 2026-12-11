@@ -121,6 +121,7 @@ export function normalize(raw = {}) {
         target: pick(raw.target, TARGETS, "all"),
         random: int(raw.random, 0, 20, 0),
         when: pick(raw.when, WHEN, "turnStart"),
+        triggerText: text(raw.triggerText).slice(0, 120),
         every: int(raw.every, 1, 20, 1),
         duration: int(raw.duration, 0, 100, 0),
         check: { type: pick(raw.check?.type, CHECKS, "none"), dc: int(raw.check?.dc, 0, 60, 0) },
