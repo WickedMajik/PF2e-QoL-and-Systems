@@ -9,7 +9,7 @@ const out = (failExtra = {}, critExtra = {}) => ({
 const RAW = [
     { id: "poison-gas", name: "Poison Gas", img: "icons/svg/poison.svg", description: "The room is full of poisonous gas. Hold your breath or breathe it in.",
       when: "turnStart", check: { type: "fortitude" }, damage: "auto", damageType: "poison",
-      avoid: { label: "Hold breath", rounds: 5, con: true }, outcomes: out({}, { conditions: "sickened 1" }) },
+      avoids: [{ label: "Hold breath", rounds: 5, con: true }], outcomes: out({}, { conditions: "sickened 1" }) },
     { id: "collapsing-ceiling", name: "Collapsing Ceiling", img: "icons/svg/falling.svg", description: "Chunks of stone fall from above.",
       when: "roundStart", random: 2, check: { type: "reflex" }, damage: "auto", damageType: "bludgeoning", outcomes: out({}, { conditions: "prone" }) },
     { id: "freezing-wind", name: "Freezing Wind", img: "icons/svg/frozen.svg", description: "A biting wind cuts through armor and cloth.",

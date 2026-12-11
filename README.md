@@ -48,9 +48,11 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 ### Battle Effects
 - Environmental and room effects that last for a whole encounter. The GM opens the window from the **Battle Effects** button in the Actors sidebar.
 - Presets (Poison Gas, Collapsing Ceiling, Freezing Wind, Spreading Flames, Slick Ice, Dreadful Presence, Healing, Arcane Ley Line, Sacred Ground) and a builder for your own.
-- Triggered effects (turn start or end, round start, every N rounds, or on demand) post a chat card: players roll their checks, the GM applies damage, healing and conditions. Effects can offer a way out such as **Hold breath**.
+- Triggered effects (turn start or end, round start or end, every N rounds, when an affected creature casts a spell or attacks, or on demand for everyone or chosen creatures) post a chat card: players roll their saves or skill checks inside it (with Hero Point rerolls), the GM applies damage, healing, conditions and effects.
+- Conditions and effects are added by drag and drop or from a list, and are linked on the card.
+- Up to 3 ways out per effect (such as **Hold breath** or a skill check to find cover), with use limits.
 - Constant effects put bonuses or penalties on the affected creatures until they end.
-- Affects everyone, the party, enemies, chosen creatures or a random few. DC and damage can follow the party level.
+- Affects everyone, the party, enemies, chosen creatures or a random few, with trait and airborne filters. DC and damage can follow the party level.
 - A movable button at the top of the screen shows active effects; each one is hidden, shown as name and description, or shown in full.
 - Macro: `game.modules.get("pf2e-tweaks").api.battle.open()`
 

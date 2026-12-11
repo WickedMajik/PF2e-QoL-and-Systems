@@ -643,7 +643,7 @@
       "TriggerNow": "Trigger now",
       "End": "End",
       "EndAll": "End all",
-      "Refill": "Reset {label}",
+      "Refill": "Reset uses and safe creatures",
       "Save": "Save",
       "Cancel": "Cancel",
       "Delete": "Delete",
@@ -674,7 +674,7 @@
       "RandomN": "{n} random",
       "ExtraRules": "extra rules",
       "EffectRow": "Effect",
-      "AvoidLegend": "Way to avoid it (optional)",
+      "AvoidLegend": "Ways to avoid it (up to 3)",
       "BonusLegend": "Bonuses and penalties",
       "Field": {
         "name": "Name",
@@ -697,7 +697,14 @@
         "avoidLabel": "Button text",
         "avoidRounds": "Max uses (0 = no limit)",
         "avoidCon": "Add Con modifier",
-        "rules": "Extra rule elements (advanced, JSON)"
+        "rules": "Extra rule elements (advanced, JSON)",
+        "avoidCheck": "Check needed",
+        "avoidResult": "On success",
+        "avoidActions": "Actions it costs",
+        "actionTrait": "Only spells or attacks with trait (empty = any)",
+        "onlyTraits": "Only creatures with traits",
+        "exceptTraits": "Never creatures with traits",
+        "skipAirborne": "Skip airborne tokens (elevation above 0)"
       },
       "Kind": {
         "trigger": "Triggered (hurts or heals)",
@@ -718,13 +725,33 @@
         "turnStart": "Start of each turn",
         "turnEnd": "End of each turn",
         "roundStart": "Start of the round",
-        "manual": "Only when the GM triggers it"
+        "manual": "Only when the GM triggers it",
+        "roundEnd": "End of the round",
+        "spellCast": "When an affected creature casts a spell",
+        "attack": "When an affected creature attacks"
       },
       "Check": {
         "none": "No check",
         "fortitude": "Fortitude",
         "reflex": "Reflex",
         "will": "Will",
+        "perception": "Perception",
+        "acrobatics": "Acrobatics",
+        "arcana": "Arcana",
+        "athletics": "Athletics",
+        "crafting": "Crafting",
+        "deception": "Deception",
+        "diplomacy": "Diplomacy",
+        "intimidation": "Intimidation",
+        "medicine": "Medicine",
+        "nature": "Nature",
+        "occultism": "Occultism",
+        "performance": "Performance",
+        "religion": "Religion",
+        "society": "Society",
+        "stealth": "Stealth",
+        "survival": "Survival",
+        "thievery": "Thievery",
         "flat": "Flat check"
       },
       "Degree": {
@@ -778,7 +805,30 @@
         "skill-check": "skill checks",
         "damage": "damage",
         "all-speeds": "Speeds (ft)"
-      }
+      },
+      "TriggerOn": "Trigger on…",
+      "ChooseNow": "Who does it happen to?",
+      "Actions": "{n} action(s)",
+      "Only": "only {list}",
+      "Except": "not {list}",
+      "NotAirborne": "not airborne",
+      "Remove": "Remove",
+      "DropHint": "Drag a condition or effect here, from the sidebar or a compendium",
+      "AddCondition": "condition",
+      "OnlyEffects": "Only conditions and effects can be dropped here.",
+      "HeroReroll": "Hero Point",
+      "HeroUsed": "Rerolled with a Hero Point",
+      "Better": "One step better",
+      "Worse": "One step worse",
+      "Safe": "safe for the rest of the effect",
+      "Failed": "{name}: {label} failed ({total}).",
+      "GrantLegend": "Effects given while active",
+      "AvoidResult": {
+        "avoid": "Avoids it this time",
+        "immune": "Safe until the effect ends"
+      },
+      "Missing": "{name} could not be found; drop it on the effect again.",
+      "UsePersistent": "Use the Persistent column for persistent damage."
     }
   }
 }

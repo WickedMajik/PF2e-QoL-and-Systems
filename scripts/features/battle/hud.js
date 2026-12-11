@@ -11,6 +11,13 @@ const saved = () => {
     try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 };
 
+/** Descriptions may hold @UUID links and inline rolls */
+export async function enrichDescriptions(root) {
+    const enricher = foundry.applications?.ux?.TextEditor?.implementation;
+    if (!enricher) return;
+    for (const el of root.querySelectorAll(".wm-be-desc")) el.innerHTML = await enricher.enrichHTML(el.innerHTML, {});
+}
+
 export function renderHud() {
     const isGM = game.user.isGM;
     const items = core.activeList().filter((a) => isGM || a.def.visibility !== "hidden");
@@ -27,6 +34,7 @@ export function renderHud() {
         document.body.append(el);
     }
     el.innerHTML = hudHtml({ items, isGM, open }, core.t);
+    enrichDescriptions(el);
 }
 
 function onClick(event) {
@@ -37,6 +45,7 @@ function onClick(event) {
         renderHud();
     } else if (action === "manage") BattleApp.open();
     else if (action === "trigger") core.triggerNow(target.dataset.key);
+    else if (action === "triggerOn") core.triggerOn(target.dataset.key);
 }
 
 function onDrag(event) {

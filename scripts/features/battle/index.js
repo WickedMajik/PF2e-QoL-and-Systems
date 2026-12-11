@@ -5,7 +5,7 @@
 import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { BattleApp } from "./app.js";
-import { renderHud } from "./hud.js";
+import { enrichDescriptions, renderHud } from "./hud.js";
 import { cardHtml } from "./view.js";
 
 function changed() {
@@ -32,13 +32,16 @@ function onRenderChat(message, html) {
     content.innerHTML = cardHtml(card, {
         isGM: game.user.isGM,
         owns: (row) => core.ownsRow(row),
+        hero: (row) => core.canHero(row),
         showRules: game.user.isGM || full,
         showDamage: full,
     }, core.t);
+    enrichDescriptions(content);
     for (const button of content.querySelectorAll("[data-be]")) {
         button.addEventListener("click", (event) => {
             event.preventDefault();
-            core.cardAction(message, button.dataset.be, button.dataset.row, event);
+            const option = button.dataset.option === undefined ? undefined : Number(button.dataset.option);
+            core.cardAction(message, button.dataset.be, button.dataset.row, event, option);
         });
     }
 }
@@ -72,5 +75,5 @@ export function ready() {
     ui.actors?.render();
 
     const module = game.modules.get(MODULE_ID);
-    if (module) module.api = { ...(module.api ?? {}), battle: { open: () => BattleApp.open(), activate: core.activate, end: core.end, trigger: core.triggerNow } };
+    if (module) module.api = { ...(module.api ?? {}), battle: { open: () => BattleApp.open(), activate: core.activate, end: core.end, trigger: core.triggerNow, triggerOn: core.triggerOn } };
 }

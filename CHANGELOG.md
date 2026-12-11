@@ -2,6 +2,16 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.22.0 - Battle Effects: links, drag and drop, more triggers and ways out
+
+- Conditions and effects in the rules are links: open them or drag them onto a token.
+- Checks rolled from the card no longer post their own chat messages; the result is written into the card. Players with Hero Points get a **Hero Point** reroll there, and the GM can move a result one step up or down.
+- Conditions are picked from a list or dragged in as chips, with their values. Effect items (custom or system) can be dropped in the same way; constant effects can give them while active.
+- Up to 3 ways to avoid an effect, each with its own button text, optional check and DC, action cost, use limit, and either "this time" or "safe until the effect ends".
+- New triggers: **end of the round**, **an affected creature casts a spell**, **an affected creature attacks** (the last two optionally only for a trait such as fire).
+- **Trigger on…**: pick exactly who it happens to (targeted or selected tokens are ticked).
+- Checks can use any skill or Perception. Filters: only or never creatures with certain traits, skip airborne tokens.
+
 ## 0.21.0 - Battle Effects
 
 - New feature: environmental and room effects that act during a whole encounter, such as poison gas, a collapsing ceiling or a ley line.
