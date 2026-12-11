@@ -963,13 +963,16 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-be-editor:not([data-when=spellCast]):not([data-when=attack]) .action { display: none; }
 .wm-be-editor:not([data-when=manual]) .custom { display: none; }
 .wm-be-editor[data-when=manual] .timed { display: none; }
-.wm-skull-wrap { position: relative; }
-.pf2e-tweaks-slot .wm-lever { height: auto; min-height: 0; line-height: 0; position: absolute; right: 0; top: 34%; width: 13%; min-width: 46px; padding: 0; background: none; border: 0; box-shadow: none; cursor: pointer; }
-.wm-lever svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 2px 3px #000a); }
-.pf2e-tweaks-slot .wm-lever:disabled { cursor: default; filter: grayscale(.7) brightness(.7); }
-.pf2e-tweaks-slot .wm-lever:not(:disabled):hover { filter: brightness(1.2) drop-shadow(0 0 8px #ffd24a); }
-.wm-lever-arm { transform-origin: 28px 130px; transform: rotate(0deg); }
-.wm-lever.pulled .wm-lever-arm { animation: wm-lever-pull 1100ms cubic-bezier(.3, 0, .3, 1) both; }
-/* the arm swings down about 140 degrees as seen from above, holds, and springs back */
-@keyframes wm-lever-pull { 0% { transform: scaleY(1); } 30% { transform: scaleY(-.55); } 60% { transform: scaleY(-.55); } 80% { transform: scaleY(1.05); } 100% { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .wm-lever.pulled .wm-lever-arm { animation: none; } }
+.wm-horn { transform-box: view-box; cursor: default; }
+.wm-horn.l { transform-origin: 185px 235px; }
+.wm-horn.r { transform-origin: 415px 235px; }
+.wm-skull.can .wm-horn { cursor: grab; touch-action: none; }
+.wm-skull.can .wm-horn:hover { filter: brightness(1.18) drop-shadow(0 0 8px #ffd24a); }
+.wm-horn.dragging { cursor: grabbing !important; filter: brightness(1.25) drop-shadow(0 0 10px #ffd24a); }
+.wm-horn.back { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+/* when a spin starts, both horns swing down and spring back (the puller sees the same) */
+.wm-skull.pulled .wm-horn.l { animation: wm-horn-l 1100ms cubic-bezier(.3, 0, .3, 1) var(--pull-delay) both; }
+.wm-skull.pulled .wm-horn.r { animation: wm-horn-r 1100ms cubic-bezier(.3, 0, .3, 1) var(--pull-delay) both; }
+@keyframes wm-horn-l { 0% { transform: rotate(0); } 30%, 60% { transform: rotate(-26deg); } 80% { transform: rotate(3deg); } 100% { transform: rotate(0); } }
+@keyframes wm-horn-r { 0% { transform: rotate(0); } 30%, 60% { transform: rotate(26deg); } 80% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .wm-skull.pulled .wm-horn { animation: none; } }

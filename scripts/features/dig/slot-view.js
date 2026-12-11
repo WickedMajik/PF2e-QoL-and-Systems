@@ -37,8 +37,8 @@ function eye(i, x, final, turning, elapsed, images, keys) {
 <g clip-path="url(#wmsk-c${i})"><g class="wm-reel${turning ? " turning" : ""}"${style}><g class="wm-glow">${strip}</g></g></g>`;
 }
 
-function skull(reels, turning, elapsed, images, filler) {
-    return `<svg class="wm-skull" viewBox="0 0 600 580">
+function skull(reels, turning, elapsed, images, filler, can, hint) {
+    return `<svg class="wm-skull${turning ? " pulled" : ""}${can ? " can" : ""}" viewBox="0 0 600 580" style="--pull-delay:${-Math.round(elapsed)}ms"><title>${esc(can ? hint : "")}</title>
 <defs>
 <linearGradient id="wmsk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe99a"/><stop offset=".45" stop-color="#d9a625"/><stop offset="1" stop-color="#8a5d0e"/></linearGradient>
 <linearGradient id="wmsk-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d56a"/><stop offset=".5" stop-color="#b8851a"/><stop offset="1" stop-color="#6a4608"/></linearGradient>
@@ -48,9 +48,9 @@ function skull(reels, turning, elapsed, images, filler) {
 <filter id="wmsk-glow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ffcf55"/></filter>
 </defs>
 <ellipse cx="300" cy="300" rx="300" ry="285" fill="url(#wmsk-aura)"/>
-<path d="M180 215C125 215 82 170 80 40C28 90 14 190 52 252C82 300 135 314 190 296Z" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3" stroke-linejoin="round"/>
-<path d="M62 85Q74 100 85 95M42 140Q68 168 96 150M45 215Q82 235 118 195M84 272Q122 276 148 222" fill="none" stroke="#6b480b" stroke-width="3" stroke-linecap="round" opacity=".8"/><g transform="translate(600,0) scale(-1,1)"><path d="M180 215C125 215 82 170 80 40C28 90 14 190 52 252C82 300 135 314 190 296Z" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3" stroke-linejoin="round"/>
-<path d="M62 85Q74 100 85 95M42 140Q68 168 96 150M45 215Q82 235 118 195M84 272Q122 276 148 222" fill="none" stroke="#6b480b" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>
+<g class="wm-horn l"><path d="M180 215C125 215 82 170 80 40C28 90 14 190 52 252C82 300 135 314 190 296Z" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3" stroke-linejoin="round"/>
+<path d="M62 85Q74 100 85 95M42 140Q68 168 96 150M45 215Q82 235 118 195M84 272Q122 276 148 222" fill="none" stroke="#6b480b" stroke-width="3" stroke-linecap="round" opacity=".8"/></g><g class="wm-horn r"><g transform="translate(600,0) scale(-1,1)"><path d="M180 215C125 215 82 170 80 40C28 90 14 190 52 252C82 300 135 314 190 296Z" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3" stroke-linejoin="round"/>
+<path d="M62 85Q74 100 85 95M42 140Q68 168 96 150M45 215Q82 235 118 195M84 272Q122 276 148 222" fill="none" stroke="#6b480b" stroke-width="3" stroke-linecap="round" opacity=".8"/></g></g>
 <path d="M150 330C158 420 188 455 215 482C232 535 262 560 300 560C338 560 368 535 385 482C412 455 442 420 450 330C420 400 390 440 355 462C340 500 322 512 300 512C278 512 260 500 245 462C210 440 180 400 150 330Z" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="4" stroke-linejoin="round"/>
 <path d="M240 455C250 520 350 520 360 455Z" fill="#1c0d04"/>
 <path d="M255 500C257.7 485.0 262.2 476.0 264 470C267.6 479.0 271.2 488.0 273 500Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M279 513C281.7 503.0 286.2 497.0 288 493C291.6 499.0 295.2 505.0 297 513Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M303 513C305.7 503.0 310.2 497.0 312 493C315.6 499.0 319.2 505.0 321 513Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M327 500C329.7 485.0 334.2 476.0 336 470C339.6 479.0 343.2 488.0 345 500Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/>
@@ -61,16 +61,6 @@ function skull(reels, turning, elapsed, images, filler) {
 <path d="M290 378C288 405 272 428 258 430C262 448 292 440 296 405ZM310 378C312 405 328 428 342 430C338 448 308 440 304 405Z" fill="#241402"/><path d="M236 458C239.3 486.0 250.8 502.8 253 514C257.4 497.2 255.8 480.4 258 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M342 458C345.3 486.0 344.8 502.8 347 514C351.4 497.2 361.8 480.4 364 458Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M261 468C263.7 480.0 268.2 487.2 270 492C273.6 484.8 277.2 477.6 279 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M281 468C283.7 478.0 288.2 484.0 290 488C293.6 482.0 297.2 476.0 299 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M301 468C303.7 478.0 308.2 484.0 310 488C313.6 482.0 317.2 476.0 319 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/><path d="M321 468C323.7 480.0 328.2 487.2 330 492C333.6 484.8 337.2 477.6 339 468Z" fill="url(#wmsk-bone)" stroke="#5a3c07" stroke-width="2" stroke-linejoin="round"/>
 ${eye(0, 168, reels[0], turning, elapsed, images, filler)}${eye(1, 300, reels[1], turning, elapsed, images, filler)}${eye(2, 432, reels[2], turning, elapsed, images, filler)}
 </svg>`;
-}
-
-/** The beast-bone lever beside the skull: pulled down while the eyes wait, then it springs back */
-function lever(turning, elapsed, can, label) {
-    const style = turning ? ` style="animation-delay:${-Math.round(elapsed)}ms"` : "";
-    return `<button type="button" class="wm-lever${turning ? " pulled" : ""}" data-action="slotSpin" aria-label="${esc(label)}"${can ? "" : " disabled"}>
-<svg viewBox="0 0 90 260"><defs><linearGradient id="wmlv-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5d0e"/><stop offset=".5" stop-color="#ffe99a"/><stop offset="1" stop-color="#8a5d0e"/></linearGradient></defs>
-<rect x="8" y="120" width="40" height="100" rx="12" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/><rect x="18" y="138" width="20" height="64" rx="8" fill="#1c0d04"/>
-<g class="wm-lever-arm"${style}><rect x="24" y="30" width="8" height="100" rx="4" fill="url(#wmlv-g)" stroke="#4d3305" stroke-width="2"/><circle cx="28" cy="26" r="20" fill="url(#wmsk-g)" stroke="#4d3305" stroke-width="3"/><circle cx="21" cy="19" r="6" fill="#fff3c4" opacity=".7"/></g>
-<circle cx="28" cy="130" r="11" fill="url(#wmsk-g2)" stroke="#4d3305" stroke-width="3"/></svg></button>`;
 }
 
 /** A symbol as a small tile for the legend */
@@ -226,6 +216,6 @@ export function renderSlotHtml(v) {
     const shake = burst && (kind === "jackpot" || kind === "curse" || kind === "big") ? " shake" : "";
 
     return `<div class="wm-slot${win}${lucky}${bad ? " cursed" : ""}${shake}"><div class="wm-chips">${chips}</div>
-        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed, images, filler)}${lever(turning, v.elapsed, canSpin, t("Lever"))}</div>
+        <div class="wm-skull-wrap">${skull(reels, turning, v.elapsed, images, filler, canSpin, t("Horn"))}</div>
         <div class="wm-slot-result" aria-live="polite">${esc(message)}</div>${controls}${menu}${gm}${burst}${overlay}</div>`;
 }

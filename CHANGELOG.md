@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.25.0 - Pull a horn to spin
+
+- The lever is gone. Drag either horn of the skull down to start a spin; let go early and the horn springs back. Both horns swing down for everyone when a spin starts. The Spin button still works.
+
 ## 0.24.0 - Skull lever and slower reels
 
 - A gold lever beside the skull starts a spin, the same as the Spin button. It is pulled down and springs back, and is greyed out when you cannot spin.

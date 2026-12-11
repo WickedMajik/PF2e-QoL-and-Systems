@@ -92,6 +92,7 @@ export class SlotApp extends ApplicationV2 {
     }
 
     _onRender() {
+        this.#bindHorns();
         const prizeOf = (element) => element.closest("[data-id]")?.dataset.id;
         const onChange = (selector, apply) => {
             for (const input of this.element.querySelectorAll(selector)) input.addEventListener("change", () => apply(prizeOf(input), input));
@@ -128,10 +129,51 @@ export class SlotApp extends ApplicationV2 {
     }
 
     static async #onSpin(event, target) {
-        if (!this.#selected) return;
         target.disabled = true;
+        await this.#requestSpin();
+    }
+
+    async #requestSpin() {
+        if (!this.#selected) return;
         await core.request({ action: "spin", actorId: this.#selected });
         setTimeout(() => this.rendered && this.render(), 1500); // brings the button back if the spin was refused
+    }
+
+    /** Dragging a horn down spins the eyes; let go early and it springs back */
+    #bindHorns() {
+        const svg = this.element.querySelector("svg.wm-skull.can");
+        if (!svg) return;
+        for (const horn of svg.querySelectorAll(".wm-horn")) {
+            const sign = horn.classList.contains("l") ? -1 : 1;
+            let from = null;
+            const angleOf = (event) => {
+                const scale = svg.getBoundingClientRect().width / 600 || 1;
+                return Math.max(0, Math.min(34, ((event.clientY - from) / scale) * 0.22));
+            };
+            horn.addEventListener("pointerdown", (event) => {
+                from = event.clientY;
+                horn.classList.remove("back");
+                horn.classList.add("dragging");
+                horn.setPointerCapture(event.pointerId);
+            });
+            horn.addEventListener("pointermove", (event) => {
+                if (from === null) return;
+                horn.style.transform = `rotate(${sign * angleOf(event)}deg)`;
+            });
+            const end = (event) => {
+                if (from === null) return;
+                const pulled = angleOf(event) >= 22;
+                from = null;
+                horn.classList.remove("dragging");
+                if (pulled) this.#requestSpin(); // the horn stays down until the window redraws with the spin
+                else {
+                    horn.classList.add("back");
+                    horn.style.transform = "";
+                }
+            };
+            horn.addEventListener("pointerup", end);
+            horn.addEventListener("pointercancel", end);
+        }
     }
 
     static async #onToggleOpen() {
