@@ -57,8 +57,16 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - A movable button at the top of the screen shows active effects; each one is hidden, shown as name and description, or shown in full.
 - Macro: `game.modules.get("pf2e-tweaks").api.battle.open()`
 
+### Forge (component crafting)
+- **Forge a weapon** in the sheet's Crafting tab: a mold, a metal and components become a real PF2e weapon with its own name.
+- Seven molds (sword, knife, axe, hammer, club, spear, bow) plus custom ones the GM makes by dragging in a weapon.
+- Components add traits, change the damage die, make it two-handed or split it into an element; a point budget keeps weapons at normal power.
+- Crafting proficiency sets the number of component slots; the DC grows with each component. Special metals need the system's chunk items.
+- GM **Forge** window: hand out components or build new ones without code.
+- Macro: `game.modules.get("pf2e-tweaks").api.forge.open(actor)`
+
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
+Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects, Forge) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
 
 ### Ingredients
 - The party shares a pool of ingredient batches (1 batch = 1 silver), shown in the Craft tab.

@@ -2,6 +2,15 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.26.0 - The Forge: component weapon crafting (first testing version)
+
+- **Forge a weapon** button in the sheet's Crafting tab: pick a mold (sword, knife, axe, hammer, club, spear, bow), a metal and components slot by slot, with a live preview of the finished weapon.
+- Components add traits, change the damage die, split it into an element, and more. A point budget keeps the result as strong as a normal weapon; parts that do not fit are greyed out with the reason.
+- Crafting proficiency sets how many slots can be filled (trained 2, expert 3, master and legendary 4). DC is the level DC +1 per component.
+- Basic metal costs gold. Silver, cold iron, adamantine and dawnsilver need the system's metal chunks; their value counts toward the PF2e price.
+- Critical success saves a chunk (or a quarter of the gold). Failure loses only the time. Critical failure: DC 11 flat check or one component breaks.
+- GM **Forge** button in the Actors sidebar: hand out the 25 components, make your own, and drag any weapon in to make a custom mold.
+
 ## 0.25.1 - Skull no longer jumps during a spin
 
 - The character row above the skull grew by one line while a spin was running ("spinning…"), which pushed the skull down a little. The row now keeps a fixed height.

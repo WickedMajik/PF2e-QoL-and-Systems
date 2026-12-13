@@ -36,6 +36,10 @@
       "BattleEnabled": {
         "Name": "Battle Effects: enable",
         "Hint": "Environmental and room effects that act during an encounter. Reload after changing."
+      },
+      "ForgeEnabled": {
+        "Name": "Forge (component crafting)",
+        "Hint": "Craft weapons from a mold, a metal and components, from the Crafting tab."
       }
     },
     "SplitSlot": {
@@ -832,6 +836,130 @@
       "Missing": "{name} could not be found; drop it on the effect again.",
       "UsePersistent": "Use the Persistent column for persistent damage.",
       "TriggerExample": "When someone touches the altar"
+    },
+    "Forge": {
+      "Title": "The Forge",
+      "GMTitle": "Forge Components",
+      "Button": "Forge a weapon",
+      "GMButton": "Forge",
+      "Metal": "Metal",
+      "FromLevel": "level {level}",
+      "Grade": {
+        "low": "Low-grade",
+        "standard": "Standard-grade",
+        "high": "High-grade"
+      },
+      "Slot": {
+        "head": "Head",
+        "blade": "Blade",
+        "handle": "Haft",
+        "hilt": "Hilt",
+        "extra": "Extra",
+        "limbs": "Limbs",
+        "string": "String",
+        "grip": "Grip"
+      },
+      "Empty": "empty",
+      "Remove": "Remove",
+      "SlotCount": "Component slots used: {used} of {max}",
+      "NoComponents": "No components for this slot in the inventory.",
+      "Stat": {
+        "Damage": "Damage",
+        "Hands": "Hands",
+        "Bulk": "Bulk",
+        "Range": "Range",
+        "Level": "Item level"
+      },
+      "NoTraits": "no traits",
+      "Points": "Points: {used} of {budget}",
+      "DC": "Crafting DC {dc}",
+      "Pay": {
+        "Chunks": "{n} x {name} (you have {have})",
+        "Coins": "{coins} (you have {have})"
+      },
+      "Free": "GM test: use up nothing",
+      "Go": "Forge it",
+      "Effect": {
+        "Trait": "{value}",
+        "Die": "die {value}",
+        "Bulk": "Bulk {value}",
+        "TwoHanded": "two-handed",
+        "Range": "range +{value} ft",
+        "Light": "sheds light",
+        "Split": "half the die becomes {value}",
+        "Block": "no {value}",
+        "Skill": "+{value} circumstance to {skill}"
+      },
+      "ComponentText": "Forge component. Slot: {slot}. Fits: {groups}. Points: {cost}.",
+      "AnyWeapon": "any weapon",
+      "Given": "{item} given to {name}.",
+      "ForgedName": "Forged {name}",
+      "ForgedBy": "Forged by {name} ({mold}).",
+      "Error": {
+        "Twice": "{name} is already used.",
+        "OneSplit": "Only one alloy fits.",
+        "AlreadyTwoHanded": "The weapon is already two-handed.",
+        "HasTrait": "Already has {trait}.",
+        "DieSmall": "The damage die cannot get smaller.",
+        "DieBig": "The damage die cannot go above {die}.",
+        "Agile": "Agile needs one hand and a d6 or smaller die.",
+        "Thrown": "Thrown needs a one-handed weapon.",
+        "Blocked": "Another part does not allow {trait}.",
+        "SplitSmall": "An alloy needs a d8 or bigger die.",
+        "Points": "Too many points: {points} of {budget}.",
+        "Fit": "{name} does not fit here.",
+        "Untrained": "You must be trained in Crafting.",
+        "Slots": "Your Crafting proficiency fills only {n} slots.",
+        "Grade": "Pick a metal grade.",
+        "Changed": "Your inventory changed during the roll; nothing was used."
+      },
+      "Missing": {
+        "Component": "Missing component: {name}.",
+        "Chunks": "Need {n} x {name}.",
+        "Coins": "Need {coins}."
+      },
+      "Card": {
+        "Made": "{name} forged {item}.",
+        "Paid": "Used {coins} and {chunks} metal chunks, plus the components.",
+        "Saved": {
+          "chunk": "Critical success: one chunk was saved.",
+          "gold": "Critical success: a quarter of the gold was saved."
+        },
+        "Failed": "{name} failed to forge {item}. The time is lost.",
+        "FlatCheck": "Does a component break? (flat check DC 11)",
+        "Kept": "The components survived.",
+        "Broke": "The {item} broke.",
+        "Time": "The work takes about 2 days."
+      },
+      "GiveTo": "Give to",
+      "Give": "Give",
+      "CustomMolds": "Custom molds",
+      "DropWeapon": "Drop a weapon here (from a compendium or the sidebar) to make a mold of it",
+      "BadWeapon": "That cannot be a mold (swords, knives, axes, hammers, clubs, spears, polearms, flails, picks and bows work).",
+      "NeedFit": "Tick at least one weapon type it fits.",
+      "Edit": {
+        "New": "New component",
+        "Edit": "Edit",
+        "Copy": "Copy and edit",
+        "Name": "Name",
+        "Icon": "Icon",
+        "Slot": "Slot",
+        "Cost": "Point cost",
+        "Chunks": "Extra chunks",
+        "Fits": "Fits",
+        "Traits": "Adds traits",
+        "Die": "Damage die steps",
+        "Bulk": "Bulk",
+        "Split": "Split die into",
+        "Range": "Range +",
+        "Skill": "+1 circumstance to",
+        "Note": "Description note",
+        "Save": "Save",
+        "Cancel": "Cancel",
+        "Delete": "Delete component",
+        "DeleteAsk": "Delete this component? Copies already handed out keep working.",
+        "Budget": "Points"
+      }
     }
   }
 }
