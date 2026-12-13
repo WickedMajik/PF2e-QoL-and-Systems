@@ -5,7 +5,7 @@
 import { MODULE_ID } from "../../config.js";
 import { levelDC } from "../dig/loot.js";
 import { COMPONENTS, METALS, MOLDS } from "./data.js";
-import { compute, cost, craftDC, spending, validate, weaponSource } from "./rules.js";
+import { compute, cost, craftDC, spending, validate, weaponSource, withCategory } from "./rules.js";
 
 export const t = (key, data) => (data ? game.i18n.format(`PF2E_TWEAKS.Forge.${key}`, data) : game.i18n.localize(`PF2E_TWEAKS.Forge.${key}`));
 export const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -110,8 +110,8 @@ export async function giveComponent(actor, def) {
 /* -------------------------------------------- */
 
 /** Everything the window and the roll need to know about a selection */
-export function plan(actor, { moldId, metal, grade, selection }) {
-    const mold = allMolds().find((m) => m.id === moldId) ?? allMolds()[0];
+export function plan(actor, { moldId, category, metal, grade, selection }) {
+    const mold = withCategory(allMolds().find((m) => m.id === moldId) ?? allMolds()[0], category);
     const byId = new Map(allComponents().map((c) => [c.id, c]));
     for (const [id, entry] of ownedComponents(actor)) if (!byId.has(id)) byId.set(id, entry.def);
     const chosen = Object.fromEntries(Object.entries(selection).map(([slot, id]) => [slot, byId.get(id)]).filter(([, def]) => def));
@@ -146,9 +146,15 @@ export async function forge(actor, choice) {
         const short = free ? [] : missing(actor, p);
         if (short.length) { ui.notifications.warn(short.join(" ")); return false; }
 
-        const roll = await actor.skills.crafting.roll({ dc: { value: p.dc }, extraRollOptions: ["action:craft", "pf2e-tweaks:forge"] });
+        let message = null;
+        const roll = await actor.skills.crafting.roll({
+            dc: { value: p.dc }, extraRollOptions: ["action:craft", "pf2e-tweaks:forge"],
+            callback: (r, outcome, msg) => { message = msg; },
+        });
         const degree = roll?.options?.degreeOfSuccess ?? roll?.degreeOfSuccess;
         if (!Number.isInteger(degree)) return false; // the roll dialog was closed
+        // with animated dice, nothing is revealed until they have landed
+        if (message?.id) await game.dice3d?.waitFor3DAnimationByMessageID?.(message.id);
 
         const name = choice.name?.trim() || defaultName(p.mold, p.metal);
         const spent = spending(p.price, degree);
@@ -168,24 +174,32 @@ export async function forge(actor, choice) {
             if (spent.saved) lines.push(t(`Card.Saved.${spent.saved}`));
         } else {
             lines.push(t("Card.Failed", { name: actor.name, item: name }));
-            if (degree === 0 && p.parts.length && !free) lines.push(await riskComponent(actor, p));
+            if (degree === 0 && p.parts.length && !free) lines.push(...(await riskComponent(actor, p)));
         }
         lines.push(t("Card.Time"));
-        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: lines.map((l) => `<p>${esc(l)}</p>`).join("") });
+        await report(actor, message, lines);
         return spent.made;
     } finally {
         busy = false;
     }
 }
 
+/** The result goes under the Crafting roll on its own card; a new card only if there is none */
+async function report(actor, message, lines) {
+    const html = `<div class="wm-fg-result"><strong>${esc(t("Card.Title"))}</strong>${lines.map((l) => `<p>${esc(l)}</p>`).join("")}</div>`;
+    if (message?.id) await message.update({ flavor: `${message.flavor ?? ""}${html}` });
+    else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: html });
+}
+
 /** Critical failure: a DC 11 flat check, and one random component breaks if it fails */
 async function riskComponent(actor, p) {
     const flat = await new Roll("1d20").evaluate();
-    await flat.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t("Card.FlatCheck") });
-    if (flat.total >= 11) return t("Card.Kept");
+    await game.dice3d?.showForRoll?.(flat, game.user, true);
+    const check = t("Card.FlatCheck", { total: flat.total });
+    if (flat.total >= 11) return [check, t("Card.Kept")];
     const part = p.parts[Math.floor(Math.random() * p.parts.length)];
     await useUp(ownedComponents(actor).get(part.id)?.items ?? [], 1);
-    return t("Card.Broke", { item: part.name });
+    return [check, t("Card.Broke", { item: part.name })];
 }
 
 export const defaultName = (mold, metal) => (METALS[metal]?.special ? `${METALS[metal].name} ${mold.name}` : t("ForgedName", { name: mold.name }));

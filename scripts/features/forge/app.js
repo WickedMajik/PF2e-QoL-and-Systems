@@ -1,5 +1,5 @@
 import * as core from "./core.js";
-import { METALS, slotsFor } from "./data.js";
+import { CATEGORIES, METALS, slotsFor } from "./data.js";
 import { fits, gradesFor, slotLimit, validate } from "./rules.js";
 import { forgeHtml } from "./view.js";
 
@@ -19,7 +19,7 @@ export class ForgeApp extends ApplicationV2 {
     };
 
     #actorId;
-    #choice = { moldId: "sword", metal: "steel", grade: null, selection: {}, name: "", free: false };
+    #choice = { moldId: "sword", category: null, metal: "steel", grade: null, selection: {}, name: "", free: false };
     #slot = "head";
 
     constructor({ actorId, ...options }) {
@@ -45,7 +45,7 @@ export class ForgeApp extends ApplicationV2 {
         const actor = this.#actor;
         const choice = this.#choice;
         const molds = core.allMolds();
-        if (!molds.some((m) => m.id === choice.moldId)) Object.assign(choice, { moldId: molds[0].id, selection: {} });
+        if (!molds.some((m) => m.id === choice.moldId)) Object.assign(choice, { moldId: molds[0].id, category: null, selection: {} });
         const level = actor.level ?? 1;
         const grades = Object.fromEntries(Object.keys(METALS).map((id) => [id, gradesFor(id, level)]));
         if (METALS[choice.metal].special) {
@@ -76,7 +76,11 @@ export class ForgeApp extends ApplicationV2 {
 
         const errors = p.result.errors.map(core.errorText);
         const missing = free ? [] : core.missing(actor, p);
+        // the character's attack proficiency with each kind, so nobody forges a weapon they cannot use well by accident
+        const ranks = ["untrained", "trained", "expert", "master", "legendary"];
+        const proficiency = Object.fromEntries(CATEGORIES.map((c) => [c, core.t(`Rank.${ranks[actor.system?.proficiencies?.attacks?.[c]?.rank ?? 0]}`)]));
         return forgeHtml({
+            proficiency,
             molds, mold: p.mold, metal: choice.metal, grade: choice.grade, grades, result: p.result, price: p.price, level: p.level, dc: p.dc,
             slots: slotIds.map((id) => ({ id, part: p.chosen[id] ?? null })), activeSlot: this.#slot,
             used: p.parts.length, max: slotLimit(p.rank), options, errors, missing,
@@ -99,7 +103,7 @@ export class ForgeApp extends ApplicationV2 {
     }
 
     static #onMold(event, target) {
-        Object.assign(this.#choice, { moldId: target.dataset.id, selection: {} });
+        Object.assign(this.#choice, { moldId: target.dataset.id, category: null, selection: {} });
         this.render();
     }
 

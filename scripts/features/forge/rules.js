@@ -9,6 +9,23 @@ export const fits = (component, family, slot) => component.slot === slotType(slo
 const SPLITS = { d8: ["d4", "d4"], d10: ["d6", "d4"], d12: ["d6", "d6"] };
 
 /**
+ * The mold made as a simple, martial or advanced weapon. Simple has a die one size smaller than martial;
+ * advanced has the martial die, 2 more points, and may reach d10 in one hand.
+ */
+export function withCategory(mold, category) {
+    const natural = mold.category;
+    if (!category || category === natural) return mold;
+    const size = (c) => (c === "simple" ? 0 : 1);
+    const die = DICE[Math.max(0, Math.min(DICE.length - 1, dieIndex(mold.die) + size(category) - size(natural)))];
+    const extra = (c) => (c === "advanced" ? 2 : 0);
+    return {
+        ...mold, category, die, baseItem: null,
+        budget: Math.max(0, mold.budget + extra(category) - extra(natural)),
+        maxDie: DICE[Math.max(dieIndex(die), dieIndex(mold.maxDie))],
+    };
+}
+
+/**
  * Apply the components to a mold.
  * @returns {{die, split, hands, traits, bulk, range, light, skills, notes, points, budget, errors: {code, data}[]}}
  */
@@ -50,11 +67,12 @@ export function compute(mold, parts) {
         else traits.push(value);
     }
 
-    // die size: the mold's own limit, and one-handed weapons stop at d8
-    const cap = Math.max(dieIndex(mold.die), Math.min(dieIndex(mold.maxDie), dieIndex(hands === "2" ? "d12" : "d8")));
+    // die size: the mold's own limit; one-handed stops at d8 (advanced d10)
+    const cap = Math.max(dieIndex(mold.die), Math.min(dieIndex(mold.maxDie), dieIndex(hands === "2" ? "d12" : mold.category === "advanced" ? "d10" : "d8")));
     const index = dieIndex(mold.die) + step;
     if (index < 0) fail("DieSmall");
-    if (index > cap) fail("DieBig", { die: DICE[cap] });
+    const oneHandLimit = hands !== "2" && mold.category !== "advanced" && cap === dieIndex("d8") && dieIndex(mold.maxDie) > cap;
+    if (index > cap) fail(oneHandLimit ? "DieBigOneHand" : "DieBig", { die: DICE[cap] });
     let finalDie = DICE[Math.max(0, Math.min(DICE.length - 1, index))];
 
     if (traits.includes("agile") && (hands === "2" || dieIndex(finalDie) > dieIndex("d6"))) fail("Agile");

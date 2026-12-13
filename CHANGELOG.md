@@ -2,6 +2,12 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.27.0 - Forge: simple, martial and advanced weapons
+
+- New **Weapon** choice in the forge, showing your character's attack proficiency with each. Simple has a damage die one size below martial; advanced has the martial die, 2 extra points and may reach d10 in one hand.
+- No more dead parts: Slim blade is for swords only, and the elemental alloys no longer list knives. Blocked parts now say how to unlock them.
+- The forge result is added to the Crafting roll's own chat card, after the dice have landed, instead of a separate message posted first.
+
 ## 0.26.0 - The Forge: component weapon crafting (first testing version)
 
 - **Forge a weapon** button in the sheet's Crafting tab: pick a mold (sword, knife, axe, hammer, club, spear, bow), a metal and components slot by slot, with a live preview of the finished weapon.

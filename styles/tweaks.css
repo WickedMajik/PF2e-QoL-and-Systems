@@ -996,7 +996,9 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-fg-mold img { width: 28px; height: 28px; flex: none; }
 .wm-fg-bench { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .wm-fg-metal { display: flex; align-items: center; gap: 6px; }
-.wm-fg-metal select { flex: 1; }
+.wm-fg-metal select { flex: 1; min-width: 0; }
+.wm-fg-result { border-top: 1px solid var(--color-border-light-primary, #999); margin-top: 4px; padding-top: 4px; font-style: normal; text-align: left; }
+.wm-fg-result p { margin: 2px 0; }
 .wm-fg-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wm-fg-slot { position: relative; }
 .wm-fg button.wm-fg-pick { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; height: 96px; padding: 5px; text-align: center; }

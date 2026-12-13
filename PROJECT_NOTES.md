@@ -58,7 +58,8 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - All features share `styles/tweaks.css`, so give classes a feature prefix (`wm-respart`, not `wm-tile`): the slot machine's `.wm-tile` broke the Resonator bay in 0.13.0.
 
 ## Open items / ideas
-- Forge 0.26.0 is untested in a real world. A Hero Point reroll of the Crafting check does not change the forge result (materials are settled right after the first roll).
+- Forge 0.26.0 tested fine by the user; 0.27.0 (weapon categories via `withCategory`, result on the roll card) untested. A test checks that every component is usable on every mold it fits.
+- A Hero Point reroll of the Crafting check does not change the forge result (materials are settled right after the first roll).
 - PF2e precious-material weapon price is material price x (1 + Bulk/10, Bulk at least 1); base price is not added.
 - Battle Effects 0.21.0 poison gas card tested and liked by the user; 0.22.0 is untested in a real world. Core first, by the user's choice: effects apply to the whole battle, no map areas. Later ideas: templates and more effect types.
 - Gilded Skull 0.14.0 tested fine by the user; 0.15.0 sound and effects untested in a real world; tune after play. Later idea from the user: day-long buff outcomes with a chance of a day-long debuff.

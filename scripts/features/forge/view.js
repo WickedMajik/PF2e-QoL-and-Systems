@@ -1,5 +1,5 @@
 /** Pure HTML for the forge and component windows. `t` translates, `esc` escapes. */
-import { METALS, slotType } from "./data.js";
+import { CATEGORIES, METALS, slotType } from "./data.js";
 
 const HANDS = { "1": "1", "2": "2", "1+": "1+" };
 
@@ -50,7 +50,7 @@ export function forgeHtml(v, t, esc) {
     return `<div class="wm-fg">
         <nav class="wm-fg-molds">${molds}</nav>
         <div class="wm-fg-bench">
-            <div class="wm-fg-metal"><label>${esc(t("Metal"))}</label><select data-field="metal">${metals}</select>${gradeSelect}</div>
+            <div class="wm-fg-metal"><label>${esc(t("Weapon"))}</label><select data-field="category">${CATEGORIES.map((c) => `<option value="${c}" ${c === mold.category ? "selected" : ""}>${esc(t(`Category.${c}`))} (${esc(v.proficiency[c])})</option>`).join("")}</select><label>${esc(t("Metal"))}</label><select data-field="metal">${metals}</select>${gradeSelect}</div>
             <div class="wm-fg-slots">${slots}</div>
             <p class="wm-fg-hint">${esc(t("SlotCount", { used: v.used, max: v.max }))}</p>
             <div class="wm-fg-parts">${options}</div>

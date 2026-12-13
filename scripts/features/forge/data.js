@@ -29,6 +29,8 @@ export const GROUP_FAMILY = { sword: "sword", knife: "knife", axe: "axe", hammer
 /** Filled component slots by Crafting proficiency rank (untrained cannot forge) */
 export const SLOTS_BY_RANK = [0, 2, 3, 4, 4];
 
+export const CATEGORIES = ["simple", "martial", "advanced"];
+
 export const METALS = {
     steel: { name: "Basic", special: false },
     silver: { name: "Silver", special: true, chunk: { name: "Silver Chunk", id: "Ld8duhvwTQ5lCQmF", gp: 10 }, grades: { low: [2, 40], standard: [10, 880], high: [16, 9000] } },
@@ -46,6 +48,7 @@ export const TRAIT_COSTS = {
 export const SPLIT_TYPES = ["fire", "cold", "electricity", "acid", "sonic"];
 
 const MELEE = ["sword", "knife", "axe", "hammer", "club", "spear"];
+const SPLITTABLE = ["sword", "axe", "hammer", "club", "spear"]; // a knife never reaches the d8 an alloy needs
 const part = (id, name, img, slot, groups, cost, effects, chunks = 0) => ({ id, name, img, slot, groups, cost, chunks, effects });
 const trait = (value) => ({ type: "trait", value });
 const die = (value) => ({ type: "die", value });
@@ -57,7 +60,7 @@ export const COMPONENTS = [
     part("broad-blade", "Broad blade", `${ICON}/swords/greatsword-crossguard-silver.webp`, "head", ["sword"], 0, [TWO, die(2), bulk(1)], 1),
     part("great-head", "Great head", `${ICON}/axes/axe-double-engraved.webp`, "head", ["axe", "hammer"], 0, [TWO, die(2), bulk(1)], 1),
     part("heavy-head", "Heavy head", `${ICON}/hammers/hammer-double-steel-embossed.webp`, "head", ["axe", "hammer", "club"], 1, [die(1), bulk(1)], 1),
-    part("slim-blade", "Slim blade", `${ICON}/swords/sword-guard-blue.webp`, "head", ["sword", "knife"], -1, [die(-1), trait("finesse")]),
+    part("slim-blade", "Slim blade", `${ICON}/swords/sword-guard-blue.webp`, "head", ["sword"], -1, [die(-1), trait("finesse")]),
     part("serrated-edge", "Serrated edge", `${C}/metal/fragments-steel-ring.webp`, "head", ["sword", "knife", "axe"], 2, [trait("deadly-d8")]),
     part("double-edge", "Double edge", `${ICON}/daggers/dagger-double-black.webp`, "head", ["sword", "knife", "axe", "spear"], 1, [trait("versatile")]),
     part("curved-edge", "Curved edge", `${ICON}/swords/scimitar-guard-gold.webp`, "head", ["sword", "axe"], 1, [trait("sweep")]),
@@ -71,8 +74,8 @@ export const COMPONENTS = [
     part("wolf-teeth", "Wolf teeth", `${C}/leather/fur-white.webp`, "extra", ["sword", "knife", "axe", "spear", "club"], 1, [trait("backstabber")]),
     part("bear-sinew", "Bear sinew", `${C}/biological/organ-heart-red.webp`, "extra", ["axe", "hammer", "club"], 1, [trait("shove")]),
     part("spider-silk", "Spider silk cord", `${C}/cloth/thread-spindle-white-grey.webp`, "extra", MELEE, 1, [trait("disarm")]),
-    part("ember-alloy", "Ember alloy", `${C}/metal/barstock-heated-steel.webp`, "extra", MELEE, 1, [{ type: "split", value: "fire" }]),
-    part("frost-alloy", "Frost alloy", `${C}/metal/ingot-hammered-silver.webp`, "extra", MELEE, 1, [{ type: "split", value: "cold" }]),
+    part("ember-alloy", "Ember alloy", `${C}/metal/barstock-heated-steel.webp`, "extra", SPLITTABLE, 1, [{ type: "split", value: "fire" }]),
+    part("frost-alloy", "Frost alloy", `${C}/metal/ingot-hammered-silver.webp`, "extra", SPLITTABLE, 1, [{ type: "split", value: "cold" }]),
     part("glowing-shard", "Glowing shard", `${C}/gems/gem-rough-pendeloque-blue.webp`, "extra", ["*"], 0, [{ type: "light", value: 20 }]),
     part("lead-core", "Lead core", `${C}/metal/ingot-plain-steel.webp`, "extra", MELEE, -1, [bulk(1), { type: "block", value: "agile" }]),
     part("great-limbs", "Great limbs", `${ICON}/bows/longbow-recurve-brown.webp`, "limbs", ["bow"], 0, [TWO, die(1), bulk(1), { type: "range", value: 40 }, trait("volley-30")]),

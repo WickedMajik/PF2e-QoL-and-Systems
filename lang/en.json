@@ -901,17 +901,18 @@
         "AlreadyTwoHanded": "The weapon is already two-handed.",
         "HasTrait": "Already has {trait}.",
         "DieSmall": "The damage die cannot get smaller.",
-        "DieBig": "The damage die cannot go above {die}.",
+        "DieBig": "The damage die cannot go above {die} on this weapon.",
         "Agile": "Agile needs one hand and a d6 or smaller die.",
         "Thrown": "Thrown needs a one-handed weapon.",
         "Blocked": "Another part does not allow {trait}.",
         "SplitSmall": "An alloy needs a d8 or bigger die.",
-        "Points": "Too many points: {points} of {budget}.",
+        "Points": "Too many points: {points} of {budget}. A part with a minus cost or an Advanced weapon helps.",
         "Fit": "{name} does not fit here.",
         "Untrained": "You must be trained in Crafting.",
         "Slots": "Your Crafting proficiency fills only {n} slots.",
         "Grade": "Pick a metal grade.",
-        "Changed": "Your inventory changed during the roll; nothing was used."
+        "Changed": "Your inventory changed during the roll; nothing was used.",
+        "DieBigOneHand": "One-handed stops at {die}: make it two-handed or Advanced."
       },
       "Missing": {
         "Component": "Missing component: {name}.",
@@ -926,10 +927,11 @@
           "gold": "Critical success: a quarter of the gold was saved."
         },
         "Failed": "{name} failed to forge {item}. The time is lost.",
-        "FlatCheck": "Does a component break? (flat check DC 11)",
+        "FlatCheck": "Does a component break? Flat check DC 11: rolled {total}.",
         "Kept": "The components survived.",
         "Broke": "The {item} broke.",
-        "Time": "The work takes about 2 days."
+        "Time": "The work takes about 2 days.",
+        "Title": "Forge result"
       },
       "GiveTo": "Give to",
       "Give": "Give",
@@ -959,6 +961,19 @@
         "Delete": "Delete component",
         "DeleteAsk": "Delete this component? Copies already handed out keep working.",
         "Budget": "Points"
+      },
+      "Weapon": "Weapon",
+      "Category": {
+        "simple": "Simple",
+        "martial": "Martial",
+        "advanced": "Advanced"
+      },
+      "Rank": {
+        "untrained": "untrained",
+        "trained": "trained",
+        "expert": "expert",
+        "master": "master",
+        "legendary": "legendary"
       }
     }
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { COMPONENTS, MOLDS } from "../scripts/features/forge/data.js";
-import { compute, validate, cost, spending, chunksNeeded, gradesFor, ruleElements, weaponSource, moldFromWeapon, craftDC } from "../scripts/features/forge/rules.js";
+import { CATEGORIES, COMPONENTS, MOLDS, slotsFor } from "../scripts/features/forge/data.js";
+import { compute, validate, cost, spending, chunksNeeded, gradesFor, ruleElements, weaponSource, moldFromWeapon, craftDC, withCategory, fits } from "../scripts/features/forge/rules.js";
 
 const mold = (id) => MOLDS.find((m) => m.id === id);
 const p = (id) => { const c = COMPONENTS.find((x) => x.id === id); assert.ok(c, id); return c; };
@@ -61,4 +61,26 @@ const dagger = { type: "weapon", name: "Dagger", img: "a", system: { group: "kni
 const m = moldFromWeapon(dagger, "c1");
 assert.deepEqual([m.budget, m.traits, m.price, m.family], [5, [], 20, "knife"]);
 assert.equal(moldFromWeapon({ type: "weapon", system: { group: "firearm", damage: { die: "d6" } } }, "x"), null);
+// weapon categories
+const simple = withCategory(mold("sword"), "simple");
+assert.deepEqual([simple.die, simple.budget, simple.baseItem], ["d6", 1, null]);
+assert.equal(withCategory(mold("sword"), "martial"), mold("sword"));
+assert.deepEqual([withCategory(mold("club"), "martial").die, withCategory(mold("club"), "advanced").budget], ["d8", 3]);
+assert.ok(codes(compute(mold("hammer"), [p("heavy-head")])).includes("DieBigOneHand"));
+r = compute(withCategory(mold("hammer"), "advanced"), [p("heavy-head")]);
+assert.deepEqual([r.die, codes(r)], ["d10", []]);
+assert.deepEqual(codes(compute(mold("hammer"), [p("heavy-head"), p("long-haft")])), []);
+
+// no dead parts: everything that says it fits a mold can be used on it in some build
+for (const base of MOLDS) for (const c of COMPONENTS) {
+    const slot = slotsFor(base.family).find((s) => fits(c, base.family, s));
+    if (!slot) continue;
+    const others = slotsFor(base.family).filter((s) => s !== slot);
+    const usable = (m) => {
+        const go = (i, sel) => !validate(m, sel, 4).errors.length
+            || (i < others.length && [null, ...COMPONENTS.filter((x) => fits(x, m.family, others[i]))].some((x) => go(i + 1, x ? { ...sel, [others[i]]: x } : sel)));
+        return go(0, { [slot]: c });
+    };
+    assert.ok(CATEGORIES.some((cat) => usable(withCategory(base, cat))), `${c.id} can never be used on ${base.id}`);
+}
 console.log("forge ok");
