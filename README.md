@@ -61,6 +61,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - **Forge a weapon** in the sheet's Crafting tab: a mold, a metal and components become a real PF2e weapon with its own name.
 - Seven molds (sword, knife, axe, hammer, club, spear, bow) plus custom ones the GM makes by dragging in a weapon.
 - Forge it as a simple, martial or advanced weapon.
+- An enchantment slot adds an effect: glow, a cantrip, a once-a-day wave, or calling the weapon back.
 - Components add traits, change the damage die, make it two-handed or add an elemental die through an alloy; a point budget keeps weapons at normal power.
 - Crafting proficiency sets the number of component slots; the DC grows with each component. Special metals need the system's chunk items.
 - GM **Forge** window: hand out components or build new ones without code, with search and filters.

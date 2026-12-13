@@ -80,6 +80,9 @@ export function effectText(def) {
         else if (e.type === "block") out.push(t("Effect.Block", { value: e.value }));
         else if (e.type === "skill") out.push(t("Effect.Skill", { value: e.value, skill: e.skill }));
         else if (e.type === "note") out.push(e.value);
+        else if (e.type === "cantrip") out.push(t("Effect.Cantrip", { value: e.name ?? "?" }));
+        else if (e.type === "wave") out.push(t("Effect.Wave", { value: e.value }));
+        else if (e.type === "return") out.push(t("Effect.Return"));
     }
     return out.join(", ");
 }
@@ -168,7 +171,7 @@ export async function forge(actor, choice) {
                 for (const part of p.parts) await useUp(owned.get(part.id).items, 1);
             }
             const description = describe(p, actor);
-            await actor.createEmbeddedDocuments("Item", [weaponSource({ mold: p.mold, result: p.result, metal: p.metal, grade: p.grade, level: p.level, name, description })]);
+            await actor.createEmbeddedDocuments("Item", [weaponSource({ mold: p.mold, result: p.result, metal: p.metal, grade: p.grade, level: p.level, name, description, dc: levelDC(p.level) })]);
             lines.push(t("Card.Made", { name: actor.name, item: name }));
             if (!free) lines.push(t("Card.Paid", { coins: coinText(spent.copper), chunks: spent.chunks }));
             if (spent.saved) lines.push(t(`Card.Saved.${spent.saved}`));

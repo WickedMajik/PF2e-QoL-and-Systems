@@ -1,4 +1,5 @@
 /** Forge rules (pure, no Foundry globals): what a mold + metal + components turn into. */
+import { MODULE_ID } from "../../config.js";
 import { DICE, ALLOY_TIERS, ELEMENTS, METALS, SLOTS_BY_RANK, TRAIT_COSTS, GROUP_FAMILY, slotType } from "./data.js";
 
 const dieIndex = (d) => DICE.indexOf(d);
@@ -24,19 +25,21 @@ export function withCategory(mold, category) {
 
 /**
  * Apply the components to a mold.
- * @returns {{die, alloy, hands, traits, bulk, range, light, skills, notes, points, budget, errors: {code, data}[]}}
+ * @returns {{die, alloy, hands, traits, bulk, range, light, skills, notes, grants, points, budget, errors: {code, data}[]}}
  */
 export function compute(mold, parts) {
     const errors = [];
     const fail = (code, data = {}) => errors.push({ code, data });
     let step = 0, bulkShift = 0, range = mold.range, alloy = null, light = 0, two = 0, points = 0;
     const traits = [...mold.traits];
-    const added = [], blocked = [], skills = [], notes = [], ids = new Set();
+    const added = [], blocked = [], skills = [], notes = [], grants = [], ids = new Set();
+    let enchanted = false;
 
     for (const part of parts) {
         if (ids.has(part.id)) fail("Twice", { name: part.name });
         ids.add(part.id);
-        points += part.cost;
+        if (part.slot === "enchant") enchanted = true;
+        else points += part.cost;
         for (const effect of part.effects ?? []) {
             if (effect.type === "die") step += effect.value;
             else if (effect.type === "bulk") bulkShift += effect.value;
@@ -46,6 +49,7 @@ export function compute(mold, parts) {
             else if (effect.type === "block") blocked.push(effect.value);
             else if (effect.type === "skill") skills.push(effect);
             else if (effect.type === "note") notes.push(effect.value);
+            else if (["cantrip", "wave", "return"].includes(effect.type)) grants.push(effect);
             // "split" is the pre-0.29 alloy effect, still found on components made then
             else if (effect.type === "alloy" || effect.type === "split") {
                 if (alloy) fail("OneAlloy");
@@ -64,6 +68,8 @@ export function compute(mold, parts) {
         if (traits.some((other) => other === value || other.replace(/-d?\d+$/, "") === family)) fail("HasTrait", { trait: value });
         else traits.push(value);
     }
+
+    if (enchanted && !traits.includes("magical")) traits.push("magical");
 
     // die size: the mold's own limit; one-handed stops at d8 (advanced d10)
     const cap = Math.max(dieIndex(mold.die), Math.min(dieIndex(mold.maxDie), dieIndex(hands === "2" ? "d12" : mold.category === "advanced" ? "d10" : "d8")));
@@ -91,17 +97,18 @@ export function compute(mold, parts) {
     }
 
     if (points > mold.budget) fail("Points", { points, budget: mold.budget });
-    return { die: finalDie, alloy, hands, traits, bulk, range, light, skills, notes, points, budget: mold.budget, errors };
+    return { die: finalDie, alloy, hands, traits, bulk, range, light, skills, notes, grants, points, budget: mold.budget, errors };
 }
 
 /** Problems with the selection as a whole, including the crafter's slot limit and fit */
 export function validate(mold, selection, rank, level = 20) {
     const entries = Object.entries(selection).filter(([, part]) => part);
+    const physical = entries.filter(([slot]) => slot !== "enchant"); // the enchantment needs no proficiency slot
     const result = compute(mold, entries.map(([, part]) => part));
     for (const [, part] of entries) if (level < (part.level ?? 0)) result.errors.push({ code: "Level", data: { name: part.name, level: part.level } });
     for (const [slot, part] of entries) if (!fits(part, mold.family, slot)) result.errors.push({ code: "Fit", data: { name: part.name } });
     if (rank < 1) result.errors.push({ code: "Untrained", data: {} });
-    else if (entries.length > slotLimit(rank)) result.errors.push({ code: "Slots", data: { n: slotLimit(rank) } });
+    else if (physical.length > slotLimit(rank)) result.errors.push({ code: "Slots", data: { n: slotLimit(rank) } });
     return result;
 }
 
@@ -147,11 +154,13 @@ export function ruleElements(result) {
 }
 
 /** The weapon item to create */
-export function weaponSource({ mold, result, metal, grade, level, name, description }) {
+export function weaponSource({ mold, result, metal, grade, level, name, description, dc }) {
     const special = METALS[metal]?.special;
     const bow = mold.family === "bow";
     return {
         name, type: "weapon", img: mold.img,
+        // what comes with the weapon (spell, actions) is created for whoever holds it, from this flag
+        ...(result.grants.length ? { flags: { [MODULE_ID]: { enchant: { grants: result.grants, level, dc } } } } : {}),
         system: {
             category: mold.category, group: mold.group, baseItem: mold.baseItem,
             damage: { damageType: mold.damageType, dice: 1, die: result.die },
@@ -194,3 +203,6 @@ export function moldFromWeapon(source, id) {
         traits: fixed, range: s.range ?? null, reload: s.reload?.value ?? null,
     };
 }
+
+/** Damage dice of the once-a-day wave at an item level */
+export const waveDice = (level) => Math.max(1, Math.ceil(level / 2));

@@ -19,7 +19,7 @@ export function forgeHtml(v, t, esc) {
         return `<option value="${id}" ${id === v.metal ? "selected" : ""} ${locked ? "disabled" : ""}>${esc(m.name)}${locked ? ` (${esc(t("FromLevel", { level: min }))})` : ""}</option>`;
     }).join("");
     const gradeSelect = METALS[v.metal].special ? `<select data-field="grade">${v.grades[v.metal].map((g) => `<option value="${g}" ${g === v.grade ? "selected" : ""}>${esc(t(`Grade.${g}`))}</option>`).join("")}</select>` : "";
-    const slots = v.slots.map((s) => `<div class="wm-fg-slot${s.id === v.activeSlot ? " on" : ""}${s.part ? " full" : ""}">
+    const slots = v.slots.map((s) => `<div class="wm-fg-slot${s.id === "enchant" ? " wm-fg-enchant" : ""}${s.id === v.activeSlot ? " on" : ""}${s.part ? " full" : ""}">
         <button type="button" class="wm-fg-pick" data-action="fgSlot" data-slot="${s.id}">
             <span class="wm-fg-kind">${esc(slotLabel(s.id, mold.family, t))}</span>
             ${s.part ? `<img src="${esc(s.part.img)}" alt=""><span>${esc(s.part.name)}</span>` : `<span class="wm-fg-empty">${esc(t("Empty"))}</span>`}

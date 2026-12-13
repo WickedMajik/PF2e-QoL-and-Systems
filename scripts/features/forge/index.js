@@ -4,6 +4,7 @@
  */
 import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
+import * as enchant from "./enchant.js";
 import { ForgeApp } from "./app.js";
 import { ForgeGMApp } from "./gm-app.js";
 
@@ -22,6 +23,9 @@ export function ready() {
     Hooks.on("renderCharacterSheetPF2e", onRenderSheet);
     const refresh = (item) => { if (item.actor) ForgeApp.refreshFor(item.actor); };
     for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, refresh);
+
+    Hooks.on("createItem", enchant.onCreateItem);
+    Hooks.on("deleteItem", enchant.onDeleteItem);
 
     Hooks.on("renderActorDirectory", addButton);
     if (ui.actors?.rendered) addButton(ui.actors, ui.actors.element);

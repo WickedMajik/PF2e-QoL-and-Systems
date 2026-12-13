@@ -857,7 +857,8 @@
         "extra": "Extra",
         "limbs": "Limbs",
         "string": "String",
-        "grip": "Grip"
+        "grip": "Grip",
+        "enchant": "Enchantment"
       },
       "Empty": "empty",
       "Remove": "Remove",
@@ -888,7 +889,10 @@
         "Light": "sheds light",
         "Block": "no {value}",
         "Skill": "+{value} circumstance to {skill}",
-        "Alloy": "die one size smaller, +1{die} {value} (flat bonus on a d4 weapon)"
+        "Alloy": "die one size smaller, +1{die} {value} (flat bonus on a d4 weapon)",
+        "Cantrip": "cast {value}",
+        "Wave": "a {value} wave once a day",
+        "Return": "flies back to your hand"
       },
       "ComponentText": "Forge component. Slot: {slot}. Fits: {groups}. Points: {cost}.",
       "AnyWeapon": "any weapon",
@@ -962,7 +966,11 @@
         "Budget": "Points",
         "Alloy": "Alloy element",
         "AlloyDie": "Alloy die",
-        "Level": "Minimum level"
+        "Level": "Minimum level",
+        "Enchant": "Enchantment effects",
+        "Cantrip": "Cantrip",
+        "CantripDrop": "drop a cantrip here",
+        "Wave": "Wave damage"
       },
       "Weapon": "Weapon",
       "Category": {
@@ -986,7 +994,17 @@
           "builtin": "built-in",
           "custom": "mine"
         }
-      }
+      },
+      "Wave": {
+        "Name": "Wave",
+        "Text": "While wielding the weapon, sweep it to send a wave along a line."
+      },
+      "Return": {
+        "Name": "Returning call",
+        "Text": "You call the weapon. If it is within 60 feet and nobody is holding it, it flies back to your hand."
+      },
+      "NoSpell": "{name}: the cantrip could not be found.",
+      "NotCantrip": "Drop a cantrip spell here."
     }
   }
 }

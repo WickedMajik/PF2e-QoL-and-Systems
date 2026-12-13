@@ -28,6 +28,10 @@ function editorHtml(def, t, esc) {
             <label>${esc(t("Edit.Range"))}<input type="number" name="range" value="${has("range")?.value ?? 0}" min="0" step="10"></label></div>
         <div class="wm-fgm-row">${check("two", "1", !!has("hands"), t("Effect.TwoHanded"))}${check("light", "1", !!has("light"), t("Effect.Light"))}
             <label>${esc(t("Edit.Skill"))}<select name="skill">${options(["", ...SKILLS], has("skill")?.skill ?? "", (v) => v || "-")}</select></label></div>
+        <fieldset><legend>${esc(t("Edit.Enchant"))}</legend>
+            <label>${esc(t("Edit.Cantrip"))} <input type="text" name="cantrip" value="${esc(has("cantrip")?.value ?? "")}" placeholder="${esc(t("Edit.CantripDrop"))}"><input type="hidden" name="cantripName" value="${esc(has("cantrip")?.name ?? "")}"></label>
+            <label>${esc(t("Edit.Wave"))} <select name="wave">${options(["", "force", ...ELEMENTS], has("wave")?.value ?? "", (v) => v || "-")}</select></label>
+            ${check("back", "1", !!has("return"), t("Return.Name"))}</fieldset>
         <label>${esc(t("Edit.Note"))}<input type="text" name="note" value="${esc(has("note")?.value ?? "")}"></label>
         <div class="wm-fgm-row"><button type="button" data-action="fgmSave">${esc(t("Edit.Save"))}</button><button type="button" data-action="fgmCancel">${esc(t("Edit.Cancel"))}</button></div>
     </form>`;
@@ -41,6 +45,9 @@ export function readForm(id, get, all) {
     for (const value of all("traits")) effects.push({ type: "trait", value });
     if (get("alloy")) effects.push({ type: "alloy", value: get("alloy"), size: get("alloySize") || "d4" });
     if (get("light")) effects.push({ type: "light", value: 20 });
+    if (get("cantrip")?.trim()) effects.push({ type: "cantrip", value: get("cantrip").trim(), name: get("cantripName") || "cantrip" });
+    if (get("wave")) effects.push({ type: "wave", value: get("wave") });
+    if (get("back")) effects.push({ type: "return" });
     if (get("skill")) effects.push({ type: "skill", skill: get("skill"), value: 1 });
     if (get("note")?.trim()) effects.push({ type: "note", value: get("note").trim() });
     return {

@@ -18,9 +18,9 @@ export const MOLDS = [
 ];
 
 /** Slot kinds of a weapon family; `extra` can be filled twice (the overall slot limit still applies) */
-export const slotsFor = (family) => (family === "bow" ? ["limbs", "string", "grip", "extra", "extra2"] : ["head", "handle", "extra", "extra2"]);
+export const slotsFor = (family) => (family === "bow" ? ["limbs", "string", "grip", "extra", "extra2", "enchant"] : ["head", "handle", "extra", "extra2", "enchant"]);
 export const slotType = (slot) => (slot === "extra2" ? "extra" : slot);
-export const SLOT_TYPES = ["head", "handle", "extra", "limbs", "string", "grip"];
+export const SLOT_TYPES = ["head", "handle", "extra", "limbs", "string", "grip", "enchant"];
 
 export const FAMILIES = ["sword", "knife", "axe", "hammer", "club", "spear", "bow"];
 /** Other PF2e weapon groups that can be turned into a custom mold, and whose components they take */
@@ -62,6 +62,9 @@ const bulk = (value) => ({ type: "bulk", value });
 const TWO = { type: "hands", value: 2 };
 const C = "icons/commodities";
 
+const SPELLS = "Compendium.pf2e.spells-srd.Item.";
+const enchantment = (id, name, img, effect) => part(id, name, img, "enchant", ["*"], 0, [effect]);
+
 export const COMPONENTS = [
     part("broad-blade", "Broad blade", `${ICON}/swords/greatsword-crossguard-silver.webp`, "head", ["sword"], 0, [TWO, die(2), bulk(1)], 1),
     part("great-head", "Great head", `${ICON}/axes/axe-double-engraved.webp`, "head", ["axe", "hammer"], 0, [TWO, die(2), bulk(1)], 1),
@@ -87,10 +90,16 @@ export const COMPONENTS = [
             level: tier.level,
         }));
     }),
-    part("glowing-shard", "Glowing shard", `${C}/gems/gem-rough-pendeloque-blue.webp`, "extra", ["*"], 0, [{ type: "light", value: 20 }]),
     part("lead-core", "Lead core", `${C}/metal/ingot-plain-steel.webp`, "extra", MELEE, -1, [bulk(1), { type: "block", value: "agile" }]),
     part("great-limbs", "Great limbs", `${ICON}/bows/longbow-recurve-brown.webp`, "limbs", ["bow"], 0, [TWO, die(1), bulk(1), { type: "range", value: 40 }, trait("volley-30")]),
     part("recurve-limbs", "Recurve limbs", `${ICON}/bows/shortbow-recurve-bone.webp`, "limbs", ["bow"], 1, [{ type: "range", value: 20 }]),
     part("gut-string", "Gut string", `${C}/cloth/thread-spindle-white-grey.webp`, "string", ["bow"], 2, [trait("deadly-d10")]),
     part("composite-grip", "Composite grip", `${C}/leather/leather-scraps-tan.webp`, "grip", ["bow"], 1, [trait("propulsive")]),
+    // enchantments: their own slot, effects only (no points, no proficiency slot)
+    enchantment("glow", "Glow", "icons/commodities/gems/gem-rough-pendeloque-blue.webp", { type: "light", value: 20 }),
+    enchantment("cantrip-ignition", "Cantrip: Ignition", "icons/magic/fire/explosion-embers-evade-silhouette.webp", { type: "cantrip", value: `${SPELLS}6DfLZBl8wKIV03Iq`, name: "Ignition" }),
+    enchantment("cantrip-hand", "Cantrip: Telekinetic Hand", "systems/pf2e/icons/spells/mage-hand.webp", { type: "cantrip", value: `${SPELLS}pwzdSlJgYqN7bs2w`, name: "Telekinetic Hand" }),
+    enchantment("cantrip-shield", "Cantrip: Shield", "systems/pf2e/icons/spells/shield.webp", { type: "cantrip", value: `${SPELLS}TVKNbcgTee19PXZR`, name: "Shield" }),
+    enchantment("wave", "Wave of force", "systems/pf2e/icons/spells/shield.webp", { type: "wave", value: "force" }),
+    enchantment("returning-call", "Returning call", "systems/pf2e/icons/spells/mage-hand.webp", { type: "return" }),
 ];

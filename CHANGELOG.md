@@ -2,6 +2,14 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.30.0 - Forge: enchantments (test set)
+
+- Every weapon has an **Enchantment** slot. It costs no points and no proficiency slot, makes the weapon magical and leaves property rune slots free.
+- Six enchantments: **Glow**, **Cantrip** (Ignition, Telekinetic Hand or Shield, cast from the Spells tab), **Wave of force** (two actions, once a day, 60-foot line, grows with item level) and **Returning call**.
+- The cantrip and actions belong to the weapon: they appear for whoever holds it and go when it leaves.
+- The component editor can make your own enchantments: drop any cantrip, pick a wave damage type, or add returning call or light.
+- Glowing shard is now the Glow enchantment.
+
 ## 0.29.0 - Forge: alloys reworked
 
 - An alloy now makes the weapon's die one size smaller and adds **one** elemental die, which does not grow with striking. A d4 weapon keeps its die and gets a small flat bonus instead.

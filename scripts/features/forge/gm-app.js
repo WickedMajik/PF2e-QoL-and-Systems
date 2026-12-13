@@ -75,6 +75,16 @@ export class ForgeGMApp extends ApplicationV2 {
             const value = key === "budget" ? Math.round(Number(el.value) || 0) : el.value.trim();
             await game.settings.set(MODULE_ID, core.S.molds, core.customMolds().map((m) => (m.id === mold ? { ...m, [key]: value || (key === "budget" ? 0 : m.name) } : m)));
         }));
+        const cantrip = root.querySelector("input[name=cantrip]");
+        cantrip?.addEventListener("dragover", (e) => e.preventDefault());
+        cantrip?.addEventListener("drop", async (e) => {
+            e.preventDefault();
+            const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(e);
+            const spell = data?.uuid ? await fromUuid(data.uuid) : null;
+            if (spell?.type !== "spell" || !spell.system.traits.value.includes("cantrip")) return ui.notifications.warn(core.t("NotCantrip"));
+            cantrip.value = data.uuid;
+            root.querySelector("input[name=cantripName]").value = spell.name;
+        });
         const drop = root.querySelector(".wm-fgm-drop");
         drop?.addEventListener("dragover", (e) => e.preventDefault());
         drop?.addEventListener("drop", (e) => this.#onDropWeapon(e));

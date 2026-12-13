@@ -1001,6 +1001,10 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-fg-result p { margin: 2px 0; }
 .wm-fg-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wm-fg-slot { position: relative; }
+.wm-fg-enchant { grid-column: 1 / -1; }
+.wm-fg .wm-fg-enchant button.wm-fg-pick { flex-direction: row; justify-content: center; gap: 8px; height: 40px; }
+.wm-fg .wm-fg-enchant .wm-fg-pick img { width: 28px; height: 28px; }
+.wm-fg .wm-fg-enchant .wm-fg-empty { margin: 0; }
 .wm-fg button.wm-fg-pick { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; height: 96px; padding: 5px; text-align: center; }
 .wm-fg-pick img { width: 40px; height: 40px; }
 .wm-fg-kind { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #d69a3c; }

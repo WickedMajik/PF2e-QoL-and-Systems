@@ -58,7 +58,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - All features share `styles/tweaks.css`, so give classes a feature prefix (`wm-respart`, not `wm-tile`): the slot machine's `.wm-tile` broke the Resonator bay in 0.13.0.
 
 ## Open items / ideas
-- Forge 0.29.0 alloys: one die step down plus one non-scaling elemental die (flat bonus on d4), tiers at levels 1, 10, 16. Next agreed: an enchantment slot (effects only, separate from points, no requirements yet). Advanced +2 points looks 1 too generous (not yet changed).
+- Forge 0.29.0 alloys: one die step down plus one non-scaling elemental die (flat bonus on d4), tiers at levels 1, 10, 16. 0.30.0: `enchant` slot (no points, no proficiency slot, DC +1); `enchant.js` creates the cantrip entry and actions for whoever holds the weapon (flag `enchant` on the weapon, `grantedBy` on the granted items). Advanced +2 points looks 1 too generous (not yet changed).
 - Forge 0.26.0 tested fine by the user; 0.27.0 (weapon categories via `withCategory`, result on the roll card) untested. A test checks that every component is usable on every mold it fits.
 - A Hero Point reroll of the Crafting check does not change the forge result (materials are settled right after the first roll).
 - PF2e precious-material weapon price is material price x (1 + Bulk/10, Bulk at least 1); base price is not added.

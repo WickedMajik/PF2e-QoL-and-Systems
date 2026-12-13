@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { matches } from "../scripts/features/forge/gm-view.js";
 import { CATEGORIES, COMPONENTS, MOLDS, slotsFor } from "../scripts/features/forge/data.js";
-import { compute, validate, cost, spending, chunksNeeded, gradesFor, ruleElements, weaponSource, moldFromWeapon, craftDC, withCategory, fits } from "../scripts/features/forge/rules.js";
+import { compute, validate, cost, spending, chunksNeeded, gradesFor, waveDice, ruleElements, weaponSource, moldFromWeapon, craftDC, withCategory, fits } from "../scripts/features/forge/rules.js";
 
 const mold = (id) => MOLDS.find((m) => m.id === id);
 const p = (id) => { const c = COMPONENTS.find((x) => x.id === id); assert.ok(c, id); return c; };
@@ -36,6 +36,12 @@ assert.deepEqual(codes(validate(mold("sword"), { extra: p("ember-alloy-greater")
 // the wizard's simple agile fire sword
 r = compute(withCategory(mold("sword"), "simple"), [p("slim-blade"), p("balanced-pommel"), p("ember-alloy")]);
 assert.deepEqual([r.die, r.alloy, r.traits, r.points, codes(r)], ["d4", { type: "fire", flat: 1 }, ["finesse", "agile"], 1, []]);
+// enchantments: no points, no proficiency slot, magical
+r = validate(mold("sword"), { head: p("broad-blade"), handle: p("wooden-grip"), enchant: p("wave") }, 1);
+assert.deepEqual([codes(r), r.points, r.traits, r.grants.map((g) => g.type)], [[], 0, ["magical"], ["wave"]]);
+assert.ok(codes(validate(mold("sword"), { extra: p("glow") }, 4)).includes("Fit"));
+assert.equal(weaponSource({ mold: mold("sword"), result: r, metal: "steel", level: 9, name: "x", description: "", dc: 26 }).flags["pf2e-tweaks"].enchant.grants.length, 1);
+assert.deepEqual([waveDice(1), waveDice(9), waveDice(20)], [1, 5, 10]);
 // a component made before 0.29 still works
 assert.equal(compute(mold("sword"), [{ id: "old", name: "old", cost: 1, effects: [{ type: "split", value: "acid" }] }]).alloy.size, "d4");
 assert.deepEqual(codes(compute(mold("spear"), [p("double-edge")])), []);

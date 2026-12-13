@@ -83,7 +83,7 @@ export class ForgeApp extends ApplicationV2 {
             proficiency,
             molds, mold: p.mold, metal: choice.metal, grade: choice.grade, grades, result: p.result, price: p.price, level: p.level, dc: p.dc,
             slots: slotIds.map((id) => ({ id, part: p.chosen[id] ?? null })), activeSlot: this.#slot,
-            used: p.parts.length, max: slotLimit(p.rank), options, errors, missing,
+            used: Object.keys(p.chosen).filter((slot) => slot !== "enchant").length, max: slotLimit(p.rank), options, errors, missing,
             name: choice.name, defaultName: core.defaultName(p.mold, choice.metal), isGM: game.user.isGM, free: choice.free,
             chunksHave: core.chunkCount(actor, choice.metal), coinsText: core.coinText(p.price.copper), coinsHave: core.coinText(core.copperOf(actor)),
             canForge: actor.isOwner && !errors.length && !missing.length,
