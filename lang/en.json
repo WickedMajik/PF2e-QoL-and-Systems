@@ -974,6 +974,16 @@
         "expert": "expert",
         "master": "master",
         "legendary": "legendary"
+      },
+      "Filter": {
+        "Search": "Search name or effect...",
+        "AnySlot": "any slot",
+        "AnyWeapon": "any weapon",
+        "Source": {
+          "all": "all",
+          "builtin": "built-in",
+          "custom": "mine"
+        }
       }
     }
   }

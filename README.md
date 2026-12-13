@@ -63,7 +63,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Forge it as a simple, martial or advanced weapon.
 - Components add traits, change the damage die, make it two-handed or split it into an element; a point budget keeps weapons at normal power.
 - Crafting proficiency sets the number of component slots; the DC grows with each component. Special metals need the system's chunk items.
-- GM **Forge** window: hand out components or build new ones without code.
+- GM **Forge** window: hand out components or build new ones without code, with search and filters.
 - Macro: `game.modules.get("pf2e-tweaks").api.forge.open(actor)`
 
 ### Settings

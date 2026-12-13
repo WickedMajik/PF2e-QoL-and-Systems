@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.28.0 - Forge: component filters
+
+- The GM's Forge window can filter components by search words, slot, weapon type, and built-in or your own, with a count of how many match.
+
 ## 0.27.0 - Forge: simple, martial and advanced weapons
 
 - New **Weapon** choice in the forge, showing your character's attack proficiency with each. Simple has a damage die one size below martial; advanced has the martial die, 2 extra points and may reach d10 in one hand.

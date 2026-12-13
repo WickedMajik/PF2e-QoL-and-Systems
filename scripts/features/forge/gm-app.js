@@ -1,7 +1,7 @@
 import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { moldFromWeapon } from "./rules.js";
-import { gmHtml, readForm } from "./gm-view.js";
+import { gmHtml, matches, readForm } from "./gm-view.js";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -21,6 +21,7 @@ export class ForgeGMApp extends ApplicationV2 {
 
     #editing = null;
     #target = null;
+    #filter = { text: "", slot: "", family: "", source: "" };
 
     static open() {
         if (!game.user.isGM) return;
@@ -40,7 +41,7 @@ export class ForgeGMApp extends ApplicationV2 {
         if (!targets.some((a) => a.id === this.#target)) this.#target = targets[0]?.id ?? null;
         const custom = new Set(core.customComponents().map((c) => c.id));
         return gmHtml({
-            editing: this.#editing, targets, target: this.#target, molds: core.customMolds(),
+            editing: this.#editing, filter: this.#filter, targets, target: this.#target, molds: core.customMolds(),
             components: core.allComponents().map((c) => ({ ...c, custom: custom.has(c.id), text: core.effectText(c) }))
                 .sort((a, b) => b.custom - a.custom || a.name.localeCompare(b.name)),
         }, core.t, core.esc);
@@ -50,6 +51,22 @@ export class ForgeGMApp extends ApplicationV2 {
         const scroll = content.querySelector(".wm-fgm")?.scrollTop ?? 0;
         content.innerHTML = result;
         const root = content.querySelector(".wm-fgm");
+        // filtering only hides rows, so the search box keeps its cursor
+        const apply = () => {
+            const rows = [...root.querySelectorAll(".wm-fgm-part")];
+            let shown = 0;
+            for (const row of rows) {
+                row.hidden = !matches(row.dataset, this.#filter);
+                if (!row.hidden) shown++;
+            }
+            const count = root.querySelector(".wm-fgm-count");
+            if (count) count.textContent = `${shown} / ${rows.length}`;
+        };
+        root.querySelectorAll("[data-filter]").forEach((el) => el.addEventListener("input", () => {
+            this.#filter[el.dataset.filter] = el.value;
+            apply();
+        }));
+        apply();
         root.scrollTop = scroll;
         root.querySelector("form")?.addEventListener("submit", (e) => e.preventDefault());
         root.querySelector("[data-field=target]")?.addEventListener("change", (e) => { this.#target = e.currentTarget.value; });

@@ -1029,6 +1029,11 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-fg button.wm-fg-go { padding: 8px; font-weight: bold; background: #7a3b1d; }
 .wm-fgm { height: 100%; overflow-y: auto; color: #e8e0d0; }
 .wm-fgm-top, .wm-fgm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; justify-content: space-between; margin-bottom: 6px; }
+.wm-fgm-filters { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.wm-fgm-filters input { flex: 1; min-width: 0; }
+.wm-fgm-filters select { width: auto; }
+.wm-fgm-count { white-space: nowrap; opacity: 0.65; font-size: 12px; }
+.wm-fgm-list li[hidden] { display: none; }
 .wm-fgm-list { list-style: none; margin: 0; padding: 0; }
 .wm-fgm-list li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 0; border-bottom: 1px solid #38302a; }
 .wm-fgm-list img { width: 28px; height: 28px; flex: none; }

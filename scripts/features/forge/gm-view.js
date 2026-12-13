@@ -48,7 +48,7 @@ export function readForm(id, get, all) {
 
 export function gmHtml(v, t, esc) {
     if (v.editing) return `<div class="wm-fgm">${editorHtml(v.editing, t, esc)}</div>`;
-    const rows = v.components.map((c) => `<li><img src="${esc(c.img)}" alt=""><span class="wm-fg-name">${esc(c.name)}</span>
+    const rows = v.components.map((c) => `<li class="wm-fgm-part" data-slot="${esc(c.slot)}" data-groups="${esc(c.groups.join(" "))}" data-custom="${c.custom ? 1 : 0}" data-find="${esc(`${c.name} ${c.text}`.toLowerCase())}"><img src="${esc(c.img)}" alt=""><span class="wm-fg-name">${esc(c.name)}</span>
         <span class="wm-fg-text">${esc(t(`Slot.${c.slot}`))} (${c.cost > 0 ? "+" : ""}${c.cost}): ${esc(c.text)}</span>
         <button type="button" data-action="fgmGive" data-id="${esc(c.id)}">${esc(t("Give"))}</button>
         <button type="button" data-action="fgmEdit" data-id="${esc(c.id)}" title="${esc(c.custom ? t("Edit.Edit") : t("Edit.Copy"))}"><i class="fa-solid ${c.custom ? "fa-pen" : "fa-copy"}"></i></button>
@@ -59,9 +59,26 @@ export function gmHtml(v, t, esc) {
     return `<div class="wm-fgm">
         <div class="wm-fgm-top"><label>${esc(t("GiveTo"))}<select data-field="target">${v.targets.map((a) => `<option value="${esc(a.id)}" ${a.id === v.target ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>
             <button type="button" data-action="fgmNew"><i class="fa-solid fa-plus"></i> ${esc(t("Edit.New"))}</button></div>
-        <ul class="wm-fgm-list">${rows}</ul>
+        <div class="wm-fgm-filters">
+            <input type="text" data-filter="text" value="${esc(v.filter.text)}" placeholder="${esc(t("Filter.Search"))}">
+            <select data-filter="slot">${options(["", ...SLOT_TYPES], v.filter.slot, (s) => esc(s ? t(`Slot.${s}`) : t("Filter.AnySlot")))}</select>
+            <select data-filter="family">${options(["", ...FAMILIES], v.filter.family, (f) => esc(f || t("Filter.AnyWeapon")))}</select>
+            <select data-filter="source">${options(["", "builtin", "custom"], v.filter.source, (s) => esc(t(`Filter.Source.${s || "all"}`)))}</select>
+            <span class="wm-fgm-count"></span>
+        </div>
+        <ul class="wm-fgm-list wm-fgm-parts">${rows}</ul>
         <h3>${esc(t("CustomMolds"))}</h3>
         <div class="wm-fgm-drop">${esc(t("DropWeapon"))}</div>
         <ul class="wm-fgm-list wm-fgm-molds">${molds}</ul>
     </div>`;
+}
+
+/** Does a component row match the filters? `row` holds slot, groups (space separated), custom ("1"/"0"), find */
+export function matches(row, filter) {
+    const words = filter.text.toLowerCase().split(/\s+/).filter(Boolean);
+    const groups = row.groups.split(" ");
+    return words.every((w) => row.find.includes(w))
+        && (!filter.slot || row.slot === filter.slot)
+        && (!filter.family || groups.includes(filter.family) || groups.includes("*"))
+        && (!filter.source || (filter.source === "custom") === (row.custom === "1"));
 }

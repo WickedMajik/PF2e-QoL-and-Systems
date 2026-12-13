@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { matches } from "../scripts/features/forge/gm-view.js";
 import { CATEGORIES, COMPONENTS, MOLDS, slotsFor } from "../scripts/features/forge/data.js";
 import { compute, validate, cost, spending, chunksNeeded, gradesFor, ruleElements, weaponSource, moldFromWeapon, craftDC, withCategory, fits } from "../scripts/features/forge/rules.js";
 
@@ -83,4 +84,11 @@ for (const base of MOLDS) for (const c of COMPONENTS) {
     };
     assert.ok(CATEGORIES.some((cat) => usable(withCategory(base, cat))), `${c.id} can never be used on ${base.id}`);
 }
+const row = { slot: "head", groups: "sword axe", custom: "0", find: "hooked tip trip" };
+const none = { text: "", slot: "", family: "", source: "" };
+assert.ok(matches(row, none));
+assert.ok(matches(row, { ...none, text: "TRIP hook", family: "axe", slot: "head", source: "builtin" }));
+assert.ok(!matches(row, { ...none, family: "bow" }));
+assert.ok(!matches(row, { ...none, source: "custom" }));
+assert.ok(matches({ ...row, groups: "*" }, { ...none, family: "bow" }));
 console.log("forge ok");
