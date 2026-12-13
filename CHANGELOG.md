@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.29.0 - Forge: alloys reworked
+
+- An alloy now makes the weapon's die one size smaller and adds **one** elemental die, which does not grow with striking. A d4 weapon keeps its die and gets a small flat bonus instead.
+- Ember and Frost alloys come in three strengths: lesser (d4, or +1), greater (d6, or +2, level 10) and major (d8, or +3, level 16). Both cost 0 points and now fit knives.
+- Components can have a minimum level. The component editor has an alloy element, alloy die and minimum level.
+- Weapons already forged are unchanged.
+
 ## 0.28.0 - Forge: component filters
 
 - The GM's Forge window can filter components by search words, slot, weapon type, and built-in or your own, with a count of how many match.

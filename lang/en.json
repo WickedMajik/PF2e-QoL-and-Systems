@@ -886,9 +886,9 @@
         "TwoHanded": "two-handed",
         "Range": "range +{value} ft",
         "Light": "sheds light",
-        "Split": "half the die becomes {value}",
         "Block": "no {value}",
-        "Skill": "+{value} circumstance to {skill}"
+        "Skill": "+{value} circumstance to {skill}",
+        "Alloy": "die one size smaller, +1{die} {value} (flat bonus on a d4 weapon)"
       },
       "ComponentText": "Forge component. Slot: {slot}. Fits: {groups}. Points: {cost}.",
       "AnyWeapon": "any weapon",
@@ -897,7 +897,6 @@
       "ForgedBy": "Forged by {name} ({mold}).",
       "Error": {
         "Twice": "{name} is already used.",
-        "OneSplit": "Only one alloy fits.",
         "AlreadyTwoHanded": "The weapon is already two-handed.",
         "HasTrait": "Already has {trait}.",
         "DieSmall": "The damage die cannot get smaller.",
@@ -905,14 +904,15 @@
         "Agile": "Agile needs one hand and a d6 or smaller die.",
         "Thrown": "Thrown needs a one-handed weapon.",
         "Blocked": "Another part does not allow {trait}.",
-        "SplitSmall": "An alloy needs a d8 or bigger die.",
         "Points": "Too many points: {points} of {budget}. A part with a minus cost or an Advanced weapon helps.",
         "Fit": "{name} does not fit here.",
         "Untrained": "You must be trained in Crafting.",
         "Slots": "Your Crafting proficiency fills only {n} slots.",
         "Grade": "Pick a metal grade.",
         "Changed": "Your inventory changed during the roll; nothing was used.",
-        "DieBigOneHand": "One-handed stops at {die}: make it two-handed or Advanced."
+        "DieBigOneHand": "One-handed stops at {die}: make it two-handed or Advanced.",
+        "OneAlloy": "Only one alloy fits.",
+        "Level": "{name} needs level {level}."
       },
       "Missing": {
         "Component": "Missing component: {name}.",
@@ -952,7 +952,6 @@
         "Traits": "Adds traits",
         "Die": "Damage die steps",
         "Bulk": "Bulk",
-        "Split": "Split die into",
         "Range": "Range +",
         "Skill": "+1 circumstance to",
         "Note": "Description note",
@@ -960,7 +959,10 @@
         "Cancel": "Cancel",
         "Delete": "Delete component",
         "DeleteAsk": "Delete this component? Copies already handed out keep working.",
-        "Budget": "Points"
+        "Budget": "Points",
+        "Alloy": "Alloy element",
+        "AlloyDie": "Alloy die",
+        "Level": "Minimum level"
       },
       "Weapon": "Weapon",
       "Category": {

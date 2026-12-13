@@ -1,12 +1,9 @@
 /** Forge rules (pure, no Foundry globals): what a mold + metal + components turn into. */
-import { DICE, METALS, SLOTS_BY_RANK, SPLIT_TYPES, TRAIT_COSTS, GROUP_FAMILY, slotType } from "./data.js";
+import { DICE, ALLOY_TIERS, ELEMENTS, METALS, SLOTS_BY_RANK, TRAIT_COSTS, GROUP_FAMILY, slotType } from "./data.js";
 
 const dieIndex = (d) => DICE.indexOf(d);
 export const slotLimit = (rank) => SLOTS_BY_RANK[Math.max(0, Math.min(4, rank))];
 export const fits = (component, family, slot) => component.slot === slotType(slot) && (component.groups.includes("*") || component.groups.includes(family));
-
-/** How an elemental alloy splits a die: [kept physical die, element die] */
-const SPLITS = { d8: ["d4", "d4"], d10: ["d6", "d4"], d12: ["d6", "d6"] };
 
 /**
  * The mold made as a simple, martial or advanced weapon. Simple has a die one size smaller than martial;
@@ -27,12 +24,12 @@ export function withCategory(mold, category) {
 
 /**
  * Apply the components to a mold.
- * @returns {{die, split, hands, traits, bulk, range, light, skills, notes, points, budget, errors: {code, data}[]}}
+ * @returns {{die, alloy, hands, traits, bulk, range, light, skills, notes, points, budget, errors: {code, data}[]}}
  */
 export function compute(mold, parts) {
     const errors = [];
     const fail = (code, data = {}) => errors.push({ code, data });
-    let step = 0, bulkShift = 0, range = mold.range, split = null, light = 0, two = 0, points = 0;
+    let step = 0, bulkShift = 0, range = mold.range, alloy = null, light = 0, two = 0, points = 0;
     const traits = [...mold.traits];
     const added = [], blocked = [], skills = [], notes = [], ids = new Set();
 
@@ -49,9 +46,10 @@ export function compute(mold, parts) {
             else if (effect.type === "block") blocked.push(effect.value);
             else if (effect.type === "skill") skills.push(effect);
             else if (effect.type === "note") notes.push(effect.value);
-            else if (effect.type === "split") {
-                if (split) fail("OneSplit");
-                else if (SPLIT_TYPES.includes(effect.value)) split = { type: effect.value };
+            // "split" is the pre-0.29 alloy effect, still found on components made then
+            else if (effect.type === "alloy" || effect.type === "split") {
+                if (alloy) fail("OneAlloy");
+                else if (ELEMENTS.includes(effect.value)) alloy = { type: effect.value, size: effect.size ?? "d4" };
             } else if (effect.type === "trait") {
                 const value = effect.value === "versatile" ? (mold.damageType === "piercing" ? "versatile-s" : "versatile-p") : effect.value;
                 added.push(value);
@@ -75,15 +73,15 @@ export function compute(mold, parts) {
     if (index > cap) fail(oneHandLimit ? "DieBigOneHand" : "DieBig", { die: DICE[cap] });
     let finalDie = DICE[Math.max(0, Math.min(DICE.length - 1, index))];
 
+    // an alloy costs one die step and adds one elemental die (never more with striking); a d4 cannot shrink, so it gets a small flat bonus
+    if (alloy) {
+        if (finalDie === "d4") alloy = { type: alloy.type, flat: (ALLOY_TIERS.find((t) => t.size === alloy.size) ?? ALLOY_TIERS[0]).flat };
+        else finalDie = DICE[dieIndex(finalDie) - 1];
+    }
+
     if (traits.includes("agile") && (hands === "2" || dieIndex(finalDie) > dieIndex("d6"))) fail("Agile");
     if (traits.some((v) => v.startsWith("thrown-")) && hands === "2" && added.some((v) => v.startsWith("thrown-"))) fail("Thrown");
     for (const value of blocked) if (traits.includes(value)) fail("Blocked", { trait: value });
-
-    if (split) {
-        const sizes = SPLITS[finalDie];
-        if (!sizes) fail("SplitSmall");
-        else { [finalDie, split.die] = sizes; }
-    }
 
     // light (L) counts as nothing when adding up, and nothing at all becomes L again
     let bulk = mold.bulk;
@@ -93,13 +91,14 @@ export function compute(mold, parts) {
     }
 
     if (points > mold.budget) fail("Points", { points, budget: mold.budget });
-    return { die: finalDie, split, hands, traits, bulk, range, light, skills, notes, points, budget: mold.budget, errors };
+    return { die: finalDie, alloy, hands, traits, bulk, range, light, skills, notes, points, budget: mold.budget, errors };
 }
 
 /** Problems with the selection as a whole, including the crafter's slot limit and fit */
-export function validate(mold, selection, rank) {
+export function validate(mold, selection, rank, level = 20) {
     const entries = Object.entries(selection).filter(([, part]) => part);
     const result = compute(mold, entries.map(([, part]) => part));
+    for (const [, part] of entries) if (level < (part.level ?? 0)) result.errors.push({ code: "Level", data: { name: part.name, level: part.level } });
     for (const [slot, part] of entries) if (!fits(part, mold.family, slot)) result.errors.push({ code: "Fit", data: { name: part.name } });
     if (rank < 1) result.errors.push({ code: "Untrained", data: {} });
     else if (entries.length > slotLimit(rank)) result.errors.push({ code: "Slots", data: { n: slotLimit(rank) } });
@@ -139,7 +138,9 @@ export const craftDC = (levelDC, parts) => levelDC + parts.length;
 /** Rule elements for what traits cannot express */
 export function ruleElements(result) {
     const rules = [];
-    if (result.split) rules.push({ key: "DamageDice", selector: "{item|_id}-damage", diceNumber: "@item.system.damage.dice", dieSize: result.split.die, damageType: result.split.type });
+    const { alloy } = result;
+    if (alloy?.flat) rules.push({ key: "FlatModifier", selector: "{item|_id}-damage", value: alloy.flat, damageType: alloy.type });
+    else if (alloy) rules.push({ key: "DamageDice", selector: "{item|_id}-damage", diceNumber: 1, dieSize: alloy.size, damageType: alloy.type });
     if (result.light) rules.push({ key: "TokenLight", value: { bright: result.light, dim: result.light * 2 } });
     for (const skill of result.skills) rules.push({ key: "FlatModifier", selector: skill.skill, type: "circumstance", value: skill.value });
     return rules;

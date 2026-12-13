@@ -33,7 +33,8 @@ export function forgeHtml(v, t, esc) {
         <span class="wm-fg-text">${esc(o.text)}</span>
         ${o.reason && !o.selected ? `<span class="wm-fg-why">${esc(o.reason)}</span>` : ""}
     </button>`).join("") : `<p class="wm-fg-hint">${esc(t("NoComponents"))}</p>`;
-    const die = `1${result.die} ${mold.damageType}${result.split ? ` + 1${result.split.die} ${result.split.type}` : ""}`;
+    const alloy = result.alloy ? ` + ${result.alloy.flat ?? `1${result.alloy.size}`} ${result.alloy.type}` : "";
+    const die = `1${result.die} ${mold.damageType}${alloy}`;
     const stats = [
         [t("Stat.Damage"), die],
         [t("Stat.Hands"), HANDS[result.hands]],

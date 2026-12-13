@@ -12,7 +12,7 @@ assert.equal(new Set(COMPONENTS.map((c) => c.id)).size, COMPONENTS.length);
 let r = compute(mold("sword"), [p("broad-blade"), p("wooden-grip"), p("wolf-teeth")]);
 assert.deepEqual([r.die, r.hands, r.bulk, r.points, r.traits, codes(r)], ["d12", "2", 1, 1, ["backstabber"], []]);
 r = compute(mold("sword"), [p("ember-alloy")]);
-assert.deepEqual([r.die, r.split, codes(r)], ["d4", { type: "fire", die: "d4" }, []]);
+assert.deepEqual([r.die, r.alloy, r.points, codes(r)], ["d6", { type: "fire", size: "d4" }, 0, []]);
 r = compute(mold("knife"), [p("balanced-pommel"), p("throwing-weight"), p("double-edge"), p("wolf-teeth")]);
 assert.deepEqual([r.die, r.points, r.bulk, codes(r)], ["d4", 5, 0.1, []]);
 assert.deepEqual(r.traits, ["agile", "thrown-10", "versatile-s", "backstabber"]);
@@ -28,7 +28,16 @@ assert.ok(codes(compute(mold("axe"), [p("great-head"), p("long-haft")])).include
 assert.ok(codes(compute(mold("knife"), [p("slim-blade"), p("wrapped-grip")])).includes("HasTrait"));
 assert.ok(codes(compute(mold("knife"), [p("lead-core"), p("balanced-pommel")])).includes("Blocked"));
 assert.ok(codes(compute(mold("axe"), [p("long-haft"), p("throwing-weight")])).includes("Thrown"));
-assert.ok(codes(compute(mold("knife"), [p("ember-alloy")])).includes("SplitSmall"));
+r = compute(mold("knife"), [p("ember-alloy-greater")]);
+assert.deepEqual([r.die, r.alloy, codes(r)], ["d4", { type: "fire", flat: 2 }, []]);
+assert.ok(codes(compute(mold("sword"), [p("ember-alloy"), p("frost-alloy")])).includes("OneAlloy"));
+assert.ok(codes(validate(mold("sword"), { extra: p("ember-alloy-greater") }, 4, 9)).includes("Level"));
+assert.deepEqual(codes(validate(mold("sword"), { extra: p("ember-alloy-greater") }, 4, 10)), []);
+// the wizard's simple agile fire sword
+r = compute(withCategory(mold("sword"), "simple"), [p("slim-blade"), p("balanced-pommel"), p("ember-alloy")]);
+assert.deepEqual([r.die, r.alloy, r.traits, r.points, codes(r)], ["d4", { type: "fire", flat: 1 }, ["finesse", "agile"], 1, []]);
+// a component made before 0.29 still works
+assert.equal(compute(mold("sword"), [{ id: "old", name: "old", cost: 1, effects: [{ type: "split", value: "acid" }] }]).alloy.size, "d4");
 assert.deepEqual(codes(compute(mold("spear"), [p("double-edge")])), []);
 
 // slots and fit
@@ -53,9 +62,10 @@ assert.equal(craftDC(20, parts), 21);
 
 // item
 r = compute(mold("sword"), [p("ember-alloy")]);
-assert.equal(ruleElements(r)[0].dieSize, "d4");
+assert.deepEqual([ruleElements(r)[0].dieSize, ruleElements(r)[0].diceNumber], ["d4", 1]);
+assert.equal(ruleElements(compute(mold("knife"), [p("ember-alloy")]))[0].key, "FlatModifier");
 const src = weaponSource({ mold: mold("sword"), result: r, metal: "silver", grade: "low", level: 5, name: "x", description: "" });
-assert.deepEqual([src.system.damage.die, src.system.material, src.system.level.value], ["d4", { type: "silver", grade: "low" }, 5]);
+assert.deepEqual([src.system.damage.die, src.system.material, src.system.level.value], ["d6", { type: "silver", grade: "low" }, 5]);
 
 // custom mold from a weapon
 const dagger = { type: "weapon", name: "Dagger", img: "a", system: { group: "knife", damage: { die: "d4", damageType: "piercing" }, bulk: { value: 0.1 }, price: { value: { sp: 2 } }, category: "simple", usage: { value: "held-in-one-hand" }, traits: { value: ["agile", "finesse", "thrown-10", "versatile-s"] } } };

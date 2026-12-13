@@ -45,10 +45,16 @@ export const TRAIT_COSTS = {
     finesse: 1, versatile: 1, "versatile-p": 1, "versatile-s": 1, "versatile-b": 1, "thrown-10": 1, shove: 1, disarm: 1, trip: 1, parry: 1,
     sweep: 1, backstabber: 1, backswing: 1, grapple: 1, propulsive: 1, twin: 1, "free-hand": 1, concealable: 1, nonlethal: 1,
 };
-export const SPLIT_TYPES = ["fire", "cold", "electricity", "acid", "sonic"];
+export const ELEMENTS = ["fire", "cold", "electricity", "acid", "sonic"];
+
+/** Alloy strength, unlocked at the same levels as PF2e's precious material grades. `flat` is used on a d4 weapon. */
+export const ALLOY_TIERS = [
+    { suffix: "", label: "lesser", size: "d4", flat: 1, level: 1 },
+    { suffix: "-greater", label: "greater", size: "d6", flat: 2, level: 10 },
+    { suffix: "-major", label: "major", size: "d8", flat: 3, level: 16 },
+];
 
 const MELEE = ["sword", "knife", "axe", "hammer", "club", "spear"];
-const SPLITTABLE = ["sword", "axe", "hammer", "club", "spear"]; // a knife never reaches the d8 an alloy needs
 const part = (id, name, img, slot, groups, cost, effects, chunks = 0) => ({ id, name, img, slot, groups, cost, chunks, effects });
 const trait = (value) => ({ type: "trait", value });
 const die = (value) => ({ type: "die", value });
@@ -74,8 +80,13 @@ export const COMPONENTS = [
     part("wolf-teeth", "Wolf teeth", `${C}/leather/fur-white.webp`, "extra", ["sword", "knife", "axe", "spear", "club"], 1, [trait("backstabber")]),
     part("bear-sinew", "Bear sinew", `${C}/biological/organ-heart-red.webp`, "extra", ["axe", "hammer", "club"], 1, [trait("shove")]),
     part("spider-silk", "Spider silk cord", `${C}/cloth/thread-spindle-white-grey.webp`, "extra", MELEE, 1, [trait("disarm")]),
-    part("ember-alloy", "Ember alloy", `${C}/metal/barstock-heated-steel.webp`, "extra", SPLITTABLE, 1, [{ type: "split", value: "fire" }]),
-    part("frost-alloy", "Frost alloy", `${C}/metal/ingot-hammered-silver.webp`, "extra", SPLITTABLE, 1, [{ type: "split", value: "cold" }]),
+    ...["fire:ember:Ember:barstock-heated-steel", "cold:frost:Frost:ingot-hammered-silver"].flatMap((line) => {
+        const [element, id, name, icon] = line.split(":");
+        return ALLOY_TIERS.map((tier) => ({
+            ...part(`${id}-alloy${tier.suffix}`, `${name} alloy (${tier.label})`, `${C}/metal/${icon}.webp`, "extra", MELEE, 0, [{ type: "alloy", value: element, size: tier.size }]),
+            level: tier.level,
+        }));
+    }),
     part("glowing-shard", "Glowing shard", `${C}/gems/gem-rough-pendeloque-blue.webp`, "extra", ["*"], 0, [{ type: "light", value: 20 }]),
     part("lead-core", "Lead core", `${C}/metal/ingot-plain-steel.webp`, "extra", MELEE, -1, [bulk(1), { type: "block", value: "agile" }]),
     part("great-limbs", "Great limbs", `${ICON}/bows/longbow-recurve-brown.webp`, "limbs", ["bow"], 0, [TWO, die(1), bulk(1), { type: "range", value: 40 }, trait("volley-30")]),

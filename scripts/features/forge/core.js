@@ -76,7 +76,7 @@ export function effectText(def) {
         else if (e.type === "hands") out.push(t("Effect.TwoHanded"));
         else if (e.type === "range") out.push(t("Effect.Range", { value: e.value }));
         else if (e.type === "light") out.push(t("Effect.Light"));
-        else if (e.type === "split") out.push(t("Effect.Split", { value: e.value }));
+        else if (e.type === "alloy" || e.type === "split") out.push(t("Effect.Alloy", { die: e.size ?? "d4", value: e.value }));
         else if (e.type === "block") out.push(t("Effect.Block", { value: e.value }));
         else if (e.type === "skill") out.push(t("Effect.Skill", { value: e.value, skill: e.skill }));
         else if (e.type === "note") out.push(e.value);
@@ -89,7 +89,7 @@ export function componentSource(def) {
     return {
         name: def.name, type: "equipment", img: def.img,
         system: {
-            level: { value: 0 }, quantity: 1, bulk: { value: 0.1 }, price: { value: { gp: 0 } },
+            level: { value: def.level ?? 0 }, quantity: 1, bulk: { value: 0.1 }, price: { value: { gp: 0 } },
             traits: { rarity: "common", value: [] },
             description: { value: `<p>${esc(effectText(def))}</p><p>${esc(info)}</p>` },
             rules: [],
@@ -117,9 +117,9 @@ export function plan(actor, { moldId, category, metal, grade, selection }) {
     const chosen = Object.fromEntries(Object.entries(selection).map(([slot, id]) => [slot, byId.get(id)]).filter(([, def]) => def));
     const parts = Object.values(chosen);
     const rank = actor.skills?.crafting?.rank ?? 0;
-    const result = validate(mold, chosen, rank);
-    const price = cost(mold, metal, grade, result, parts);
     const level = actor.level ?? 1;
+    const result = validate(mold, chosen, rank, level);
+    const price = cost(mold, metal, grade, result, parts);
     return { mold, metal, grade, chosen, parts, rank, result, price, level, dc: craftDC(levelDC(level), parts) };
 }
 

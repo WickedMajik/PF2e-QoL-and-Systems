@@ -65,7 +65,7 @@ export class ForgeApp extends ApplicationV2 {
         const options = [...known.values()]
             .filter((part) => fits(part, p.mold.family, this.#slot) && (free || owned.has(part.id)))
             .map((part) => {
-                const trial = validate(p.mold, { ...p.chosen, [this.#slot]: part }, p.rank);
+                const trial = validate(p.mold, { ...p.chosen, [this.#slot]: part }, p.rank, p.level);
                 return {
                     part, quantity: owned.get(part.id)?.quantity ?? 0, text: core.effectText(part),
                     selected: p.chosen[this.#slot]?.id === part.id,
