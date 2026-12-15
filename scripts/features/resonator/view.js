@@ -1,5 +1,6 @@
 /** Builds the HTML of the Resonator window. Pure: everything comes in through `v`, so it can be tested without Foundry. */
 import { buildResonator, describeComponent, setPreview } from "./build.js";
+import { UPGRADE_COST, upgradeInfo } from "./upgrade.js";
 import { COMPONENTS, ROMAN, SETS, SLOTS, SLOT_ICON, componentById, setById } from "./data.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -19,6 +20,8 @@ const compName = (c) => componentById(c.cid)?.name ?? c.cid;
  * @param {{comp: object, actorId: string, actorName: string}[]} v.equipped components installed in any character's device
  * @param {{kind: "pool"|"slot"|"worn", id?: string, slot?: string}|null} v.selected
  * @param {{set: string, slot: string, rank: number}} v.gm values of the GM's "give" form
+ * @param {{target: string, chosen: string[]}|null} v.feed the player is choosing spares to feed into `target`
+ * @param {boolean} v.canFeed may raise tiers (owner or GM)
  * @param {(key: string, data?: object) => string} v.t
  */
 export function renderDevice(v) {
@@ -61,8 +64,10 @@ function tile(v, set, { comp: c, wearer }) {
     const sel = (v.selected?.kind === kind && v.selected.id === c.id)
         || (!!wearer && v.selected?.kind === "slot" && v.slots[v.selected.slot]?.id === c.id);
     const attrs = wearer ? "" : ` draggable="true" data-comp="${esc(c.id)}"`;
+    const feedTarget = v.feed ? v.pool.find((x) => x.id === v.feed.target) : null;
+    const feedClass = !feedTarget || wearer ? "" : c.id === feedTarget.id ? " feed-target" : c.rank !== feedTarget.rank ? " feed-off" : v.feed.chosen.includes(c.id) ? " feedable chosen" : " feedable";
     const worn = wearer ? `<small class="wm-respart-wearer"><i class="fa-solid fa-user"></i> ${esc(t("EquippedBy", { name: wearer.actorName }))}</small>` : "";
-    return `<li class="wm-respart${wearer ? " worn" : ""}${sel ? " sel" : ""}"${attrs} style="${chipStyle(c)}" data-action="resSelect" data-kind="${kind}" data-id="${esc(c.id)}">
+    return `<li class="wm-respart${wearer ? " worn" : ""}${sel ? " sel" : ""}${feedClass}"${attrs} style="${chipStyle(c)}" data-action="resSelect" data-kind="${kind}" data-id="${esc(c.id)}">
         <i class="${set.icon} wm-respart-set"></i>
         <span class="wm-respart-name">${esc(compName(c))}<small>${esc(set.name)} ${esc(cap(c.slot))}</small>${worn}</span>
         <i class="${SLOT_ICON[c.slot]} wm-respart-slot" data-tooltip="${esc(t(`Slot.${c.slot}`))}"></i>
@@ -131,12 +136,46 @@ function detail(v) {
         : from === "pool"
         ? `<button type="button" class="wm-btn primary" data-action="resInstall" data-comp="${esc(c.id)}"><i class="fa-solid fa-plug-circle-plus"></i> ${t("Install")}</button>`
         : `<button type="button" class="wm-btn" data-action="resRemove" data-slot="${c.slot}"><i class="fa-solid fa-eject"></i> ${t("Remove")}</button>`;
+    if (from === "pool" && v.feed?.target === c.id) return feedPanel(v, c, set);
+    const upgrade = from === "pool" ? upgradeBlock(v, c) : "";
     const swap = from === "pool" && v.slots[c.slot] ? `<p class="wm-dev-hint">${t("SwapNote", { name: compName(v.slots[c.slot]) })}</p>` : "";
     return `<section class="wm-detail" style="--c:${set.color}">
         <header><i class="${set.icon} wm-detail-icon"></i><div><h4>${esc(compName(c))} <span class="wm-rank">${ROMAN[c.rank]}</span></h4>
             <small><i class="${SLOT_ICON[c.slot]}"></i> ${t(`Slot.${c.slot}`)} · ${t(`Role.${c.slot}`)} · ${t("Rank")} ${ROMAN[c.rank]}</small></div></header>
-        <p>${esc(describeComponent(c))}</p>${unlock}${swap}
+        <p>${esc(describeComponent(c))}</p>${unlock}${swap}${upgrade}
         <div class="wm-detail-actions">${action}${v.canEdit || from === "worn" ? "" : `<span class="wm-dev-hint"><i class="fa-solid fa-lock"></i> ${t("Refused")}</span>`}</div></section>`;
+}
+
+/** "Raise this component's tier": says why it is not possible yet, or offers the button */
+function upgradeBlock(v, c) {
+    const { t } = v;
+    const info = upgradeInfo(c, v.pool, v.level);
+    const text = {
+        max: t("UpgradeMax"),
+        level: t("UpgradeLevel", { next: ROMAN[info.next], level: info.level }),
+        spares: t("UpgradeSpares", { n: info.need, tier: ROMAN[c.rank], have: info.have, next: ROMAN[info.next] }),
+        ok: t("UpgradeHint", { n: UPGRADE_COST, tier: ROMAN[c.rank], next: ROMAN[info.next] }),
+    }[info.status];
+    if (!text) return "";
+    const button = info.status === "ok" && v.canFeed
+        ? ` <button type="button" class="wm-btn" data-action="resFeedStart" data-comp="${esc(c.id)}"><i class="fa-solid fa-arrow-up-right-dots"></i> ${t("Upgrade")}</button>` : "";
+    return `<p class="wm-detail-upgrade${info.status === "ok" ? "" : " dim"}"><i class="fa-solid fa-arrow-up-right-dots"></i> ${esc(text)}${button}</p>`;
+}
+
+/** While feeding: pick the spares in the list, then confirm */
+function feedPanel(v, c, set) {
+    const { t } = v;
+    const picked = v.feed.chosen.map((id) => v.pool.find((x) => x.id === id)).filter(Boolean);
+    const ready = picked.length === UPGRADE_COST;
+    return `<section class="wm-detail wm-feed" style="--c:${set.color}">
+        <header><i class="fa-solid fa-arrow-up-right-dots wm-detail-icon"></i><div><h4>${esc(compName(c))} <span class="wm-rank">${ROMAN[c.rank]}</span> → <span class="wm-rank">${ROMAN[c.rank + 1]}</span></h4>
+            <small>${t("FeedTitle")}</small></div></header>
+        <p>${esc(t("FeedPick", { n: UPGRADE_COST, tier: ROMAN[c.rank], chosen: picked.length }))}</p>
+        <ul class="wm-feed-list">${picked.map((x) => `<li style="--c:${setById(x.set).color}"><i class="${setById(x.set).icon}"></i> ${esc(compName(x))}</li>`).join("")}</ul>
+        <div class="wm-detail-actions">
+            <button type="button" class="wm-btn primary" data-action="resFeedConfirm"${ready ? "" : " disabled"}><i class="fa-solid fa-fire"></i> ${t("FeedConfirm")}</button>
+            <button type="button" class="wm-btn" data-action="resFeedCancel"><i class="fa-solid fa-xmark"></i> ${t("FeedCancel")}</button></div>
+        <p class="wm-dev-hint">${t("FeedWarning")}</p></section>`;
 }
 
 /* ---------- set bonuses ---------- */

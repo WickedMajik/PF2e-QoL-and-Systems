@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../../config.js";
 import { buildResonator, deviceDescription } from "./build.js";
+import { applyUpgrade } from "./upgrade.js";
 import { SLOTS, componentById, componentTitle, setById } from "./data.js";
 
 export const t = (key, data) => (data ? game.i18n.format(`PF2E_TWEAKS.Resonator.${key}`, data) : game.i18n.localize(`PF2E_TWEAKS.Resonator.${key}`));
@@ -151,6 +152,14 @@ async function doEject(actor, slot) {
     return true;
 }
 
+/** Feed spare components into one to raise its tier. The GM client checks everything: the player's client is not trusted. */
+async function doUpgrade(actor, targetId, spareIds) {
+    const next = applyUpgrade(getPool(), targetId, spareIds, actor?.level ?? 1);
+    if (!next) return false;
+    await setPool(next);
+    return true;
+}
+
 /** Permission check for a request made by `user` */
 function allowed(user, actor, device) {
     if (user.isGM) return true;
@@ -167,6 +176,9 @@ async function apply(action, user) {
         case "eject":
             if (!allowed(user, actor, device)) return false;
             return doEject(actor, action.slot);
+        case "upgrade": // any owner of the character, no daily preparations needed: the components are in the party's bay
+            if (!user.isGM && !actor?.testUserPermission(user, "OWNER")) return false;
+            return doUpgrade(actor, action.targetId, action.spareIds);
         case "give": // GM only: hand out a test component
             if (!user.isGM) return false;
             return !!(await addToPool([{ cid: action.cid, rank: action.rank }])).length;

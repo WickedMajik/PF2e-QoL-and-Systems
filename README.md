@@ -43,7 +43,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - A personal device (equipment item) with Lens (offense), Regulator (defense) and Core (utility) slots, opened from a button at the top of the character sheet's Inventory tab.
 - Four component sets (Adaptation, Illusion, Shadow, Weave), 24 components in three tiers. Two matching components unlock the set's resonance ability, three improve it.
 - Bonuses, resistances and senses are rule elements on the device; abilities become action items.
-- Components are found in digs and go to the party list; install by button or drag and drop. Slots change only during daily preparations (the GM can always unlock). Installed components stay listed, marked with the character who has them equipped.
+- Components are found in digs and go to the party list; install by button or drag and drop. Slots change only during daily preparations (the GM can always unlock). Installed components stay listed, marked with the character who has them equipped. Spare components can be fed into one to raise its tier (3 spares of the same tier per step; tier II opens at level 8, tier III at level 15).
 - Arcane-technology look with its own icon.
 
 ### Battle Effects

@@ -1,5 +1,6 @@
 import * as core from "./core.js";
 import { COMPONENTS } from "./data.js";
+import { UPGRADE_COST } from "./upgrade.js";
 import { renderDevice } from "./view.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -14,6 +15,7 @@ export class ResonatorApp extends ApplicationV2 {
         actions: {
             resLock: ResonatorApp.#onLock, resUnlock: ResonatorApp.#onUnlock, resAdd: ResonatorApp.#onAdd,
             resSelect: ResonatorApp.#onSelect, resInstall: ResonatorApp.#onInstall, resRemove: ResonatorApp.#onRemove,
+            resFeedStart: ResonatorApp.#onFeedStart, resFeedConfirm: ResonatorApp.#onFeedConfirm, resFeedCancel: ResonatorApp.#onFeedCancel,
         },
     };
 
@@ -21,6 +23,7 @@ export class ResonatorApp extends ApplicationV2 {
     #selected = null;
     #gm = { cid: COMPONENTS[0].id, rank: 1 };
     #gmOpen = false;
+    #feed = null; // { target, chosen: [] } while the player picks spares to feed into a component
 
     constructor({ actorId, ...options }) {
         super({ ...options, id: `${PREFIX}${actorId}` });
@@ -56,13 +59,15 @@ export class ResonatorApp extends ApplicationV2 {
             if (own) this.#selected = { kind: "slot", slot: own.slot };
             else if (!equipped.some((e) => e.comp.id === this.#selected.id)) this.#selected = null;
         }
+        // forget a feed in progress when its component is gone or its tier changed under it
+        if (this.#feed && !pool.some((c) => c.id === this.#feed.target && c.rank === this.#feed.rank)) this.#feed = null;
         // forget a selection that no longer exists
         if (this.#selected?.kind === "pool" && !pool.some((c) => c.id === this.#selected.id)) this.#selected = null;
         if (this.#selected?.kind === "slot" && !slots[this.#selected.slot]) this.#selected = null;
         return renderDevice({
             actorName: actor.name, level: actor.level ?? 1,
             canEdit: game.user.isGM || (actor.isOwner && unlocked), unlocked, isGM: game.user.isGM, isOwner: actor.isOwner,
-            pool, slots, equipped, selected: this.#selected, gm: this.#gm, t: core.t,
+            pool, slots, equipped, selected: this.#selected, feed: this.#feed, canFeed: game.user.isGM || actor.isOwner, gm: this.#gm, t: core.t,
         });
     }
 
@@ -133,6 +138,15 @@ export class ResonatorApp extends ApplicationV2 {
 
     static #onSelect(event, target) {
         const { kind, id } = target.dataset;
+        if (this.#feed) { // choosing spares: a click on a same-tier component toggles it, anything else is ignored
+            const comp = core.getPool().find((c) => c.id === id);
+            const goal = core.getPool().find((c) => c.id === this.#feed.target);
+            if (kind !== "pool" || !comp || !goal || comp.id === goal.id || comp.rank !== goal.rank) return;
+            const chosen = this.#feed.chosen;
+            if (chosen.includes(id)) chosen.splice(chosen.indexOf(id), 1);
+            else if (chosen.length < UPGRADE_COST) chosen.push(id);
+            return this.render();
+        }
         this.#selected = kind === "slot" ? { kind, slot: id } : { kind, id };
         this.render();
     }
@@ -141,6 +155,24 @@ export class ResonatorApp extends ApplicationV2 {
         const comp = core.getPool().find((c) => c.id === target.dataset.comp);
         if (comp) await this.#install(comp.slot, comp.id);
     }
+
+    static #onFeedStart(event, target) {
+        const comp = core.getPool().find((c) => c.id === target.dataset.comp);
+        if (!comp) return;
+        this.#selected = { kind: "pool", id: comp.id };
+        this.#feed = { target: comp.id, rank: comp.rank, chosen: [] };
+        this.render();
+    }
+
+    static async #onFeedConfirm() {
+        const feed = this.#feed;
+        if (!feed || feed.chosen.length !== UPGRADE_COST) return;
+        this.#feed = null;
+        await core.request({ type: "upgrade", actorId: this.#actorId, targetId: feed.target, spareIds: feed.chosen });
+        this.render();
+    }
+
+    static #onFeedCancel() { this.#feed = null; this.render(); }
 
     static async #onRemove(event, target) { await this.#remove(target.dataset.slot); }
     static async #onLock() { await core.setUnlocked(this.#actor, false); this.render(); }

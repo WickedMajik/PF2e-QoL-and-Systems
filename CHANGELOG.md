@@ -2,6 +2,12 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.32.0 - Resonator: feed spares to raise a tier
+
+- Click a component in the party's bay and press **Upgrade**: choose 3 other components of the same tier (any set, any slot) and feed them in to raise the first by one tier. The fed components are used up.
+- A tier opens only when the character reaches its level: tier II at level 8, tier III at level 15. Until then the panel says when it opens, and it also explains when there are not enough spares.
+- Works on the party's bay only (not on installed or worn components). Any owner of the character can do it, it does not need the daily preparations. The GM client checks every request.
+
 ## 0.31.0 - Dig: choose which Resonator sets can be found
 
 - The Dig finds window (GM) has a switch for each Resonator set. A set that is off never drops components in a dig, so the GM can steer what the party might find without the players knowing. All sets are on by default.
