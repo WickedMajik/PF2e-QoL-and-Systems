@@ -185,7 +185,7 @@ export async function resolve() {
     const state = getState();
     if (!["rolling", "review"].includes(state.phase)) return;
     const pool = [];
-    const cfg = { ...lootConfig(), finds: await finds.loadFinds(), found: finds.getFound(), maxSpecial: setting("digMaxSpecial") };
+    const cfg = { ...lootConfig(), finds: await finds.loadFinds(), found: finds.getFound(), maxSpecial: setting("digMaxSpecial"), disabledSets: finds.getDisabledSets() };
     const results = resolveDig(state, cfg, pool);
     results.caches = {};
     const result = reduce(state, { type: "setResults", results }, { isGM: true, canControl: () => true });

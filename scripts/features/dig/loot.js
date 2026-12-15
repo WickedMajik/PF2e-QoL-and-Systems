@@ -334,7 +334,8 @@ export function drawRoll({ degree, focus = "none", weights, mult = {}, tiered = 
 export function resolveDig(session, cfg, pool, rng = Math.random) {
     const rolled = Object.values(session.participants).filter((p) => p.status === "rolled");
     const boosted = !!session.boosted;
-    const { tiered, special } = splitFinds(cfg.finds ?? []);
+    const off = new Set(cfg.disabledSets ?? []);
+    const { tiered, special } = splitFinds((cfg.finds ?? []).filter((f) => !(f.set && off.has(f.set)))); // the GM can switch whole Resonator sets off
     const mult = {};
     for (const k of ["artifact", "document", "component"]) mult[k] = session.location?.mods?.[k] ?? 1;
     const specialPool = { specials: special, found: new Set(cfg.found ?? []), left: Math.max(0, cfg.maxSpecial ?? 2), taken: new Set() };

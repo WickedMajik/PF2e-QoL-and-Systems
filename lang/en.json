@@ -209,6 +209,8 @@
       "ManageFinds": "Manage finds",
       "Finds": {
         "Title": "Dig finds",
+        "Sets": "Resonator sets",
+        "SetsHint": "A set that is switched off never drops components in a dig. Players are not told which sets are in the pool.",
         "Intro": "Every item here can turn up in a dig. Special finds roll their own chance each dig (max {max} per dig, and only if somebody succeeded). Artifacts and documents are drawn from the budget like the generated ones, using the chosen tier.",
         "Drop": "Drop an item here to add a copy to the Dig Finds folder",
         "OpenPack": "Open compendium",

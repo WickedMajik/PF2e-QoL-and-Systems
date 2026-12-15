@@ -1,5 +1,6 @@
 /** Pure HTML for the Dig Finds manager (no Foundry globals, so it can be tested in a plain browser or Node) */
 import { ARTIFACT_TIERS, DOCUMENT_TIERS } from "./data.js";
+import { SETS } from "../resonator/data.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -32,7 +33,16 @@ function row(f, found, t) {
     </li>`;
 }
 
-export function renderFindsHtml({ finds, found, maxSpecial }, t) {
+/** One switch per Resonator set: a set that is off never drops components in a dig */
+function setBar(disabledSets, t) {
+    const chips = SETS.map((s) => {
+        const off = disabledSets.includes(s.id);
+        return `<button type="button" class="wm-set-chip${off ? " off" : ""}" style="--c:${s.color}" data-action="findsToggleSet" data-set="${esc(s.id)}" aria-pressed="${!off}"><i class="${s.icon}"></i> ${esc(s.name)}</button>`;
+    }).join("");
+    return `<div class="wm-set-switch"><h3>${esc(t("Finds.Sets"))}</h3><p class="wm-hint">${esc(t("Finds.SetsHint"))}</p><div class="wm-finds-bar">${chips}</div></div>`;
+}
+
+export function renderFindsHtml({ finds, found, maxSpecial, disabledSets = [] }, t) {
     const sorted = [...finds].sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
     const groups = ["special", "artifact", "document"].map((mode) => {
         const rows = sorted.filter((f) => f.mode === mode);
@@ -41,6 +51,7 @@ export function renderFindsHtml({ finds, found, maxSpecial }, t) {
     }).join("");
     return `<div class="wm-finds-app">
         <p class="wm-hint">${esc(t("Finds.Intro", { max: maxSpecial }))}</p>
+        ${setBar(disabledSets, t)}
         <div class="wm-drop"><i class="fa-solid fa-download"></i> ${esc(t("Finds.Drop"))}</div>
         <div class="wm-finds-bar">
             <button type="button" data-action="findsPack"><i class="fa-solid fa-book-atlas"></i> ${esc(t("Finds.OpenPack"))}</button>

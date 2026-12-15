@@ -5,17 +5,20 @@
  */
 import { MODULE_ID } from "../../config.js";
 import { coinsToGold, normalizeFind } from "./loot.js";
+import { componentById } from "../resonator/data.js";
 import { SEED_ID_PREFIX, SEED_ITEMS, SEED_VERSION } from "./seed.js";
 
 export const PACK_ID = `${MODULE_ID}.dig-finds`;
 export const FOLDER_NAME = "Dig Finds";
 const FOLDER_FLAG = "digFolder";
-const INDEX_FIELDS = ["type", "img", "system.price", `flags.${MODULE_ID}.dig`];
+const INDEX_FIELDS = ["type", "img", "system.price", `flags.${MODULE_ID}.dig`, `flags.${MODULE_ID}.resonatorComponent`];
 
 const setting = (key) => game.settings.get(MODULE_ID, key);
 
 export function registerSettings() {
     game.settings.register(MODULE_ID, "digItemConfig", { scope: "world", config: false, type: Object, default: {} });
+    // Resonator sets the GM has switched off for digs (players are not told which)
+    game.settings.register(MODULE_ID, "digDisabledSets", { scope: "world", config: false, type: Array, default: [] });
     game.settings.register(MODULE_ID, "digFound", { scope: "world", config: false, type: Object, default: {} });
     game.settings.register(MODULE_ID, "digSeedVersion", { scope: "world", config: false, type: Number, default: 0 });
     game.settings.register(MODULE_ID, "digMaxSpecial", {
@@ -86,7 +89,7 @@ export async function collectEntries() {
         for (const e of index) {
             entries.push({
                 uuid: e.uuid ?? `Compendium.${PACK_ID}.Item.${e._id}`, name: e.name, img: e.img, type: e.type,
-                gp: priceOf(e.system), defaults: e.flags?.[MODULE_ID]?.dig ?? {}, source: "pack",
+                gp: priceOf(e.system), defaults: e.flags?.[MODULE_ID]?.dig ?? {}, source: "pack", component: e.flags?.[MODULE_ID]?.resonatorComponent?.cid ?? null,
             });
         }
     }
@@ -97,7 +100,7 @@ export async function collectEntries() {
             if (item.folder.id !== folder.id && !item.folder.ancestors?.some((a) => a.id === folder.id)) continue;
             entries.push({
                 uuid: item.uuid, name: item.name, img: item.img, type: item.type,
-                gp: priceOf(item.system), defaults: item.getFlag(MODULE_ID, "dig") ?? {}, source: "world",
+                gp: priceOf(item.system), defaults: item.getFlag(MODULE_ID, "dig") ?? {}, source: "world", component: item.getFlag(MODULE_ID, "resonatorComponent")?.cid ?? null,
             });
         }
     }
@@ -110,7 +113,16 @@ export const getFound = () => Object.keys(setting("digFound") ?? {});
 /** Normalized finds: every entry combined with its saved settings */
 export async function loadFinds() {
     const config = getItemConfig();
-    return (await collectEntries()).map((e) => normalizeFind(e, config[e.uuid]));
+    return (await collectEntries()).map((e) => ({ ...normalizeFind(e, config[e.uuid]), set: componentById(e.component)?.set ?? null }));
+}
+
+export const getDisabledSets = () => [...(setting("digDisabledSets") ?? [])];
+
+export async function setSetEnabled(setId, enabled) {
+    if (!game.user.isGM) return;
+    const off = new Set(getDisabledSets());
+    if (enabled) off.delete(setId); else off.add(setId);
+    await game.settings.set(MODULE_ID, "digDisabledSets", [...off]);
 }
 
 /* -------------------------------------------- */

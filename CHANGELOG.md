@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.31.0 - Dig: choose which Resonator sets can be found
+
+- The Dig finds window (GM) has a switch for each Resonator set. A set that is off never drops components in a dig, so the GM can steer what the party might find without the players knowing. All sets are on by default.
+
 ## 0.30.0 - Forge: enchantments (test set)
 
 - Every weapon has an **Enchantment** slot. It costs no points and no proficiency slot, makes the weapon magical and leaves property rune slots free.

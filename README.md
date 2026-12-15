@@ -20,7 +20,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Every player rolls a skill (optionally focused on artifacts, documents or components) or skips. The result decides how many finds they get and how good they are.
 - The GM reveals the finds, players open the cards booster-pack style, then the GM sends everything to the party stash with a chat card.
 - Finds are artifacts, documents (which carry research points) and Resonator components.
-- **Dig Finds** compendium and folder: add your own items to the pool, as chance-based special finds or as tiered artifacts and documents. Managed from the GM's "Manage finds" window.
+- **Dig Finds** compendium and folder: add your own items to the pool, as chance-based special finds or as tiered artifacts and documents. Managed from the GM's "Manage finds" window. The same window has a switch per Resonator set: a set that is off never drops components (players are not told).
 - Expedition-desk look with an animated dig site scene.
 - Macro: `game.modules.get("pf2e-tweaks").api.dig.open()`
 

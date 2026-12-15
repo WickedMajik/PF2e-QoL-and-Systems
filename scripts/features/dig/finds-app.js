@@ -19,6 +19,7 @@ export class FindsApp extends ApplicationV2 {
             findsFolder: FindsApp.#onFolder,
             findsResetFound: FindsApp.#onResetFound,
             findsResetAll: FindsApp.#onResetAll,
+            findsToggleSet: FindsApp.#onToggleSet,
         },
     };
 
@@ -31,7 +32,7 @@ export class FindsApp extends ApplicationV2 {
 
     async _renderHTML() {
         return renderFindsHtml(
-            { finds: await finds.loadFinds(), found: finds.getFound(), maxSpecial: game.settings.get("pf2e-tweaks", "digMaxSpecial") },
+            { finds: await finds.loadFinds(), found: finds.getFound(), disabledSets: finds.getDisabledSets(), maxSpecial: game.settings.get("pf2e-tweaks", "digMaxSpecial") },
             core.t,
         );
     }
@@ -111,6 +112,11 @@ export class FindsApp extends ApplicationV2 {
 
     static async #onResetFound(event, target) {
         await finds.resetFound(target.dataset.uuid);
+        this.render();
+    }
+
+    static async #onToggleSet(event, target) {
+        await finds.setSetEnabled(target.dataset.set, target.classList.contains("off"));
         this.render();
     }
 
