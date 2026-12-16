@@ -2,6 +2,10 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.36.0 - Resonator Guide journal
+
+- A world journal **"Resonator Guide"** is created by the GM when the world loads: an overview page (slots, tiers, sets, upgrading, GM tools) and one page per set with the set bonus at 2 and 3 pieces and every component with its three tiers. Players can read it. It is built from the module's data, so it is rebuilt when the guide text changes; edits made to its pages are replaced then (keep your own notes in a separate journal).
+
 ## 0.35.0 - Resonator: feedback round
 
 - **Chemist:** *Bomb Sight* is replaced by **Reagent Scanner** (+1/+2/+3 item bonus to Crafting checks to Identify Alchemy). **Elixir Metabolism** is now passive (no action in the action bar) and comes with three effect items in the Dig Finds compendium ("Effect: Elixir Metabolism I/II/III", 1 minute of temporary Hit Points) for a player or the GM to apply. Effects never show up as dig finds.

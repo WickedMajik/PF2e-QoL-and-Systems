@@ -78,3 +78,4 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - Unverified in a real world: the inventory-tab strip placement, innate rule predicates such as `item:trait:poison` for saves.
 
 - Lesson: `_replaceHTML` replaces innerHTML, so scrollable lists (`.wm-bay-list`, `.wm-dev-main`) must have their scrollTop saved and restored.
+- Resonator guide: `guide-pages.js` (pure, built from data, tested in `tests/resonator-guide.test.mjs`) and `guide.js` (active GM creates/rebuilds the world journal flagged `resonatorGuide`; bump `GUIDE_VERSION` when guide text changes by hand, set data changes are picked up only after a version bump too).

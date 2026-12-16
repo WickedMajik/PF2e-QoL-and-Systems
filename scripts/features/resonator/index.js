@@ -6,6 +6,7 @@ import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { ResonatorApp } from "./app.js";
 import * as brew from "./brew.js";
+import { ensureGuide } from "./guide.js";
 
 export const SETTING_ENABLED = "resonatorEnabled";
 
@@ -24,6 +25,7 @@ export function ready() {
     if (!game.settings.get(MODULE_ID, SETTING_ENABLED)) return;
     core.registerSocket();
     brew.registerHooks();
+    ensureGuide().catch((e) => console.error("PF2e WickedMajik | Resonator guide", e));
     core.cleanup().catch((e) => console.error("PF2e WickedMajik | Resonator cleanup", e));
     Hooks.on("pf2e.restForTheNight", (actor) => Promise.all([core.onRest(actor), brew.clear(actor)]).catch((e) => console.error("PF2e WickedMajik | Resonator rest", e)));
     Hooks.on("renderCharacterSheetPF2e", onRenderSheet);
