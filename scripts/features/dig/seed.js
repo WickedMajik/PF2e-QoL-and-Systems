@@ -5,9 +5,10 @@
  * Prices here are only for show: the real value of a tiered find is set by the dig budget when it is delivered.
  */
 import { COMPONENTS, setById } from "../resonator/data.js";
+import { LEVEL_SCALE } from "../resonator/helpers.js";
 import { ARTIFACT_TIERS, DOCUMENT_TIERS, ARTIFACT_RARITY_LABEL, DOCUMENT_RARITY_LABEL } from "./data.js";
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 const MODULE_ID = "pf2e-tweaks";
 export const SEED_ID_PREFIX = "WMdig";
 
@@ -44,4 +45,19 @@ const component = (c, i) => ({
     flags: { [MODULE_ID]: { dig: { mode: "special", chance: 5, once: false }, resonatorComponent: { cid: c.id, rank: 1 } } },
 });
 
-export const SEED_ITEMS = [...ARTIFACT_TIERS.map(artifact), ...DOCUMENT_TIERS.map(document), ...COMPONENTS.map(component)];
+/** "Elixir Metabolism" effects (Chemist Regulator), one per tier, so the GM or the player can put them on a character */
+const metabolism = (_, i) => ({
+    _id: pad(`E${i + 1}`),
+    name: `Effect: Elixir Metabolism (${["I", "II", "III"][i]})`,
+    type: "effect",
+    img: "icons/svg/regen.svg",
+    system: {
+        description: { value: `<p>The Resonator's Elixir Metabolism turns an elixir into temporary Hit Points: ${LEVEL_SCALE.words[i]}.</p>` },
+        duration: { value: 1, unit: "minutes", sustained: false, expiry: "turn-start" },
+        tokenIcon: { show: true }, unidentified: false, traits: { rarity: "common", value: [] }, level: { value: 0 }, start: { value: 0, initiative: null },
+        rules: [{ key: "TempHP", value: LEVEL_SCALE.formula[i] }],
+    },
+    flags: { [MODULE_ID]: { metabolism: true } },
+});
+
+export const SEED_ITEMS = [...ARTIFACT_TIERS.map(artifact), ...DOCUMENT_TIERS.map(document), ...COMPONENTS.map(component), ...[0, 1, 2].map(metabolism)];

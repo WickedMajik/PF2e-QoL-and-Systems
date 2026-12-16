@@ -41,7 +41,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
 ### Resonator
 - A personal device (equipment item) with Lens (offense), Regulator (defense) and Core (utility) slots, opened from a button at the top of the character sheet's Inventory tab.
-- Ten component sets (Adaptation, Illusion, Shadow, Weave, Vitality, Archive, Cooperation, Gravity, Chemist, Communication), 60 components in three tiers. The Chemist set's ability brews a basic alchemical item (a button in the Resonator window). Two matching components unlock the set's resonance ability, three improve it.
+- Ten component sets (Adaptation, Illusion, Shadow, Weave, Vitality, Archive, Cooperation, Gravity, Chemist, Communication), 60 components in three tiers. The Chemist set's ability brews a basic alchemical item (a button in the Resonator window). Two matching components unlock the set's resonance ability, three improve it. Communication's is passive (a voice link between wearers).
 - Bonuses, resistances and senses are rule elements on the device; abilities become action items.
 - Components are found in digs and go to the party list; install by button or drag and drop. Slots change only during daily preparations (the GM can always unlock). Installed components stay listed, marked with the character who has them equipped. Spare components can be fed into one to raise its tier (3 spares of the same tier per step; tier II opens at level 8, tier III at level 15).
 - Arcane-technology look with its own icon.

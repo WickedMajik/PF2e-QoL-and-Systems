@@ -85,6 +85,15 @@ export async function clear(actor) {
 
 export function registerHooks() {
     const safe = (fn) => (...args) => fn(...args).catch((e) => console.error("PF2e WickedMajik | Chemist brew", e));
+    // using the Quick Brew action from the sheet only posts its card: open the brew window from that card
+    Hooks.on("createChatMessage", safe(async (message) => {
+        if (message.author?.id !== game.user.id) return;
+        const uuid = message.flags?.pf2e?.origin?.uuid;
+        if (!uuid || !uuid.includes("Item")) return;
+        const item = await fromUuid(uuid);
+        if (!item?.actor || flagOf(item, "resonatorAction") !== "chemist") return;
+        await brew(item.actor);
+    }));
     Hooks.on("updateCombat", safe(async (combat, changes) => { if ("round" in changes || "turn" in changes) await sweep(); }));
     Hooks.on("deleteCombat", safe(async () => sweep({ now: Date.now(), combat: null })));
     // out of combat a brew lasts a minute of real time: look every few seconds

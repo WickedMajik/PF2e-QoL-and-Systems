@@ -2,6 +2,15 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.35.0 - Resonator: feedback round
+
+- **Chemist:** *Bomb Sight* is replaced by **Reagent Scanner** (+1/+2/+3 item bonus to Crafting checks to Identify Alchemy). **Elixir Metabolism** is now passive (no action in the action bar) and comes with three effect items in the Dig Finds compendium ("Effect: Elixir Metabolism I/II/III", 1 minute of temporary Hit Points) for a player or the GM to apply. Effects never show up as dig finds.
+- **Quick Brew:** using the action from the character sheet now opens the brew window (before, only the card appeared). The Brew button in the Resonator window still works.
+- **Communication:** the set bonus is now **Voice Link**, passive: speak with other wearers within 1 mile (2 pieces), or 10 miles plus see their condition (3 pieces). *Scout's Ping* is gone. The Voice Link component is replaced by **Waypoint** (mark places; linked wearers know direction and distance).
+- Passive set bonuses are supported: they show in the window and the device description but create no action.
+- The Resonator window keeps its scroll position when you install or remove a component.
+- The dig compendium is reseeded (SEED_VERSION 7).
+
 ## 0.34.0 - Resonator: Chemist and Communication
 
 - **Chemist** (alchemy): *Quick Brew*, once per day: pick one basic alchemical item (minor elixir of life, lesser antidote, antiplague, alchemist's fire, acid flask, bottled lightning, frost vial or smoke ball) and it appears in your inventory. With 3 pieces you brew the next tier of the same items. It crumbles at the start of your next turn in combat, or after a minute outside combat; a night's rest clears any left over. A **Brew** button in the Chemist panel of the Resonator window does it and counts the daily use. Components: Bomb Sight, Volatile Splash, Acid Skin, Elixir Metabolism, Alchemist's Eye, Stable Brew. It does not depend on any other part of the module.

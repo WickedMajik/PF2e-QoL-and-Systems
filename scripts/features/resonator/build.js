@@ -28,7 +28,7 @@ export function setPreview(setId) {
     return [2, 3].map((pieces) => {
         const { effect } = abilityText(set, pieces);
         const extra = [set.ability.trigger ? `Trigger: ${set.ability.trigger}` : "", frequencyText(set.ability.frequency) ? `Frequency: ${frequencyText(set.ability.frequency)}.` : ""].filter(Boolean).join(" ");
-        return { pieces, actions: set.ability.actions, cost: costLabel(set.ability.actions), name: pieces === 2 ? set.ability.name : `${set.ability.name}+`, body: `${effect}${extra ? ` ${extra}` : ""}` };
+        return { pieces, actions: set.ability.actions, cost: set.ability.passive ? "Passive" : costLabel(set.ability.actions), name: pieces === 2 ? set.ability.name : `${set.ability.name}+`, body: `${effect}${extra ? ` ${extra}` : ""}` };
     });
 }
 
@@ -69,7 +69,7 @@ export function buildResonator(installed) {
         const s = setById(set);
         const action = pieces >= 2 ? abilityAction(s, pieces) : null;
         sets.push({ id: set, name: s.name, pieces, unlocked: pieces >= 2, ability: s.ability.name, body: action?.body ?? "" });
-        if (action) actions.push(action);
+        if (action && !s.ability.passive) actions.push(action);
     }
     return { rules, notes, actions, sets };
 }

@@ -22,17 +22,19 @@ export const GADGET_SETS = [
         id: "communication", name: "Communication", theme: "Signals, recordings, and keeping the party in touch.",
         icon: "fa-solid fa-tower-broadcast", color: "#3fc7e8", img: "icons/svg/sound.svg",
         ability: {
-            name: "Scout's Ping", actions: 1, frequency: { max: 1, per: "PT10M" },
-            effect: (pieces) => `You Seek with a +${pieces >= 3 ? 2 : 1} circumstance bonus to your Perception check. Allies who wear a Resonator and are within ${pieces >= 3 ? "1 mile" : "100 feet"} of you immediately know what you find, even if they cannot see it.`,
+            name: "Voice Link", passive: true,
+            effect: (pieces) => pieces >= 3
+                ? "You can speak with other Resonator wearers within 10 miles, and hear their replies, as if you were next to each other. You also know whether each of them is unharmed, hurt, or dying. Talking takes no action, and you choose whom you speak to."
+                : "You can speak with other Resonator wearers within 1 mile, and hear their replies, as if you were next to each other. Talking takes no action, and you choose whom you speak to.",
         },
     },
 ];
 
 export const GADGET_COMPONENTS = [
     /* Chemist */
-    { id: "chemist-lens-a", set: "chemist", slot: "lens", name: "Bomb Sight",
-        tiers: by("You gain a +1 item bonus to attack rolls with alchemical bombs.", "You gain a +2 item bonus to attack rolls with alchemical bombs.", "You gain a +3 item bonus to attack rolls with alchemical bombs."),
-        rules: bonus("attack-roll", ["item:trait:bomb"], "Bomb Sight") },
+    { id: "chemist-lens-a", set: "chemist", slot: "lens", name: "Reagent Scanner",
+        tiers: by("You gain a +1 item bonus to Crafting checks to Identify Alchemy.", "You gain a +2 item bonus to Crafting checks to Identify Alchemy.", "You gain a +3 item bonus to Crafting checks to Identify Alchemy."),
+        rules: bonus("crafting", ["action:identify-alchemy"], "Reagent Scanner") },
     { id: "chemist-lens-b", set: "chemist", slot: "lens", name: "Volatile Splash",
         tiers: by("The splash damage of your alchemical bombs increases by 1.", "The splash damage of your alchemical bombs increases by 2.", "The splash damage of your alchemical bombs increases by 3."),
         notes: "Add the extra splash damage yourself when you roll it." },
@@ -41,8 +43,7 @@ export const GADGET_COMPONENTS = [
         rules: (tier) => [{ key: "Resistance", type: "acid", value: tier * 2 }] },
     { id: "chemist-regulator-b", set: "chemist", slot: "regulator", name: "Elixir Metabolism",
         tiers: by(...level.words.map((w) => `When you drink an alchemical elixir, you gain temporary Hit Points equal to ${w}.`)),
-        notes: "The temporary Hit Points last 1 minute and do not stack with other temporary Hit Points.",
-        action: (tier) => ({ name: "Elixir Metabolism", actions: "free", text: `You gain temporary Hit Points equal to ${level.words[tier - 1]}, for 1 minute. They do not stack with other temporary Hit Points.`, trigger: "You drink an alchemical elixir.", frequency: { max: 1, per: "turn" } }) },
+        notes: "The temporary Hit Points last 1 minute and do not stack with other temporary Hit Points. Apply the effect \"Elixir Metabolism\" from the Dig Finds compendium when you drink the elixir (your GM can also apply it)." },
     { id: "chemist-core-a", set: "chemist", slot: "core", name: "Alchemist's Eye",
         tiers: by("You gain a +1 item bonus to Crafting checks to Craft alchemical items.", "You gain a +2 item bonus to Crafting checks to Craft alchemical items.", "You gain a +3 item bonus to Crafting checks to Craft alchemical items."),
         notes: "Switch on the toggle on the Resonator while you craft alchemical items.",
@@ -65,9 +66,9 @@ export const GADGET_COMPONENTS = [
     { id: "communication-regulator-b", set: "communication", slot: "regulator", name: "Distress Beacon",
         tiers: by("When you fall unconscious, the Resonator calls for help: other Resonator wearers within 1 mile learn that you are in trouble and in which direction.", "When you fall unconscious, the Resonator calls for help: other Resonator wearers within 10 miles learn that you are in trouble and in which direction.", "When you fall unconscious, the Resonator calls for help: other Resonator wearers within 100 miles learn that you are in trouble and in which direction."),
         notes: "The signal gives direction, not an exact place, and does not cross the planes." },
-    { id: "communication-core-a", set: "communication", slot: "core", name: "Voice Link",
-        tiers: by("You can speak with other Resonator wearers within 1 mile, and hear their replies, as if you were next to each other.", "You can speak with other Resonator wearers within 10 miles, and hear their replies. You also know whether each of them is unharmed, hurt, or dying.", "You can speak with other Resonator wearers anywhere in the world, and hear their replies. You also know whether each of them is unharmed, hurt, or dying."),
-        notes: "Talking takes no action. You choose whom you speak to; wearers cannot overhear each other unless you let them." },
+    { id: "communication-core-a", set: "communication", slot: "core", name: "Waypoint",
+        tiers: by("You can mark 1 location you have visited. Other Resonator wearers within 1 mile know its direction and distance.", "You can mark up to 3 locations you have visited. Other Resonator wearers within 10 miles know their direction and distance.", "You can mark up to 5 locations you have visited. Other Resonator wearers within 100 miles know their direction and distance."),
+        notes: "Marking or clearing a waypoint takes 1 action. A new waypoint replaces the oldest one when all are used." },
     { id: "communication-core-b", set: "communication", slot: "core", name: "Recorder",
         tiers: by("You can record up to 1 minute of sound and play it back later. You can keep 1 recording.", "You can record up to 10 minutes of sound and play it back later. You can keep up to 3 recordings.", "You can record up to 1 hour of sound and play it back later. You can keep up to 10 recordings."),
         notes: "Starting or stopping a recording takes 1 action. A new recording replaces the oldest one when the Resonator is full." },

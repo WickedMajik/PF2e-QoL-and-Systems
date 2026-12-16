@@ -87,6 +87,7 @@ export async function collectEntries() {
     if (pack) {
         const index = await pack.getIndex({ fields: INDEX_FIELDS });
         for (const e of index) {
+            if (e.type === "effect") continue;
             entries.push({
                 uuid: e.uuid ?? `Compendium.${PACK_ID}.Item.${e._id}`, name: e.name, img: e.img, type: e.type,
                 gp: priceOf(e.system), defaults: e.flags?.[MODULE_ID]?.dig ?? {}, source: "pack", component: e.flags?.[MODULE_ID]?.resonatorComponent?.cid ?? null,
@@ -96,7 +97,7 @@ export async function collectEntries() {
     const folder = findsFolder();
     if (folder) {
         for (const item of game.items) {
-            if (!item.folder) continue;
+            if (!item.folder || item.type === "effect") continue;
             if (item.folder.id !== folder.id && !item.folder.ancestors?.some((a) => a.id === folder.id)) continue;
             entries.push({
                 uuid: item.uuid, name: item.name, img: item.img, type: item.type,

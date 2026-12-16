@@ -50,8 +50,11 @@ for (const set of SETS) {
     const mine = COMPONENTS.filter((c) => c.set === set.id);
     const pieces = [mine[0], mine[2], mine[4]].map((def) => ({ id: def.id, cid: def.id, set: def.set, slot: def.slot, rank: 1 }));
     const two = buildResonator(pieces.slice(0, 2)), three = buildResonator(pieces);
-    assert.ok(two.actions.some((a) => a.key === set.id), `${set.id} ability at 2 pieces`);
-    assert.notEqual(three.actions.find((a) => a.key === set.id).body, two.actions.find((a) => a.key === set.id).body);
+    const s2 = two.sets.find((x) => x.id === set.id), s3 = three.sets.find((x) => x.id === set.id);
+    assert.ok(s2.unlocked && s2.body, `${set.id} ability at 2 pieces`);
+    assert.notEqual(s3.body, s2.body, `${set.id} improves at 3`);
+    // a passive set ability has no action item; an active one has
+    assert.equal(two.actions.some((a) => a.key === set.id), !set.ability.passive, `${set.id} action item matches passive flag`);
 }
 
 // the compendium seed: one find per component, with 16-character unique ids
@@ -60,3 +63,12 @@ assert.ok(ids.every((id) => id.length === 16), "seed ids are 16 characters");
 assert.equal(new Set(ids).size, ids.length, "seed ids are unique");
 assert.equal(SEED_ITEMS.filter((i) => i.flags["pf2e-tweaks"].resonatorComponent).length, COMPONENTS.length);
 console.log(`resonator data tests passed (${SETS.length} sets, ${COMPONENTS.length} components)`);
+
+// Elixir Metabolism is passive (no action) and has an effect item per tier in the pack
+const meta = COMPONENTS.find((c) => c.id === "chemist-regulator-b");
+assert.ok(!meta.action, "metabolism is passive");
+const effects = SEED_ITEMS.filter((i) => i.type === "effect");
+assert.equal(effects.length, 3);
+for (const e of effects) assert.equal(e.system.rules[0].key, "TempHP");
+assert.ok(setById("communication").ability.passive, "communication set bonus is passive");
+console.log("passive and effect tests passed");

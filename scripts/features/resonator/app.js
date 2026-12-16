@@ -73,7 +73,11 @@ export class ResonatorApp extends ApplicationV2 {
     }
 
     _replaceHTML(result, content) {
+        // keep the scroll position of the lists across a refresh
+        const SCROLLERS = [".wm-bay-list", ".wm-dev-main"];
+        const scroll = SCROLLERS.map((sel) => content.querySelector(sel)?.scrollTop ?? 0);
         content.innerHTML = result;
+        SCROLLERS.forEach((sel, i) => { const el = content.querySelector(sel); if (el) el.scrollTop = scroll[i]; });
         const root = content.querySelector(".wm-dev");
         if (!root) return;
         const gm = root.querySelector(".wm-res-gm");
