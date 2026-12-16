@@ -14,7 +14,8 @@ for (let n = 0; n < 400; n++) {
     assert.ok(!off.has("shadow") && !off.has("weave"), "switched-off sets never drop");
     for (const s of off) seen.add(s);
 }
-assert.deepEqual([...seen].sort(), ["adaptation", "illusion"], "the sets left on still drop");
+const expected = [...new Set(COMPONENTS.map((c) => c.set))].filter((id) => id !== "shadow" && id !== "weave").sort();
+assert.deepEqual([...seen].sort(), expected, "the sets left on still drop");
 
 // everything off: no components at all, and nothing crashes
 const none = dig(COMPONENTS.map((c) => c.set));

@@ -1,12 +1,16 @@
 /**
  * Resonator content. Pure data: no Foundry globals, so it can be tested with node.
- * Four sets (Adaptation, Illusion, Shadow, Weave), each with two components per slot, three tiers each, and a
- * resonance ability that unlocks at 2 matching pieces and improves at 3.
+ * Every set has two components per slot, three tiers each, and a resonance ability that unlocks at 2 matching pieces and
+ * improves at 3. The first four sets (Adaptation, Illusion, Shadow, Weave) are below; newer sets live in their own
+ * files (sets-*.js) and are added to SETS and COMPONENTS at the end of the lists.
  *
  * A component's `rules(tier)` returns PF2e rule elements that are put on the device item. Conditions ("in darkness")
  * become toggles (RollOption) that the player switches on the sheet. Everything that cannot be a rule is text,
  * and `action(tier)` gives an action item that is added to the character while the component is installed.
  */
+import { bonus, by, heal } from "./helpers.js";
+import { UTILITY_COMPONENTS, UTILITY_SETS } from "./sets-utility.js";
+
 export const SLOTS = ["lens", "regulator", "core"];
 export const SLOT_ICON = { lens: "fa-solid fa-bullseye", regulator: "fa-solid fa-shield-halved", core: "fa-solid fa-atom" };
 export const SLOT_ROLE = { lens: "Offense", regulator: "Defense", core: "Utility" };
@@ -31,15 +35,14 @@ export const TOGGLES = {
     dark: { option: "wm-darkness", label: "Resonator: I am in darkness" },
     targetDim: { option: "wm-target-dim-light", label: "Resonator: my target is in dim light or darkness" },
     illusionPerformance: { option: "wm-illusion-performance", label: "Resonator: my performance uses visual or auditory illusions" },
+    aiding: { option: "wm-aiding", label: "Resonator: I am rolling to Aid an ally" },
+    hazard: { option: "wm-hazard", label: "Resonator: I am facing a trap or hazard" },
 };
 
-const by = (a, b, c) => [a, b, c];
-const bonus = (selector, predicate, label) => (tier) => [{ key: "FlatModifier", selector, type: "item", value: tier, predicate, label, fromEquipment: false }];
-const levelTier = (a, b, c) => by(a, b, c);
 
 /* ---------- sets ---------- */
 
-export const SETS = [
+const CORE_SETS = [
     {
         id: "adaptation", name: "Adaptation", theme: "Environmental survival, physical resilience, and adaptation to unfamiliar surroundings.",
         icon: "fa-solid fa-dna", color: "#6fd36f", img: "icons/svg/regen.svg",
@@ -76,13 +79,12 @@ export const SETS = [
         },
     },
 ];
+export const SETS = [...CORE_SETS, ...UTILITY_SETS];
 export const setById = (id) => SETS.find((s) => s.id === id);
 
 /* ---------- components ---------- */
 
-const heal = (formula) => `@Damage[${formula}[healing]]`;
-
-export const COMPONENTS = [
+const CORE_COMPONENTS = [
     /* Adaptation */
     { id: "adaptation-lens-a", set: "adaptation", slot: "lens", name: "Preserving",
         tiers: by("Gain resistance 2 to persistent damage.", "Gain resistance 4 to persistent damage.", "Gain resistance 6 to persistent damage."),
@@ -168,6 +170,7 @@ export const COMPONENTS = [
         notes: "This only changes the spell's effective rank for the counteract check; it does not change the spell's rank for any other purpose." },
 ];
 
+export const COMPONENTS = [...CORE_COMPONENTS, ...UTILITY_COMPONENTS];
 export const componentById = (id) => COMPONENTS.find((c) => c.id === id);
 export const componentsOf = (setId, slot) => COMPONENTS.filter((c) => c.set === setId && (!slot || c.slot === slot));
 

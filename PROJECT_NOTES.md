@@ -27,6 +27,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
   - `cache*.js`, `mods.js`: old equipment cache code, switched off since 0.9.0 (can be deleted).
 - `scripts/features/research/`: PF2e remaster research subsystem, GM-only data in a Journal, three-column window. Look (0.19.0, tome): CSS block "Research: tome and documents" at the end of `styles/tweaks.css`, every rule scoped to `.pf2e-tweaks-research`. The window also carries the class `pf2e-tweaks-dig` (shared Dig variables), so Dig theme rules reach it: override them inside the Research scope, never edit the Dig rules.
 - `scripts/features/resonator/`:
+  - `helpers.js` shared builders (`by`, `bonus`, `heal`, `LEVEL_SCALE`); `sets-utility.js` the Vitality, Archive, Cooperation and Gravity sets (added to SETS/COMPONENTS at the end of `data.js`). Test: `tests/resonator-data.test.mjs` checks every set and component.
   - `data.js` pure content: SLOTS, TIERS (levels 1-7, 8-14, 15+), `rollTier`, SETS, COMPONENTS (24), TOGGLES. Adding a set means adding data here; a component has `tiers[3]` text, optional `rules(tier)`, `toggles`, `action(tier)`, `notes`.
   - `build.js` turns installed components into rule elements, notes, action items, set bonuses and the device description.
   - `core.js` components are plain data `{id, cid, set, slot, rank}`, not items. The party's unused ones are in world setting `resonatorPool`; installed ones are in the device item flag `flags.pf2e-tweaks.resonator.slots`. All changes go through `request()`: the active GM client applies them (install/eject/give) so players need no permissions. `sync(actor)` rewrites the device rules/description, sets the device icon `DEVICE_IMG` (`assets/resonator.svg`, only replaces the old default icons) and keeps action items (flag `resonatorAction`) in step. `cleanup()` removes old test content.
@@ -57,6 +58,8 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 - The PF2e sheet has a navigation icon and the tab content both with `data-tab="inventory"`; pick the content element.
 
 - All features share `styles/tweaks.css`, so give classes a feature prefix (`wm-respart`, not `wm-tile`): the slot machine's `.wm-tile` broke the Resonator bay in 0.13.0.
+
+- PF2e Bulk bonuses are the rule element paths `inventory.bulk.maxAddend` and `inventory.bulk.encumberedAfterAddend` (`system.attributes.bonusLimitBulk` was removed). Action roll options are `action:<slug>` and exist only for actions the system has macros for (high-jump, long-jump, shove, trip, balance, tumble-through, decipher-writing, identify-magic, recall-knowledge, learn-a-spell; there is none for Seek or Aid, so use a toggle). Verified by sparse-cloning foundryvtt/pf2e.
 
 ## Open items / ideas
 - Forge 0.29.0 alloys: one die step down plus one non-scaling elemental die (flat bonus on d4), tiers at levels 1, 10, 16. 0.30.0: `enchant` slot (no points, no proficiency slot, DC +1); `enchant.js` creates the cantrip entry and actions for whoever holds the weapon (flag `enchant` on the weapon, `grantedBy` on the granted items). Advanced +2 points looks 1 too generous (not yet changed).

@@ -2,6 +2,15 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.33.0 - Resonator: four new sets
+
+- **Vitality** (healing): Surge of Life, a 2-action heal of 2x your level on a creature within 30 feet once per day (3x level and one less sickened with 3 pieces). Components: Medic's Eye, Vital Siphon, Hardy Pulse, Life Ward, Remote Aid, Cleansing Pulse.
+- **Archive** (lore): Eureka, a once-per-day reroll of a failed Recall Knowledge, Decipher Writing, Identify Magic or Learn a Spell check (any lore-type check with 3 pieces). Components: Glyph Reader, Index Mind, Mind Lock, Trapwise, Translator, Read Aura.
+- **Cooperation** (teamwork): Ready Hands, an Aid reaction without preparing first, once per 10 minutes (a success counts as a critical success with 3 pieces). Components: Guiding Hand, Steady Rhythm, Linked Ward, Shared Ward, Long Reach, Rallying Pulse. New toggle on the sheet: "I am rolling to Aid an ally".
+- **Gravity**: Suspend, a floating item that frees your hand for a round, once per 10 minutes (two bigger items with 3 pieces). Components: Pressing Weight, Featherstep, Cushion Field, Grounded Stance, Weightless Pack (raises the Bulk limit and the encumbered threshold), Gravity Skip.
+- New toggle for Trapwise: "I am facing a trap or hazard".
+- The Dig Finds compendium gets the 24 new components automatically when the GM loads the world; the GM can switch whole sets off in the Dig finds window.
+
 ## 0.32.0 - Resonator: feed spares to raise a tier
 
 - Click a component in the party's bay and press **Upgrade**: choose 3 other components of the same tier (any set, any slot) and feed them in to raise the first by one tier. The fed components are used up.
