@@ -1,6 +1,7 @@
 import * as core from "./core.js";
 import { COMPONENTS } from "./data.js";
 import { UPGRADE_COST } from "./upgrade.js";
+import * as brew from "./brew.js";
 import { renderDevice } from "./view.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -15,7 +16,7 @@ export class ResonatorApp extends ApplicationV2 {
         actions: {
             resLock: ResonatorApp.#onLock, resUnlock: ResonatorApp.#onUnlock, resAdd: ResonatorApp.#onAdd,
             resSelect: ResonatorApp.#onSelect, resInstall: ResonatorApp.#onInstall, resRemove: ResonatorApp.#onRemove,
-            resFeedStart: ResonatorApp.#onFeedStart, resFeedConfirm: ResonatorApp.#onFeedConfirm, resFeedCancel: ResonatorApp.#onFeedCancel,
+            resFeedStart: ResonatorApp.#onFeedStart, resFeedConfirm: ResonatorApp.#onFeedConfirm, resFeedCancel: ResonatorApp.#onFeedCancel, resBrew: ResonatorApp.#onBrew,
         },
     };
 
@@ -67,7 +68,7 @@ export class ResonatorApp extends ApplicationV2 {
         return renderDevice({
             actorName: actor.name, level: actor.level ?? 1,
             canEdit: game.user.isGM || (actor.isOwner && unlocked), unlocked, isGM: game.user.isGM, isOwner: actor.isOwner,
-            pool, slots, equipped, selected: this.#selected, feed: this.#feed, canFeed: game.user.isGM || actor.isOwner, gm: this.#gm, t: core.t,
+            pool, slots, equipped, selected: this.#selected, feed: this.#feed, brewsLeft: brew.brewsLeft(actor), canFeed: game.user.isGM || actor.isOwner, gm: this.#gm, t: core.t,
         });
     }
 
@@ -173,6 +174,8 @@ export class ResonatorApp extends ApplicationV2 {
     }
 
     static #onFeedCancel() { this.#feed = null; this.render(); }
+
+    static async #onBrew() { await brew.brew(this.#actor); this.render(); }
 
     static async #onRemove(event, target) { await this.#remove(target.dataset.slot); }
     static async #onLock() { await core.setUnlocked(this.#actor, false); this.render(); }

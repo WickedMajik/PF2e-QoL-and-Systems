@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.34.0 - Resonator: Chemist and Communication
+
+- **Chemist** (alchemy): *Quick Brew*, once per day: pick one basic alchemical item (minor elixir of life, lesser antidote, antiplague, alchemist's fire, acid flask, bottled lightning, frost vial or smoke ball) and it appears in your inventory. With 3 pieces you brew the next tier of the same items. It crumbles at the start of your next turn in combat, or after a minute outside combat; a night's rest clears any left over. A **Brew** button in the Chemist panel of the Resonator window does it and counts the daily use. Components: Bomb Sight, Volatile Splash, Acid Skin, Elixir Metabolism, Alchemist's Eye, Stable Brew. It does not depend on any other part of the module.
+- **Communication** (narrative utility): *Scout's Ping*, a Seek with a circumstance bonus that your Resonator-wearing allies hear about, once per 10 minutes. Components: Imager (narrative images), Spotter, Echo Dampener, Distress Beacon, Voice Link (talk to other wearers at range), Recorder (record sound). Mostly text, no new windows.
+- New sheet toggles: "I am crafting alchemical items" and "I am rolling to Seek".
+- The Dig Finds compendium gets the 12 new components automatically; the GM can switch both sets off in the Dig finds window.
+
 ## 0.33.0 - Resonator: four new sets
 
 - **Vitality** (healing): Surge of Life, a 2-action heal of 2x your level on a creature within 30 feet once per day (3x level and one less sickened with 3 pieces). Components: Medic's Eye, Vital Siphon, Hardy Pulse, Life Ward, Remote Aid, Cleansing Pulse.

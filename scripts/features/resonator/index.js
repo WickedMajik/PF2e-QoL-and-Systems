@@ -5,6 +5,7 @@
 import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { ResonatorApp } from "./app.js";
+import * as brew from "./brew.js";
 
 export const SETTING_ENABLED = "resonatorEnabled";
 
@@ -22,12 +23,13 @@ export function registerSettings() {
 export function ready() {
     if (!game.settings.get(MODULE_ID, SETTING_ENABLED)) return;
     core.registerSocket();
+    brew.registerHooks();
     core.cleanup().catch((e) => console.error("PF2e WickedMajik | Resonator cleanup", e));
-    Hooks.on("pf2e.restForTheNight", (actor) => core.onRest(actor).catch((e) => console.error("PF2e WickedMajik | Resonator rest", e)));
+    Hooks.on("pf2e.restForTheNight", (actor) => Promise.all([core.onRest(actor), brew.clear(actor)]).catch((e) => console.error("PF2e WickedMajik | Resonator rest", e)));
     Hooks.on("renderCharacterSheetPF2e", onRenderSheet);
     // every open window lists what the others wear, so any device or wearer change redraws them all
     const refresh = (item) => { if (item.actor && item.flags?.[MODULE_ID]?.resonator) ResonatorApp.refreshAll(); };
-    Hooks.on("updateItem", refresh);
+    Hooks.on("updateItem", (item) => { refresh(item); if (item.actor && item.flags?.[MODULE_ID]?.resonatorAction === "chemist") ResonatorApp.refreshFor(item.actor); });
     Hooks.on("createItem", refresh);
     Hooks.on("deleteItem", refresh);
     Hooks.on("updateActor", (actor, changes) => { if ("name" in changes) ResonatorApp.refreshAll(); });

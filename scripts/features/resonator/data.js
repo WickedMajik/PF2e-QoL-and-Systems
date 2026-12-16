@@ -10,6 +10,7 @@
  */
 import { bonus, by, heal } from "./helpers.js";
 import { UTILITY_COMPONENTS, UTILITY_SETS } from "./sets-utility.js";
+import { GADGET_COMPONENTS, GADGET_SETS } from "./sets-gadgets.js";
 
 export const SLOTS = ["lens", "regulator", "core"];
 export const SLOT_ICON = { lens: "fa-solid fa-bullseye", regulator: "fa-solid fa-shield-halved", core: "fa-solid fa-atom" };
@@ -37,6 +38,8 @@ export const TOGGLES = {
     illusionPerformance: { option: "wm-illusion-performance", label: "Resonator: my performance uses visual or auditory illusions" },
     aiding: { option: "wm-aiding", label: "Resonator: I am rolling to Aid an ally" },
     hazard: { option: "wm-hazard", label: "Resonator: I am facing a trap or hazard" },
+    craftAlchemical: { option: "wm-craft-alchemical", label: "Resonator: I am crafting alchemical items" },
+    seeking: { option: "wm-seeking", label: "Resonator: I am rolling to Seek" },
 };
 
 
@@ -79,7 +82,7 @@ const CORE_SETS = [
         },
     },
 ];
-export const SETS = [...CORE_SETS, ...UTILITY_SETS];
+export const SETS = [...CORE_SETS, ...UTILITY_SETS, ...GADGET_SETS];
 export const setById = (id) => SETS.find((s) => s.id === id);
 
 /* ---------- components ---------- */
@@ -170,7 +173,7 @@ const CORE_COMPONENTS = [
         notes: "This only changes the spell's effective rank for the counteract check; it does not change the spell's rank for any other purpose." },
 ];
 
-export const COMPONENTS = [...CORE_COMPONENTS, ...UTILITY_COMPONENTS];
+export const COMPONENTS = [...CORE_COMPONENTS, ...UTILITY_COMPONENTS, ...GADGET_COMPONENTS];
 export const componentById = (id) => COMPONENTS.find((c) => c.id === id);
 export const componentsOf = (setId, slot) => COMPONENTS.filter((c) => c.set === setId && (!slot || c.slot === slot));
 

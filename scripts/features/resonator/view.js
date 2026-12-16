@@ -22,6 +22,7 @@ const compName = (c) => componentById(c.cid)?.name ?? c.cid;
  * @param {{set: string, slot: string, rank: number}} v.gm values of the GM's "give" form
  * @param {{target: string, chosen: string[]}|null} v.feed the player is choosing spares to feed into `target`
  * @param {boolean} v.canFeed may raise tiers (owner or GM)
+ * @param {number|null} [v.brewsLeft] daily Chemist brews left (null when the ability is not unlocked)
  * @param {(key: string, data?: object) => string} v.t
  */
 export function renderDevice(v) {
@@ -191,7 +192,9 @@ function setPanel(v, installed) {
             return `<li class="on"><b>${p.pieces} ${t("Pieces")}: ${esc(name)}</b> <span class="wm-cost">${esc(p.cost)}</span><br>${esc(p.body)}</li>`;
         }).join("");
         const pips = [0, 1, 2].map((n) => `<i class="wm-pip${n < pieces ? " on" : ""}"></i>`).join("");
-        return `<div class="wm-set${pieces >= 2 ? " active" : ""}" style="--c:${set.color}"><h5><i class="${set.icon}"></i> ${esc(set.name)} <span class="wm-pips">${pips}</span></h5><ul>${tiers}</ul></div>`;
+        const brew = set.id === "chemist" && v.isOwner
+            ? `<p class="wm-set-action"><button type="button" class="wm-btn" data-action="resBrew"${(v.brewsLeft ?? 0) > 0 ? "" : " disabled"}><i class="fa-solid fa-flask"></i> ${t("Brew")}</button> <span class="wm-dev-hint">${t("BrewLeft", { n: v.brewsLeft ?? 0 })}</span></p>` : "";
+        return `<div class="wm-set${pieces >= 2 ? " active" : ""}" style="--c:${set.color}"><h5><i class="${set.icon}"></i> ${esc(set.name)} <span class="wm-pips">${pips}</span></h5><ul>${tiers}</ul>${brew}</div>`;
     }).join("");
     return `<section class="wm-sets"><h4><i class="fa-solid fa-link"></i> ${t("SetBonuses")}</h4>${rows || `<p class="wm-dev-hint">${t("NoSetsYet")}</p>`}</section>`;
 }

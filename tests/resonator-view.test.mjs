@@ -34,4 +34,14 @@ assert.match(html, /resFeedConfirm"\s+disabled/);
 html = renderDevice({ ...base, feed: { target: "t", chosen: ["a", "b", "d"] } });
 assert.ok(!/resFeedConfirm"\s+disabled/.test(html));
 assert.match(html, /\(3\/3\)/);
+
+// Chemist: the Brew button shows once two Chemist components are installed, and is off when no brews are left
+const chem = (id, n) => { const c = COMPONENTS.find((x) => x.id === id); return { id: "q" + n, cid: c.id, set: c.set, slot: c.slot, rank: 1 }; };
+const chemSlots = { lens: chem("chemist-lens-a", 1), regulator: chem("chemist-regulator-a", 2), core: null };
+html = renderDevice({ ...base, selected: null, slots: chemSlots, brewsLeft: 1 });
+assert.match(html, /data-action="resBrew">/);
+assert.match(html, /1 left today/);
+assert.match(renderDevice({ ...base, selected: null, slots: chemSlots, brewsLeft: 0 }), /data-action="resBrew" disabled/);
+assert.ok(!renderDevice({ ...base, selected: null, slots: { ...chemSlots, regulator: null }, brewsLeft: 1 }).includes("resBrew"), "one piece does not unlock it");
+assert.ok(!renderDevice({ ...base, selected: null, slots: chemSlots, isOwner: false, brewsLeft: 1 }).includes("resBrew"), "only the owner");
 console.log("resonator view tests passed");

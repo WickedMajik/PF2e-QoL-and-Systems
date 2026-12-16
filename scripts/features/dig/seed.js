@@ -7,7 +7,7 @@
 import { COMPONENTS, setById } from "../resonator/data.js";
 import { ARTIFACT_TIERS, DOCUMENT_TIERS, ARTIFACT_RARITY_LABEL, DOCUMENT_RARITY_LABEL } from "./data.js";
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 const MODULE_ID = "pf2e-tweaks";
 export const SEED_ID_PREFIX = "WMdig";
 
