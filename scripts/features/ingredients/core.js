@@ -1,6 +1,7 @@
 import { MODULE_ID } from "../../config.js";
 import { levelDC } from "../dig/loot.js";
 import { INCOME_RANKS } from "../dig/data.js";
+import * as alchemy from "../alchemy/core.js";
 import { COPPER_PER_BATCH, clampPool, copperToBatches, gatherBatches, spend } from "./math.js";
 
 export const t = (key, data) => (data ? game.i18n.format(`PF2E_TWEAKS.Ingredients.${key}`, data) : game.i18n.localize(`PF2E_TWEAKS.Ingredients.${key}`));
@@ -81,26 +82,33 @@ export function refreshSheets() {
 
 const RANKS = ["untrained", ...INCOME_RANKS];
 
+/** Asks which skill to roll and, when Alchemy gathering is on, what to gather. Resolves to {statistic, category} or null. */
 async function pickSkill(actor) {
     const skills = Object.values(actor.skills ?? {}).filter((s) => s?.slug && s.rank >= 1);
     if (!skills.length) { ui.notifications.warn(t("NoSkill")); return null; }
     const options = skills.sort((a, b) => (a.slug === "crafting" ? -1 : b.slug === "crafting" ? 1 : b.rank - a.rank)).map((s) => `<option value="${s.slug}">${s.label ?? s.slug}</option>`).join("");
-    const slug = await foundry.applications.api.DialogV2.prompt({
-        window: { title: t("Gather") }, content: `<p>${t("PickSkill")}</p><div class="form-group"><select name="skill">${options}</select></div>`,
-        ok: { label: t("Roll"), callback: (e, button) => button.form.elements.skill.value }, rejectClose: false,
+    const typed = alchemy.gatherOn();
+    const what = typed
+        ? `<div class="form-group"><label>${t("GatherWhat")}</label><select name="what"><option value="batches">${t("GatherBatches")}</option>${alchemy.GATHER_CATEGORIES.map((c) => `<option value="${c}">${alchemy.t(`Category.${c}`)}</option>`).join("")}</select></div>`
+        : "";
+    const picked = await foundry.applications.api.DialogV2.prompt({
+        window: { title: t("Gather") }, content: `<p>${t("PickSkill")}</p><div class="form-group"><select name="skill">${options}</select></div>${what}`,
+        ok: { label: t("Roll"), callback: (e, button) => ({ slug: button.form.elements.skill.value, what: button.form.elements.what?.value ?? "batches" }) }, rejectClose: false,
     });
-    return slug ? actor.skills[slug] : null;
+    return picked ? { statistic: actor.skills[picked.slug], category: picked.what === "batches" ? null : picked.what } : null;
 }
 
-/** Gather Ingredients: an Earn Income check at the character's level; the income becomes batches */
+/** Gather Ingredients: an Earn Income check at the character's level; the income becomes batches, or alchemical ingredients */
 export async function gather(actor) {
     if (!enabled() || !actor?.isOwner) return;
-    const statistic = await pickSkill(actor);
-    if (!statistic) return;
+    const picked = await pickSkill(actor);
+    if (!picked) return;
+    const { statistic, category } = picked;
     const level = actor.level ?? 1;
     const roll = await statistic.roll({ dc: { value: levelDC(level) }, extraRollOptions: ["action:gather-ingredients", "pf2e-tweaks:gather"] });
     const degree = roll?.options?.degreeOfSuccess;
     if (!Number.isInteger(degree)) return;
+    if (category) return alchemy.gatherFound(actor, category, degree);
     const rank = RANKS[Math.min(4, Math.max(1, statistic.rank ?? 1))];
     const batches = gatherBatches({ level, rank, degree, multiplier: game.settings.get(MODULE_ID, S.multiplier) });
     if (batches > 0 && !(await request(actor, "add", batches))) return;

@@ -40,6 +40,14 @@
       "ForgeEnabled": {
         "Name": "Forge (component crafting)",
         "Hint": "Craft weapons from a mold, a metal and components, from the Crafting tab."
+      },
+      "AlchemyEnabled": {
+        "Name": "Alchemy (brew from ingredients)",
+        "Hint": "Brew bombs and elixirs from ingredients, from the Crafting tab."
+      },
+      "AlchemyGather": {
+        "Name": "Gather Ingredients can find alchemical ingredients",
+        "Hint": "The Gather Ingredients roll asks what to gather: batches for the shared pool, or minerals, plants, essences or catalysts for Alchemy."
       }
     },
     "SplitSlot": {
@@ -648,7 +656,9 @@
       "Resource": "Ingredient batches",
       "ResourceHint": "The party's shared ingredient pool. Changing this number changes it for everyone.",
       "HasAction": "This character already has the Gather Ingredients action.",
-      "ActionText": "You spend time foraging, scavenging or buying scraps for crafting. Roll a skill check against the DC for your level as for Earn Income; the income you would earn becomes ingredient batches for the party instead of coins. The GM decides how much time it takes, as for Earn Income."
+      "ActionText": "You spend time foraging, scavenging or buying scraps for crafting. Roll a skill check against the DC for your level as for Earn Income; the income you would earn becomes ingredient batches for the party instead of coins. The GM decides how much time it takes, as for Earn Income.",
+      "GatherWhat": "Gather:",
+      "GatherBatches": "Crafting batches (shared pool)"
     },
     "Battle": {
       "Title": "Battle Effects",
@@ -1025,6 +1035,174 @@
       },
       "NoSpell": "{name}: the cantrip could not be found.",
       "NotCantrip": "Drop a cantrip spell here."
+    },
+    "Alchemy": {
+      "Title": "Alchemist's lab",
+      "GMTitle": "Alchemy ingredients",
+      "Button": "Brew bombs and elixirs",
+      "GMButton": "Ingredients",
+      "Tier": {
+        "1": "Lesser",
+        "2": "Moderate",
+        "3": "Greater",
+        "4": "Major"
+      },
+      "Category": {
+        "mineral": "Minerals",
+        "plant": "Plants",
+        "essence": "Essences",
+        "catalyst": "Catalysts"
+      },
+      "Role": {
+        "mineral": "base for bombs",
+        "plant": "base for elixirs",
+        "essence": "modifier",
+        "catalyst": "modifier"
+      },
+      "Kind": {
+        "bomb": "Bomb",
+        "heal": "Healing elixir",
+        "buff": "Elixir"
+      },
+      "Slot": {
+        "base": "Base",
+        "modifier": "Modifier"
+      },
+      "Element": {
+        "fire": "fire",
+        "cold": "cold",
+        "electricity": "electricity",
+        "acid": "acid"
+      },
+      "Buff": {
+        "perception": "Perception",
+        "speed": "Speed",
+        "fortitude": "Fortitude saves",
+        "will": "Will saves"
+      },
+      "BonusType": {
+        "item": "item bonus",
+        "status": "status bonus"
+      },
+      "Unit": {
+        "minutes": "minutes",
+        "hours": "hours"
+      },
+      "Thing": {
+        "fire": "fire bomb",
+        "cold": "frost bomb",
+        "electricity": "lightning bomb",
+        "acid": "acid bomb",
+        "heal": "healing elixir",
+        "perception": "keen-eye elixir",
+        "speed": "fleet-foot elixir",
+        "fortitude": "ironhide elixir",
+        "will": "clear-mind elixir"
+      },
+      "Extra": {
+        "persistent": "persistent damage",
+        "slow": "slows the target",
+        "offguard": "target off-guard"
+      },
+      "Base": {
+        "bomb": "Base for a {element} bomb ({die}). Built in: {extra}.",
+        "heal": "Base for a healing elixir.",
+        "buff": "Base for an elixir that grants {buff}."
+      },
+      "Mod": {
+        "range": "Long throw: range 40 feet.",
+        "persistent": "Clinging: persistent damage of the bomb's type.",
+        "dazzle": "Dazzling: a hit target is dazzled.",
+        "offguard": "Concussive: a hit target is off-guard.",
+        "slow": "Sluggish: a hit target is slowed in Speed.",
+        "burst": "Wide burst: splash damage doubled, 10-foot radius.",
+        "ghost": "Spirit-touched: the bomb can harm incorporeal creatures.",
+        "linger": "Lingering: the effect lasts much longer.",
+        "ward": "Warding: item bonus to saves against poison and disease.",
+        "vigor": "Vigor: also grants temporary Hit Points."
+      },
+      "ForKinds": "Works with: {kinds}.",
+      "IngredientText": "{category}. Tags: {tags}.",
+      "Note": {
+        "offguard": "On a hit, the target is off-guard until the start of your next turn.",
+        "slow": "On a hit, the target takes a {feet}-foot status penalty to its Speeds until the end of its next turn.",
+        "dazzle": "On a hit, the target is dazzled until the start of your next turn.",
+        "ghost": "The damage can affect incorporeal creatures as if from a ghost touch weapon."
+      },
+      "Desc": {
+        "bomb": "Deals {dice} {element} damage and {splash} splash damage (radius {radius} feet). Range {range} feet. Item bonus to attack rolls: +{bonus}.",
+        "persistent": "Also deals {n} persistent {element} damage.",
+        "heal": "Restores {formula} Hit Points.",
+        "vigor": "The drinker also gains {n} temporary Hit Points for 10 minutes.",
+        "ward": "+{n} item bonus to saving throws against poison and disease.",
+        "buff": "+{bonus} {type} to {buff} for {value} {unit}.",
+        "made": "Brewed by {name} from {base}; modifiers: {mods}."
+      },
+      "BrewName": "{tier} {thing}",
+      "Stat": {
+        "Damage": "Damage",
+        "Persistent": "persistent",
+        "Splash": "Splash",
+        "Range": "Range",
+        "Attack": "Attack bonus",
+        "Rider": "Rider",
+        "Heals": "Heals",
+        "TempHP": "Temporary HP",
+        "Ward": "Poison/disease saves",
+        "Effect": "Effect lasts",
+        "Lasts": "Lasts"
+      },
+      "SlotCount": "Modifiers {used} / {max}",
+      "NoSlots": "You need to be trained in Crafting to brew.",
+      "Resonant": "resonant",
+      "Remove": "Remove",
+      "NoneOwned": "Nothing here yet. Gather or ask the GM.",
+      "PickBase": "Pick a base ingredient from the shelves: a mineral for a bomb, a plant for an elixir.",
+      "ItemLevel": "item level {level}",
+      "DC": "Crafting DC {dc}",
+      "Yield": "Success makes 2, a critical success 3. A failure costs only time; a critical failure can ruin an ingredient.",
+      "Free": "Brew for free (GM)",
+      "Go": "Brew",
+      "Missing": "You do not have {name}.",
+      "Given": "{n} × {item} given to {name}.",
+      "GivenRandom": "{name} receives {list}.",
+      "Found": "{name} gathers {list}.",
+      "FoundNothing": "{name} finds nothing useful.",
+      "EffectName": "Effect: {name}",
+      "EffectText": "The effect of drinking {name}.",
+      "Error": {
+        "NoBase": "Choose a base ingredient.",
+        "Untrained": "You must be trained in Crafting.",
+        "Level": "You need to be level {level} to use this tier.",
+        "Rank": "This tier needs {rank} proficiency in Crafting.",
+        "Slots": "A character with this Crafting rank can use {max} modifier(s).",
+        "NotModifier": "{name} is a base, not a modifier.",
+        "WrongKind": "{name} does not work with this base.",
+        "Twice": "{name}: that effect is already in the brew.",
+        "Redundant": "{name}: this base already has that effect.",
+        "Weak": "Too many unresonant modifiers: the die cannot go below d4.",
+        "Changed": "The ingredients changed while you rolled."
+      },
+      "Card": {
+        "Title": "Brewing",
+        "Made": "{name} brews {n} × {item}.",
+        "Extra": "A critical success: one extra.",
+        "Failed": "{name} fails to make {item}. The ingredients are kept.",
+        "Time": "The brew takes about 2 days.",
+        "FlatCheck": "Flat check: {total} (DC 11).",
+        "Kept": "The ingredients survive.",
+        "Broke": "{item} is ruined."
+      },
+      "GM": {
+        "To": "Give to",
+        "Tier": "Tier",
+        "Amount": "Amount",
+        "Give": "Give",
+        "Random": "Random reward",
+        "RandomGo": "Give random",
+        "Search": "Search ingredients",
+        "AllCategories": "All categories"
+      }
     }
   }
 }

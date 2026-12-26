@@ -67,8 +67,18 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - GM **Forge** window: hand out components or build new ones without code, with search and filters.
 - Macro: `game.modules.get("pf2e-tweaks").api.forge.open(actor)`
 
+### Alchemy (brew from ingredients)
+- **Brew bombs and elixirs** in the sheet's Crafting tab: an alchemist's lab window with shelves of ingredients, a flask that changes colour with what you brew, and a label with the result.
+- One **base** decides what is made: a mineral makes a bomb (fire, cold, electricity, acid), a plant makes an elixir (healing, or a bonus to Perception, Speed, Fortitude or Will). **Modifiers** (catalysts and essences) add effects: long throw, clinging, dazzling, concussive, sluggish, wide burst, spirit-touched, lingering, warding, vigor.
+- Four tiers (lesser, moderate, greater, major) follow PF2e's alchemical bombs; the base ingredient's tier is the item's level. Bombs and healing keep official power. A modifier costs one die step on a bomb unless it shares a tag with the base (resonance).
+- Crafting rank sets the modifier slots (trained 1, expert 2, master 3); each unresonant modifier adds 1 to the DC. Ingredients are the whole cost; success makes 2, critical success 3, a critical failure can ruin one ingredient.
+- Elixirs give their effect to whoever drinks them.
+- Ingredients are inventory items. **Gather Ingredients** can find them (setting): pick minerals, plants, essences or catalysts; the tier comes from the character's level.
+- GM **Ingredients** window (Actors sidebar): give any ingredient or a random one of a category to a character or the party, with search and filters.
+- Macro: `game.modules.get("pf2e-tweaks").api.alchemy.open(actor)`
+
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects, Forge) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
+Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects, Forge, Alchemy) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
 
 ### Ingredients
 - The party shares a pool of ingredient batches (1 batch = 1 silver), shown in the Craft tab.

@@ -2,6 +2,16 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.37.0 - Alchemy: brew bombs and elixirs from ingredients
+
+- New **Brew bombs and elixirs** button in the Crafting tab opens an alchemist's lab: ingredient shelves, a flask that fills with the colour of the brew, and a parchment label with the result.
+- A **base** ingredient decides the item: minerals make bombs (fire, cold, electricity, acid), plants make elixirs (healing, or +Perception, +Speed, +Fortitude, +Will). **Modifiers** from catalysts and essences add an effect each. 19 ingredients, each in four tiers (lesser, moderate, greater, major, at levels 1, 3, 11 and 17).
+- Bombs and healing elixirs match PF2e's numbers by tier. On a bomb every modifier costs one die step unless it shares a tag with the base ingredient (resonance); the die never drops below d4.
+- Crafting rank gives 1, 2 or 3 modifier slots; each unresonant modifier raises the DC by 1. Greater needs expert and major needs master Crafting. Ingredients replace the gold cost; success makes 2 items, critical success 3; a failure costs only time, a critical failure can ruin one ingredient.
+- Buff elixirs and healing elixirs with extras give an effect when drunk (applied by the module).
+- Ingredients are inventory items. **Gather Ingredients** can now find them (new setting, on by default): the dialog asks for batches or a category, and the check decides how many (2, or 3 on a critical success) at the tier of the character's level.
+- GM **Ingredients** window in the Actors sidebar: give a chosen or random ingredient of any tier to a character or the party, with search and category filter.
+
 ## 0.36.1 - Compatibility check
 
 - Checked against Foundry 14.371 and PF2e 8.7.2; no code changes were needed. The verified Foundry version in the module manifest is now 14.371.

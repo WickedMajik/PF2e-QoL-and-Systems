@@ -5,12 +5,13 @@ import * as resonator from "./features/resonator/index.js";
 import * as ingredients from "./features/ingredients/index.js";
 import * as battle from "./features/battle/index.js";
 import * as forge from "./features/forge/index.js";
+import * as alchemy from "./features/alchemy/index.js";
 
 /**
  * Every feature is a module with optional `registerSettings()` (init) and `ready()` (ready) functions.
  * To add a new feature: create a file in scripts/features, export those functions and add it to this list.
  */
-const FEATURES = [splitSlot, dig, research, resonator, ingredients, battle, forge];
+const FEATURES = [splitSlot, dig, research, resonator, ingredients, battle, forge, alchemy];
 
 Hooks.once("init", () => {
     if (game.system.id !== "pf2e") return;
