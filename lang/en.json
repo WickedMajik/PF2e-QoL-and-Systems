@@ -1202,7 +1202,16 @@
         "RandomGo": "Give random",
         "Search": "Search ingredients",
         "AllCategories": "All categories"
-      }
+      },
+      "Rider": {
+        "offguard": "Off-guard",
+        "dazzle": "Dazzled",
+        "slow": "Slowed"
+      },
+      "Apply": "Apply {name}",
+      "NoTarget": "Target a token first (or strike a target) to apply the effect.",
+      "Applied": "{name} applied to {target}.",
+      "NoGM": "No GM is online to apply the effect."
     }
   }
 }

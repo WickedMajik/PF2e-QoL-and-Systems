@@ -1155,3 +1155,5 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-alm-text { font-size: 12px; opacity: 0.75; }
 .wm-alm-tags { display: flex; flex-wrap: wrap; gap: 3px; max-width: 150px; }
 .wm-alm-row button { flex: none; width: auto; padding: 4px 10px; }
+.wm-al-riders { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.wm-al-riders button { width: auto; flex: none; line-height: 1.6; padding: 0 0.7em; }

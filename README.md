@@ -72,7 +72,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - One **base** decides what is made: a mineral makes a bomb (fire, cold, electricity, acid), a plant makes an elixir (healing, or a bonus to Perception, Speed, Fortitude or Will). **Modifiers** (catalysts and essences) add effects: long throw, clinging, dazzling, concussive, sluggish, wide burst, spirit-touched, lingering, warding, vigor.
 - Four tiers (lesser, moderate, greater, major) follow PF2e's alchemical bombs; the base ingredient's tier is the item's level. Bombs and healing keep official power. A modifier costs one die step on a bomb unless it shares a tag with the base (resonance).
 - Crafting rank sets the modifier slots (trained 1, expert 2, master 3); each unresonant modifier adds 1 to the DC. Ingredients are the whole cost; success makes 2, critical success 3, a critical failure can ruin one ingredient.
-- Elixirs give their effect to whoever drinks them.
+- Elixirs give their effect to whoever drinks them. A bomb with a rider (off-guard, dazzled, slowed) shows an Apply button on its damage card that puts the effect on the target.
 - Ingredients are inventory items. **Gather Ingredients** can find them (setting): pick minerals, plants, essences or catalysts; the tier comes from the character's level.
 - GM **Ingredients** window (Actors sidebar): give any ingredient or a random one of a category to a character or the party, with search and filters.
 - Macro: `game.modules.get("pf2e-tweaks").api.alchemy.open(actor)`

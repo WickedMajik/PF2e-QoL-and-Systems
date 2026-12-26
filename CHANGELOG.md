@@ -2,6 +2,11 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.37.1 - Alchemy: bomb riders as effects
+
+- Bombs with off-guard, dazzled or slowed riders now show **Apply** buttons on their damage card. A click puts the effect on the targeted token (or the strike's target): the Off-guard or Dazzled condition, or a Speed penalty, until the start of the thrower's next turn, as the official bombs do.
+- Players can apply them to targets they do not own: the active GM's client does it. Applying again replaces the earlier effect. Spirit-touched stays a note.
+
 ## 0.37.0 - Alchemy: brew bombs and elixirs from ingredients
 
 - New **Brew bombs and elixirs** button in the Crafting tab opens an alchemist's lab: ingredient shelves, a flask that fills with the colour of the brew, and a parchment label with the result.

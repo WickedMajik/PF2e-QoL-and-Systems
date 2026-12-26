@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { INGREDIENTS, ingredient, TIER_LEVELS, BUFFS } from "../scripts/features/alchemy/data.js";
-import { compute, craftDC, effectRules, effectSource, gatherCount, gatherPick, ingredientSource, itemSource, resonant, slotLimit, tally, tierFor, yieldFor } from "../scripts/features/alchemy/rules.js";
+import { riderEffect, compute, craftDC, effectRules, effectSource, gatherCount, gatherPick, ingredientSource, itemSource, resonant, slotLimit, tally, tierFor, yieldFor } from "../scripts/features/alchemy/rules.js";
 
 const g = (id) => { const i = ingredient(id); assert.ok(i, id); return i; };
 const brew = (base, mods, who = {}) => compute(g(base), mods.map(g), { tier: 1, rank: 1, level: 1, ...who });
@@ -101,6 +101,16 @@ assert.deepEqual(tally([{ id: "a", tier: 1 }, { id: "a", tier: 1 }, { id: "a", t
 assert.ok(resonant(g("frostsalt"), g("quicksilver")) && !resonant(g("frostsalt"), g("flash-powder")));
 console.log("alchemy rules ok");
 
+// riders become effects: conditions are granted, slow is a speed penalty, ghost-touch is a note only
+const b = itemSource(brew("frostsalt", ["flash-powder"], { rank: 2, tier: 2, level: 3 }), { name: "B", description: "" });
+assert.deepEqual(b.flags["pf2e-tweaks"].alchemy.riders, [{ code: "slow", feet: 10 }, { code: "dazzle", feet: 10 }]);
+assert.deepEqual(riderEffect("slow", 10).rules, [{ key: "FlatModifier", selector: "all-speeds", type: "status", value: -10, slug: "wm-alchemy-slow" }]);
+assert.equal(riderEffect("offguard").rules[0].key, "GrantItem");
+assert.match(riderEffect("dazzle").rules[0].uuid, /conditionitems\.Item\.TkIyaNPgTZFBCCuh$/);
+assert.equal(riderEffect("ghost"), null);
+assert.deepEqual(itemSource(brew("embershard", ["wraithdust"], { rank: 2 }), { name: "G", description: "" }).flags["pf2e-tweaks"].alchemy.riders, []);
+assert.equal(effectSource(riderEffect("slow", 5), { name: "E", description: "" }).system.duration.unit, "rounds");
+
 // every text the module can ask for exists in the language file
 import fs from "node:fs";
 const lang = JSON.parse(fs.readFileSync(new URL("../lang/en.json", import.meta.url))).PF2E_TWEAKS.Alchemy;
@@ -114,6 +124,8 @@ for (const i of INGREDIENTS) {
 for (const n of [1, 2, 3, 4]) need.push(`Tier.${n}`);
 for (const c of ["NoBase", "Untrained", "Level", "Rank", "Slots", "NotModifier", "WrongKind", "Twice", "Redundant", "Weak", "Changed"]) need.push(`Error.${c}`);
 for (const c of ["offguard", "slow", "dazzle", "ghost"]) need.push(`Note.${c}`);
+for (const c of ["offguard", "dazzle", "slow"]) need.push(`Rider.${c}`);
+need.push("Apply", "NoTarget", "Applied", "NoGM");
 for (const k of ["Slot.base", "Slot.modifier", "Stat.Damage", "Stat.Persistent", "Stat.Splash", "Stat.Range", "Stat.Attack", "Stat.Rider", "Stat.Heals", "Stat.TempHP", "Stat.Ward", "Stat.Effect", "Stat.Lasts", "Desc.bomb", "Desc.persistent", "Desc.heal", "Desc.vigor", "Desc.ward", "Desc.buff", "Desc.made", "Card.Title", "Card.Made", "Card.Extra", "Card.Failed", "Card.Time", "Card.FlatCheck", "Card.Kept", "Card.Broke", "GM.Give", "GM.To", "GM.Tier", "GM.Amount", "GM.Random", "GM.RandomGo", "GM.Search", "GM.AllCategories", "Found", "FoundNothing", "EffectName", "EffectText", "BrewName", "Missing", "Given", "GivenRandom", "ForKinds", "IngredientText"]) need.push(k);
 assert.deepEqual(need.filter((k) => !has(k)), []);
 console.log("alchemy text ok");

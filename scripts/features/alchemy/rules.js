@@ -94,6 +94,23 @@ export function effectRules(result) {
     return rules.length ? { rules, duration: result.kind === "buff" ? { value: p.value, unit: p.unit } : { value: 10, unit: "minutes" } } : null;
 }
 
+/** Riders that become an effect on the target when the bomb hits (the others are notes only) */
+export const RIDER_CODES = ["offguard", "dazzle", "slow"];
+const CONDITION = { offguard: "Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg", dazzle: "Compendium.pf2e.conditionitems.Item.TkIyaNPgTZFBCCuh" };
+const RIDER_IMG = {
+    offguard: "systems/pf2e/icons/equipment/alchemical-items/alchemical-bombs/bottled-lightning.webp",
+    dazzle: "icons/commodities/materials/bowl-powder-yellow.webp",
+    slow: "systems/pf2e/icons/equipment/alchemical-items/alchemical-bombs/frost-vial.webp",
+};
+/** The effect a rider puts on a target: rule elements and a duration of one round (the official bombs' own effects expire the same way) */
+export function riderEffect(code, feet = 5) {
+    if (!RIDER_CODES.includes(code)) return null;
+    const rules = code === "slow"
+        ? [{ key: "FlatModifier", selector: "all-speeds", type: "status", value: -Math.abs(feet), slug: "wm-alchemy-slow" }]
+        : [{ key: "GrantItem", uuid: CONDITION[code] }];
+    return { rules, duration: { value: 1, unit: "rounds" }, img: RIDER_IMG[code], level: 1 };
+}
+
 export const priceOf = (kind, tier) => (kind === "bomb" ? BOMB_PRICE : ELIXIR_PRICE)[tier - 1];
 
 /**
@@ -103,6 +120,7 @@ export const priceOf = (kind, tier) => (kind === "bomb" ? BOMB_PRICE : ELIXIR_PR
 export function itemSource(result, { name, description, notes = {}, quantity = 1 }) {
     const p = result.profile;
     const flags = { [MODULE_ID]: { alchemy: { kind: result.kind, tier: result.tier } } };
+    if (result.kind === "bomb") flags[MODULE_ID].alchemy.riders = p.notes.filter((n) => RIDER_CODES.includes(n.code)).map((n) => ({ code: n.code, feet: n.data?.feet }));
     const common = { level: { value: result.itemLevel }, quantity, bulk: { value: 0.1 }, price: { value: { gp: priceOf(result.kind, result.tier) } }, description: { value: description } };
     if (result.kind === "bomb") {
         return {

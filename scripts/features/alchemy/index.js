@@ -6,6 +6,7 @@ import { MODULE_ID } from "../../config.js";
 import * as core from "./core.js";
 import { AlchemyApp } from "./app.js";
 import { AlchemyGMApp } from "./gm-app.js";
+import * as riders from "./riders.js";
 
 export function registerSettings() {
     game.settings.register(MODULE_ID, core.S.enabled, {
@@ -26,6 +27,8 @@ export function ready() {
     Hooks.on("renderActorDirectory", addButton);
     if (ui.actors?.rendered) addButton(ui.actors, ui.actors.element);
     wrapConsume();
+    riders.registerSocket();
+    Hooks.on("renderChatMessageHTML", riders.onRenderChat);
 
     const module = game.modules.get(MODULE_ID);
     if (module) module.api = { ...(module.api ?? {}), alchemy: { open: (actor) => AlchemyApp.open(actor), ingredients: () => AlchemyGMApp.open(), give: (actor, id, tier = 1, n = 1) => core.giveIngredient(actor, id, tier, n) } };
