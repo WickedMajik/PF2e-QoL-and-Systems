@@ -78,12 +78,7 @@ What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 - Macro: `game.modules.get("pf2e-tweaks").api.alchemy.open(actor)`
 
 ### Settings
-Each feature (Split Slot, Dig, Research, Resonator, Ingredients, Battle Effects, Forge, Alchemy) can be switched on or off. Reload Foundry after changing them. Dig has its own numbers (DC adjustments, component weight, special finds per dig, sounds); the skull has its spin limit, lucky spin interval, sound and volume.
-
-### Ingredients
-- The party shares a pool of ingredient batches (1 batch = 1 silver), shown in the Craft tab.
-- Gather Ingredients is an Earn Income check that adds batches (earned silver x a multiplier setting). Use it from the Craft tab or as an action the GM gives.
-- The "Use ingredients" checkbox next to Free Crafting pays crafting costs with batches first and coins for the rest.
+The module settings page has an on/off switch for each feature (reload Foundry after changing them). Three sub-menus hold the rest: **Dig** (find odds, focus DC, chime), **Gilded Skull** (daily spins, lucky spin, sound and volume) and **Crafting** (ingredient batches, alchemical gathering). Sound and volume are per computer.
 
 ## Adding features
 

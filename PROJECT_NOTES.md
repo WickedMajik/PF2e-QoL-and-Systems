@@ -16,6 +16,7 @@ Current version: see `module.json`. The GitHub repo `WickedMajik/PF2e-QoL-and-Sy
 ## Layout
 - `scripts/main.js`: FEATURES list (splitSlot, dig, research, resonator, ingredients, battle, forge), each can be switched off in settings.
 - `scripts/config.js`: MODULE_ID and shared constants.
+- `scripts/settings.js` + `settings-view.js`: settings sub-menus (Dig, Gilded Skull, Crafting). Feature files still register every setting as before; `registerSettingsMenus()` (called from `main.js` after all features) flips the listed keys to `config: false` and shows them in a menu. To move a setting into a menu add its key to `GROUPS` in `settings.js` and a heading in `lang/en.json` under `SettingsMenu`. On/off switches stay on the main page.
 - `scripts/features/split-slot.js` + `scripts/integrations/pf2e-hud.js`: Split Slot wizard feat on the character sheet, libWrapper with fallback, shown in PF2e HUD.
 - `scripts/features/dig/`: archaeology gacha shared window.
   - `state.js` pure reducer (start/choose/roll/skip/reveal/open/accept...). The active GM applies player actions received over the module socket `module.pf2e-tweaks`; state lives in the world setting `digState`.

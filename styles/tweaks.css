@@ -1157,3 +1157,11 @@ button.wm-cache:not(:disabled):hover { filter: brightness(1.2); box-shadow: 0 0 
 .wm-alm-row button { flex: none; width: auto; padding: 4px 10px; }
 .wm-al-riders { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .wm-al-riders button { width: auto; flex: none; line-height: 1.6; padding: 0 0.7em; }
+
+/* Settings sub-menus */
+.pf2e-tweaks-settings .wm-set-section { margin-bottom: 0.9rem; }
+.pf2e-tweaks-settings .wm-set-section h3 { margin: 0 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--color-border-light-2, #8886); font-size: var(--font-size-16, 16px); }
+.pf2e-tweaks-settings .wm-set-intro { margin: 0 0 0.6rem; font-style: italic; opacity: 0.8; }
+.pf2e-tweaks-settings .wm-set-note { font-weight: normal; font-size: 0.85em; opacity: 0.7; }
+.pf2e-tweaks-settings .wm-set-row.disabled { opacity: 0.55; }
+.pf2e-tweaks-settings .form-footer { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; }

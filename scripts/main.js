@@ -6,6 +6,7 @@ import * as ingredients from "./features/ingredients/index.js";
 import * as battle from "./features/battle/index.js";
 import * as forge from "./features/forge/index.js";
 import * as alchemy from "./features/alchemy/index.js";
+import { registerSettingsMenus } from "./settings.js";
 
 /**
  * Every feature is a module with optional `registerSettings()` (init) and `ready()` (ready) functions.
@@ -16,6 +17,7 @@ const FEATURES = [splitSlot, dig, research, resonator, ingredients, battle, forg
 Hooks.once("init", () => {
     if (game.system.id !== "pf2e") return;
     for (const feature of FEATURES) feature.registerSettings?.();
+    registerSettingsMenus(); // groups the numbers of each feature into sub-menus
 });
 
 Hooks.once("ready", () => {

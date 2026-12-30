@@ -2,6 +2,13 @@
 
 All notable changes to PF2e WickedMajik - QoL and tweaks, newest first. Versions before 0.9.0 were not always written down one by one, so a few entries are grouped.
 
+## 0.38.0 - Settings in sub-menus
+
+- The module settings page is tidier. It now holds only the on/off switch of each feature (plus "Split Slot: require the feat"), and three buttons open the rest: **Dig** (find odds, focus DC, epic chime), **Gilded Skull** (spin limits, lucky spin, sound and volume) and **Crafting** (ingredient batches, alchemical gathering).
+- Each menu groups its settings under headings, shows the hint under every field and greys out fields that do not apply (for example the per-character spin limit while the party limit is on). **Defaults** fills in the default values; nothing is stored until you press **Save**.
+- Players can open the menus to change their own sound and volume; the world settings stay GM-only.
+- No setting changed its stored name, so all your current values carry over.
+
 ## 0.37.1 - Alchemy: bomb riders as effects
 
 - Bombs with off-guard, dazzled or slowed riders now show **Apply** buttons on their damage card. A click puts the effect on the targeted token (or the strike's target): the Off-guard or Dazzled condition, or a Speed penalty, until the start of the thrower's next turn, as the official bombs do.

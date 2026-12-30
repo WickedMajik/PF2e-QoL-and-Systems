@@ -1212,6 +1212,41 @@
       "NoTarget": "Target a token first (or strike a target) to apply the effect.",
       "Applied": "{name} applied to {target}.",
       "NoGM": "No GM is online to apply the effect."
+    },
+    "SettingsMenu": {
+      "Save": "Save",
+      "Reset": "Defaults",
+      "Saved": "Settings saved.",
+      "ThisComputer": "(this computer)",
+      "PlayerNote": "Only the GM can change the world settings here. Settings marked for this computer are yours.",
+      "dig": {
+        "Title": "Dig settings",
+        "Label": "Dig",
+        "Hint": "Find odds, the focus penalty and the epic chime.",
+        "Sections": {
+          "Odds": "What a dig finds",
+          "Rolls": "Rolls",
+          "Computer": "On your computer"
+        }
+      },
+      "skull": {
+        "Title": "Gilded Skull settings",
+        "Label": "Gilded Skull",
+        "Hint": "Daily spin limits, the lucky spin and sound.",
+        "Sections": {
+          "Spins": "Spins",
+          "Computer": "On your computer"
+        }
+      },
+      "crafting": {
+        "Title": "Crafting settings",
+        "Label": "Crafting",
+        "Hint": "Ingredient batches and alchemical gathering.",
+        "Sections": {
+          "Ingredients": "Ingredients",
+          "Alchemy": "Alchemy"
+        }
+      }
     }
   }
 }
